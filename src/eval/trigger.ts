@@ -12,6 +12,9 @@
  *  - { action: 'rejectRule', id } → reject it (a re-import then queues a fresh extraction).
  *  - { action: 'call', name, payload } → any resolver, for scripts/capture-mocks.ts (no user context: resolvers that
  *    call Jira as the user, listProjects and dispatchForIssue, are not available here).
+ *  - { action: 'jira', method?, path, body? } → asApp Jira REST under /rest/api/3/ (M4 live checks).
+ *  - { action: 'validate', event } → the real workflow validator handler on a validator event.
+ *  - { action: 'daily' } → run the daily trigger now.
  */
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { getSetting, putSetting } from '../db/repo';
@@ -72,6 +75,24 @@ export async function evalTrigger(req: Req): Promise<Res> {
     if (!(name in handlers)) return reply(400, { error: `unknown resolver ${name}` });
     const fn = handlers[name] as (p: unknown, c: { accountId: string | null }) => Promise<unknown>;
     return reply(200, await toResult(() => fn(payload ?? {}, { accountId: null })));
+  }
+  if (body.action === 'jira') {
+    const { method = 'GET', path, body: jiraBody } = body as unknown as { method?: string; path: string; body?: unknown };
+    if (typeof path !== 'string' || !path.startsWith('/rest/api/3/')) return reply(400, { error: 'path must start with /rest/api/3/' });
+    const api = (await import('@forge/api')).default;
+    const { assumeTrustedRoute } = await import('@forge/api');
+    const res = await api.asApp().requestJira(assumeTrustedRoute(path), { method, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, ...(jiraBody ? { body: JSON.stringify(jiraBody) } : {}) });
+    const text = await res.text();
+    return reply(200, { status: res.status, body: text ? JSON.parse(text) : null });
+  }
+  if (body.action === 'validate') {
+    const { validatorHandler } = await import('../triggers/handlers');
+    return reply(200, await validatorHandler((body as unknown as { event: never }).event));
+  }
+  if (body.action === 'daily') {
+    const { dailyHandler } = await import('../triggers/handlers');
+    await dailyHandler();
+    return reply(200, await getSetting('dailyRun'));
   }
   if (body.action === 'rejectRule' && body.id) {
     return reply(200, await toResult(() => ruleHandlers.rejectRule({ id: body.id! }, { accountId: null })));
