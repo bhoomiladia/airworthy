@@ -282,7 +282,8 @@ Behaviour:
 
 ### Frontend commits
 
-- 2026-12-20 · `Frontend: review coverage omissions and correct the fleet review count` — Singular and plural tile labels, duplicate count removed, separate coverage warnings with source highlighting and acknowledge/withdraw controls. Both UIs built and app type check passed.
+- 2026-12-20 · `Frontend: sync compliance tasks and link returned Jira keys` — Setup honors saved project settings and validator capability, includes the workflow steps, task sync report and daily check. The global page and panel link known issue keys using Forge navigation. Both builds and UI type checks passed.
+- 2026-12-20 · `9ad59f1` · `Frontend: review coverage omissions and correct the fleet review count` — Singular and plural tile labels, duplicate count removed, separate coverage warnings with source highlighting and acknowledge/withdraw controls. Both UIs built and app type check passed.
 - 2026-12-20 · `ff0f7ec` · `Frontend: show dispatch limits for blocks and margin warnings` — Shared verdict display for the global page and issue panel. An explicit `blockedAtAnyHours: true` takes priority. Otherwise only blocks and clearances with a numeric warning margin show a numeric limit. A null limit means no hour limit under the incoming contract, superseding the earlier §3 convention. Please deploy this commit together with the updated backend. Both UI builds and type checks, 128 repository tests and four display tests passed. Run the latter with `node --test static/app/src/dispatch.test.mjs`.
 - 2026-12-20 · `0473a1e` · `Frontend: replace the dev console with Airworthy workflows and issue panel` — Global page, issue panel, shared controls, source highlighting and both review passes. Both UI builds, type checks and local Chrome checks passed.
 
@@ -291,15 +292,12 @@ Behaviour:
 - Production uses live calls. For a local sample preview run `VITE_MOCKS=1 npm run dev -w static/app`. Captures are individual snapshots, so writes do not persist across requests. Some aircraft, components and rules lack detail captures. The sample fleet forecast uses only captured summary obligations. Live mode requests all aircraft details.
 - Kept single bundles per §8. Vite uses its built-in TSX transform because the installed React refresh wrapper failed with "Missing field moduleType" during development.
 - Passed both UI TypeScript checks, both builds, 122 repository tests and Forge lint. Local Chrome smoke tests used captured responses and a simulated Forge bridge. Covered empty Fleet, swap preview, install response, 7 h block and 5 h clearance, source highlighting, Components, Setup, labelled and unlabelled panel states. Checked light and dark fallback styling and initial keyboard focus locally. Authenticated Jira theme, keyboard and live workflow checks remain open.
-- TODO(backend) M3 must supply working import, update, approval and rejection before pasted ADs can be saved end to end. Pasted manual drafts are temporary. The editor supports structured deadlines and intervals, with JSON for serial limits and exclusions. M4 validator instructions are provisional and enforcement is pending.
+- Import a pasted AD before saving manual rule edits. The editor supports structured deadlines and intervals, with JSON for serial limits and exclusions. Workflow attachment is an admin step (§9).
 
 ## Frontend requests
 
-- Dispatch contract update in progress. Please include `maxDispatchHours: number | null` (null means no hour limit) and `blockedAtAnyHours: boolean` in both dispatch resolvers and refresh the captures. The UI uses only the backend result.
-
-- Please provide the final validator steps and an enforcement readiness flag. validatorInstalled currently means the module ships, even while the validator allows every transition.
+- **Backend lookup needed for existing Jira issues.** Please return `complianceTaskKeys: Record<string, string>` from `getCapabilities`, keyed by obligation ID (`componentId:ruleId:actionId`), including all existing non-null issue keys from `compliance_task`. Add it to the shared contract and refresh the captures. The global page and panel already consume this optional map. Currently only newly created tasks from manual sync and the latest daily check supply keys. `alreadyTracked` is a count, so links to older issues cannot be recovered on reload.
 - Please include the earliest forecast in getFleet to avoid one additional getAircraft call per aircraft. Include N218AW details and dispatchForIssue examples in the next mock capture.
-- Please confirm how to create a manual rule from pasted text with the LLM disabled and whether updateRule can create the first rule on failed extraction.
 
 ### Development deployment
 

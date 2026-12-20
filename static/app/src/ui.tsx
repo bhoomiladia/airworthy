@@ -9,6 +9,7 @@ import type {
   DispatchVerdict,
 } from "../../../shared/contract";
 import { durationMessage } from "./dispatch";
+import { TaskLink } from "./tasks";
 import "./style.css";
 
 export const USE_MOCKS =
@@ -279,6 +280,7 @@ export function Verdict({
               )}
             </p>
           )}
+          <TaskLink id={r.obligationId} />
           {r.componentId && (
             <button onClick={() => open(r.componentId!, r.obligationId)}>
               {r.severity === "block"

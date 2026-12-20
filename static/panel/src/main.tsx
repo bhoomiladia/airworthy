@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { TaskLink, rememberCapabilities } from "../../app/src/tasks";
+import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Data,
@@ -16,6 +17,11 @@ function Panel() {
     [action, setAction] = useState<string | null>(null),
     [refresh, set] = useState(0),
     [notice, notify] = useState("");
+  useEffect(() => {
+    api("getCapabilities").then((r) => {
+      if (r.ok) rememberCapabilities(r.data);
+    });
+  }, [refresh]);
   function open(id: string, obligationId: string | null = null) {
     setPart(id);
     setAction(obligationId);
@@ -91,6 +97,7 @@ function Panel() {
                   <summary>
                     {o.adNumber} {o.paragraph}
                   </summary>
+                  <TaskLink id={o.id} />
                   {readable(o.reason)}
                   <blockquote>{o.sourceQuote}</blockquote>
                   <h3>Record compliance</h3>

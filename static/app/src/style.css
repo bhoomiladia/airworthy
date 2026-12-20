@@ -516,3 +516,9 @@ mark.unknown {
   text-decoration: underline;
   text-decoration-style: dotted;
 }
+.issue {
+  margin: 0 8px 0 0;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

@@ -1,3 +1,4 @@
+import { IssueLink, TaskLink, rememberCapabilities } from "./tasks";
 import { createRoot } from "react-dom/client";
 import { useState, useEffect } from "react";
 import type {
@@ -86,7 +87,13 @@ function App() {
             ✓ {msg}
           </p>
         )}
-        <Data load={() => api("getCapabilities")}>
+        <Data
+          load={async () => {
+            const result = await api("getCapabilities");
+            if (result.ok) rememberCapabilities(result.data);
+            return result;
+          }}
+        >
           {(c) => (
             <>
               {(!c.llmAvailable || !c.fedRegReachable) && (
@@ -359,6 +366,7 @@ function Fleet({ fleet, go }: { fleet: AircraftSummary[]; go: Go }) {
                       >
                         <Driver o={a.worstObligation} />
                       </button>
+                      <TaskLink id={a.worstObligation.id} />
                       {recordsGap(a.worstObligation) && (
                         <p className="gap-reason">
                           {readable(a.worstObligation.reason)}
@@ -557,7 +565,8 @@ function Obligations({
                     <Badge s={o.status} />{" "}
                     <b>
                       {o.componentLabel} · {o.paragraph}
-                    </b>
+                    </b>{" "}
+                    <TaskLink id={o.id} />
                   </div>
                   <b>{remaining(o)}</b>
                 </div>
@@ -755,6 +764,7 @@ function ComponentInfo({ p, go }: { p: ComponentSummary; go: Go }) {
             "No open actions on record"
           )}
         </p>
+        {o && <TaskLink id={o.id} />}
         {p.status === "unknown" && (
           <Applicability
             items={items.filter((o) => o.status === "unknown")}
@@ -926,6 +936,7 @@ function Part({ p, go }: { p: ComponentDetail; go: Go }) {
               {date(c.date)} · {c.adNumber} ({c.actionId}) ·{" "}
               {hours(c.componentHours)} ·{" "}
               {c.aircraftRegistration ?? "previous aircraft not recorded"}{" "}
+              {c.jiraIssueKey && <IssueLink issueKey={c.jiraIssueKey} />}{" "}
               {c.method} {c.terminating && " · Terminating action"}
             </p>
           ))}

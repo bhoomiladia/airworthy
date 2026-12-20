@@ -1,9 +1,88 @@
 import { useState } from "react";
-import type { Capabilities } from "../../../shared/contract";
-import { api, Data, Task, Field } from "./ui";
+import { IssueLink, rememberTasks } from "./tasks";
+import type { Capabilities, TaskSyncResult } from "../../../shared/contract";
+import { api, Data, Task, Field, date } from "./ui";
 import { Seed, type Go } from "./main";
 export const disclaimer =
   "Airworthy assists record-keeping. It does not determine airworthiness. AD applicability and compliance must be confirmed by appropriately certificated personnel.";
+function SyncReport({ result }: { result: TaskSyncResult }) {
+  return (
+    <div role="status" className="line">
+      <b>
+        {result.created.length} created · {result.alreadyTracked} skipped
+      </b>
+      {result.alreadyTracked > 0 && (
+        <p>Skipped obligations already have Jira tasks.</p>
+      )}
+      {result.skippedReason && (
+        <p className="box warn">{result.skippedReason}</p>
+      )}
+      {result.created.map((t) => (
+        <p key={t.issueKey}>
+          <IssueLink issueKey={t.issueKey} /> {t.summary}
+        </p>
+      ))}
+      {result.failed.length > 0 && (
+        <div className="box block">
+          <b>{result.failed.length} failed</b>
+          {result.failed.map((t) => (
+            <p key={t.obligationId}>{t.error}</p>
+          ))}
+        </div>
+      )}
+      {result.remaining > 0 && (
+        <p>
+          {result.remaining} remaining.{" "}
+          {result.skippedReason
+            ? "Resolve the issue above and try again."
+            : "The rest are being created in the background."}
+        </p>
+      )}
+    </div>
+  );
+}
+function ComplianceTasks({
+  saved,
+  changed,
+}: {
+  saved: string | null;
+  changed: boolean;
+}) {
+  const [result, report] = useState<TaskSyncResult>();
+  return (
+    <section>
+      <h2>Compliance tasks</h2>
+      <p>
+        {saved ? (
+          <>
+            Create missing Jira tasks in <b>{saved}</b> for applicable actions
+            on approved ADs.
+          </>
+        ) : (
+          "Choose and save a compliance project first."
+        )}
+      </p>
+      {changed && (
+        <p className="box warn">
+          Save the project change before creating tasks.
+        </p>
+      )}
+      <Task
+        label="Create compliance tasks"
+        disabled={changed || !saved}
+        run={() => {
+          report(undefined);
+          return api("syncComplianceTasks");
+        }}
+        done={(r) => {
+          rememberTasks(r);
+          report(r);
+        }}
+      />
+      {result && <SyncReport result={result} />}
+    </section>
+  );
+}
 export function Setup({
   c,
   go,
@@ -90,110 +169,174 @@ export function Setup({
           <section>
             <h2>Workflow validator</h2>
             {c.validatorInstalled ? (
-              <p className="box ok">
-                ✓ Validator installed. Verify the booking transition before
-                relying on enforcement.
-              </p>
+              <>
+                <p className="box ok">
+                  ✓ Validator available. Add it to your booking workflow using
+                  the steps below.
+                </p>
+                <ol>
+                  <li>
+                    Save your compliance project and check that Airworthy can
+                    create issues there.
+                  </li>
+                  <li>
+                    Open Jira settings → Work items → Workflows for a
+                    company-managed project, or Project settings → Workflow for
+                    a team-managed project. Use the new workflow editor.
+                  </li>
+                  <li>
+                    Select the dispatch transition and choose Rules → Add rule →
+                    Validate details → Airworthy — aircraft must be airworthy.
+                    Save and publish.
+                  </li>
+                  <li>
+                    Label the booking with the aircraft and hours, for example{" "}
+                    <code>aw-aircraft-N734AW</code> and{" "}
+                    <code>aw-hours-6.5</code>.
+                  </li>
+                  <li>
+                    After the demo swap, test the transition with{" "}
+                    <code>aw-hours-7</code> for a block and{" "}
+                    <code>aw-hours-5</code> for a clearance.
+                  </li>
+                </ol>
+              </>
             ) : (
               <p className="box warn">
                 △ Validator unavailable. Run a manual dispatch check before
                 booking.
               </p>
             )}
-            {/* TODO(backend) Replace provisional guide once M4 instructions arrive. */}
-            <ol>
-              <li>Choose a company-managed Jira project.</li>
-              <li>
-                {c.validatorInstalled ? "Add" : "Once installed, add"}{" "}
-                “Airworthy — aircraft must be airworthy” to the booking
-                transition and publish the workflow.
-              </li>
-              <li>
-                Add booking labels such as aw-aircraft-N734AW and aw-hours-6.5.
-                Check the issue panel.
-              </li>
-            </ol>
+          </section>
+          <section>
+            <h2>Last daily check</h2>
+            {c.lastDailyRun ? (
+              <>
+                <p>
+                  {date(c.lastDailyRun.at)} · {c.lastDailyRun.imported.length}{" "}
+                  new ADs ·{" "}
+                  {c.lastDailyRun.tasks
+                    ? c.lastDailyRun.tasks.created.length + " tasks created"
+                    : "Task sync unavailable"}
+                </p>
+                {c.lastDailyRun.deferred > 0 && (
+                  <p>{c.lastDailyRun.deferred} deferred to the next check.</p>
+                )}
+                {c.lastDailyRun.tasks && (
+                  <details>
+                    <summary>Task report</summary>
+                    <SyncReport result={c.lastDailyRun.tasks} />
+                  </details>
+                )}
+                {c.lastDailyRun.errors.map((error, i) => (
+                  <p className="box block" key={i}>
+                    {error}
+                  </p>
+                ))}
+              </>
+            ) : (
+              "No daily check recorded yet."
+            )}
           </section>
         </div>
         <div>
-          <section>
-            <h2>Project and thresholds</h2>
-            <Data load={() => api("getSettings")}>
-              {(s) => (
-                <Data load={() => api("listProjects")}>
-                  {(ps) => (
-                    <Task
-                      label="Save settings"
-                      run={(f) =>
-                        api("saveSettings", {
-                          complianceProjectKey: f("project") || null,
-                          dueSoonHours: +f("hours"),
-                          dueSoonDays: +f("days"),
-                          nextAnnualMonths: +f("months"),
-                          autoApproveVerified: !!f("auto"),
-                        })
-                      }
-                      done={() => go("Setup", "", "Settings saved")}
-                    >
-                      <label>
-                        Compliance and bookings
-                        <select
-                          name="project"
-                          value={project ?? s.complianceProjectKey ?? ""}
-                          onChange={(e) => pick(e.target.value)}
-                        >
-                          <option value="">No project</option>
-                          {s.complianceProjectKey &&
-                            !ps.some(
-                              (p) => p.key === s.complianceProjectKey,
-                            ) && <option>{s.complianceProjectKey}</option>}
-                          {ps.map((p) => (
-                            <option key={p.key} value={p.key}>
-                              {p.key} · {p.name}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      {ps.find(
-                        (p) => p.key === (project ?? s.complianceProjectKey),
-                      )?.companyManaged === false && (
-                        <p className="box warn">
-                          Validator requires a company-managed project.
-                        </p>
-                      )}
-                      <Field
-                        name="hours"
-                        label="Due soon · hours"
-                        type="number"
-                        value={s.dueSoonHours}
-                      />
-                      <Field
-                        name="days"
-                        label="Due soon · days"
-                        type="number"
-                        value={s.dueSoonDays}
-                      />
-                      <Field
-                        name="months"
-                        label="Next annual · months"
-                        type="number"
-                        min={1}
-                        value={s.nextAnnualMonths}
-                      />
-                      <label>
-                        <input
-                          name="auto"
-                          type="checkbox"
-                          defaultChecked={s.autoApproveVerified}
-                        />{" "}
-                        Automatically approve verified rules
-                      </label>
-                    </Task>
-                  )}
-                </Data>
-              )}
-            </Data>
-          </section>
+          <Data load={() => api("getSettings")}>
+            {(s) => (
+              <>
+                <section>
+                  <h2>Project and thresholds</h2>
+                  <Data load={() => api("listProjects")}>
+                    {(ps) => (
+                      <Task
+                        label="Save settings"
+                        run={(f) =>
+                          api("saveSettings", {
+                            complianceProjectKey: f("project") || null,
+                            dueSoonHours: +f("hours"),
+                            dueSoonDays: +f("days"),
+                            nextAnnualMonths: +f("months"),
+                            autoApproveVerified: !!f("auto"),
+                          })
+                        }
+                        done={(saved) =>
+                          go(
+                            "Setup",
+                            "",
+                            "Settings saved" +
+                              (saved.complianceProjectKey
+                                ? " · " + saved.complianceProjectKey
+                                : ""),
+                          )
+                        }
+                      >
+                        <label>
+                          Compliance project
+                          <select
+                            name="project"
+                            value={project ?? s.complianceProjectKey ?? ""}
+                            onChange={(e) => pick(e.target.value)}
+                          >
+                            <option value="">No project</option>
+                            {s.complianceProjectKey &&
+                              !ps.some(
+                                (p) => p.key === s.complianceProjectKey,
+                              ) && <option>{s.complianceProjectKey}</option>}
+                            {ps.map((p) => (
+                              <option key={p.key} value={p.key}>
+                                {p.key} · {p.name}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        {ps.find(
+                          (p) => p.key === (project ?? s.complianceProjectKey),
+                        )?.companyManaged === false && (
+                          <p className="box warn">
+                            Team-managed project. Configure the validator in
+                            Project settings → Workflow.
+                          </p>
+                        )}
+                        <Field
+                          name="hours"
+                          label="Due soon · hours"
+                          type="number"
+                          value={s.dueSoonHours}
+                        />
+                        <Field
+                          name="days"
+                          label="Due soon · days"
+                          type="number"
+                          value={s.dueSoonDays}
+                        />
+                        <Field
+                          name="months"
+                          label="Next annual · months"
+                          type="number"
+                          min={1}
+                          value={s.nextAnnualMonths}
+                        />
+                        <label>
+                          <input
+                            name="auto"
+                            type="checkbox"
+                            defaultChecked={s.autoApproveVerified}
+                          />{" "}
+                          Automatically approve verified rules
+                        </label>
+                      </Task>
+                    )}
+                  </Data>
+                </section>
+                <ComplianceTasks
+                  saved={s.complianceProjectKey}
+                  changed={
+                    project !== undefined &&
+                    project !== (s.complianceProjectKey ?? "")
+                  }
+                />
+              </>
+            )}
+          </Data>
           <section>
             <h2>About Airworthy</h2>
             <p>
