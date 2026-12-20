@@ -164,6 +164,7 @@ Baselines at T−30; 30 days of deterministic flights (0.5–2.5 h/day) per airc
 Reset any time with **Reset demo** (deletes only `is_demo` rows), then **Seed demo** again.
 
 ## 8. Known issues and TODOs
+- **End of M3 (for the video):** extract one fresh AD end to end on the dev site, from the Federal Register through the LLM and the quote verifier, so the review screen shows real verified and failed fields. The AD must not be one of the fixtures. Failures shown will be whatever the verifier actually flags; none are staged. The resulting rule stays `needs_review` until a human approves it.
 - **Forge LLM response shape:** `choices[0].message.content` came back as an **array** of `{ type: 'text', text }` parts, not a string. The LLM client must accept both.
 - **Custom UI build gotchas (fixed):** each UI needs its own `tsconfig.json` with `"jsx": "react-jsx"`. Without it, the root tsconfig gives the classic JSX runtime and the page fails with "React is not defined". Vite builds a single bundle with no `crossorigin` attribute (see `static/*/vite.config.ts`). Frontend agent: keep both.
 - Target rules in `test/fixtures/targets/` need team verification. **Fixture tests run only for targets with `verifiedBy` set**; today all 12 are skipped. To verify one, check it against `raw/<doc>.txt`, set `"verifiedBy": "<name>"`, and optionally add `"cases": [{ "component": {kind, make, model, serial}, "expected": "yes"|"no"|"unknown" }]`.
