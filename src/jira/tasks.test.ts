@@ -107,3 +107,19 @@ describe('compliance tasks', () => {
     expect(r.remaining).toBe(planTasks(ctx, []).todo.length - 1);
   });
 });
+
+describe('taskKeyMap (Capabilities.complianceTaskKeys)', () => {
+  it('maps obligation ids to existing issue keys and leaves out claims still being created', async () => {
+    const { taskKeyMap } = await import('./tasks');
+    expect(taskKeyMap([
+      { componentId: 'demo-prop-n561aw', ruleId: 'demo-rule-2010-04-05', actionId: 'n', jiraIssueKey: 'AWD-1' },
+      { componentId: 'demo-prop-spare', ruleId: 'demo-rule-2010-04-05', actionId: 'n', jiraIssueKey: null },
+    ])).toEqual({ 'demo-prop-n561aw:demo-rule-2010-04-05:n': 'AWD-1' });
+  });
+
+  it('keys match the obligation ids the engine produces', () => {
+    const ctx = demoCtx(TODAY);
+    const ids = planTasks(ctx, []).todo.map((t) => t.obligationId);
+    expect(ids).toContain('demo-prop-n561aw:demo-rule-2010-04-05:n');
+  });
+});

@@ -3,11 +3,12 @@ import api, { route } from '@forge/api';
 import { list as listModels } from '@forge/llm';
 import { z } from 'zod';
 import {
-  deleteDemoData, getSetting, getSettings, insertAdDocument, insertAircraft, insertCompliance, insertComponent, insertEvent,
+  deleteDemoData, getSetting, listTaskClaims, getSettings, insertAdDocument, insertAircraft, insertCompliance, insertComponent, insertEvent,
   insertFlights, insertRule, putSetting, saveSettings, upsertDecision,
 } from '../db/repo';
 import type { DailyRunSummary } from '../../shared/contract';
 import { buildDemoData } from '../demo/data';
+import { taskKeyMap } from '../jira/tasks';
 import { DAILY_RUN_KEY } from '../triggers/daily';
 import { verifyRule } from '../extract/coverage';
 import { FEDREG_HOST } from '../fedreg/client';
@@ -45,7 +46,7 @@ async function fedRegReachable(): Promise<boolean> {
 
 export const adminHandlers: Handlers<'getCapabilities' | 'getSettings' | 'saveSettings' | 'listProjects' | 'seedDemo' | 'resetDemo'> = {
   async getCapabilities() {
-    const [llm, fedReg, settings, seeded, daily] = await Promise.all([llmAvailable(), fedRegReachable(), getSettings(), getSetting<{ at: string }>('demoSeeded'), getSetting<DailyRunSummary>(DAILY_RUN_KEY)]);
+    const [llm, fedReg, settings, seeded, daily, claims] = await Promise.all([llmAvailable(), fedRegReachable(), getSettings(), getSetting<{ at: string }>('demoSeeded'), getSetting<DailyRunSummary>(DAILY_RUN_KEY), listTaskClaims()]);
     return {
       llmAvailable: llm,
       fedRegReachable: fedReg,
@@ -54,6 +55,7 @@ export const adminHandlers: Handlers<'getCapabilities' | 'getSettings' | 'saveSe
       demoSeeded: seeded !== null,
       complianceProjectKey: settings.complianceProjectKey,
       lastDailyRun: daily,
+      complianceTaskKeys: taskKeyMap(claims),
     };
   },
 

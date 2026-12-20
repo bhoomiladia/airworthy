@@ -36,6 +36,13 @@ const para = (text: string, strong = false): AdfBlock => ({ type: 'paragraph', c
 /** Obligations that get a task: approved rule, applies (not 'unknown'), not complied for good. */
 const TASK_STATUSES: Obligation['status'][] = ['ok', 'due_soon', 'overdue'];
 
+/** Obligation id → Jira issue key for every created task (claims still in progress have no key yet). */
+export function taskKeyMap(claims: TaskClaim[]): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const c of claims) if (c.jiraIssueKey) out[`${c.componentId}:${c.ruleId}:${c.actionId}`] = c.jiraIssueKey;
+  return out;
+}
+
 export function planTasks(ctx: Ctx, claims: TaskClaim[]): { todo: PlannedTask[]; alreadyTracked: number } {
   const claimed = new Set(claims.map((c) => `${c.componentId}:${c.ruleId}:${c.actionId}`));
   const approved = new Set(ctx.s.rules.filter((r) => r.status === 'approved').map((r) => r.id));

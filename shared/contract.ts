@@ -31,6 +31,9 @@ export interface Capabilities {
   complianceProjectKey: string | null;
   /** ADDED (M4): the last daily job, or null if it has not run yet. */
   lastDailyRun: DailyRunSummary | null;
+  /** ADDED (M4): Jira issue key of every compliance task already created, keyed by obligation id
+   *  (`${componentId}:${ruleId}:${actionId}`), so task links survive reloads. Claims still being created are left out. */
+  complianceTaskKeys: Record<string, string>;
 }
 
 /** ADDED (M4): what the daily trigger did. */

@@ -124,6 +124,7 @@ From BACKEND.md, after checking developer.atlassian.com (2026-12-20):
 
 **Contract additions in M4 (additive)**
 - `syncComplianceTasks: [void, TaskSyncResult]`. `TaskSyncResult = { projectKey, created: { issueKey, obligationId, summary }[], alreadyTracked, failed: { obligationId, error }[], remaining, skippedReason }`. Show `skippedReason` when set (e.g. "No compliance project is set…"); `remaining > 0` means a background run is finishing the rest.
+- `Capabilities.complianceTaskKeys: Record<string, string>`: obligation id (`componentId:ruleId:actionId`) → Jira issue key, for every task already created (claims still being created are left out), so task links survive reloads. Live on the dev site it holds AWD-1…AWD-4. `mocks/getCapabilities.json` predates the field: the capture trigger was removed at handoff, and mocks are never hand-written, so treat the field as optional in mock mode.
 - `Capabilities.lastDailyRun: DailyRunSummary | null`, with `DailyRunSummary = { at, makes, imported, deferred, tasks: TaskSyncResult | null, errors }`.
 
 **Compliance tasks (M4)**
@@ -274,6 +275,7 @@ Behaviour:
 2. **Settings → Compliance tasks:** a "Create Jira tasks now" button that calls `syncComplianceTasks`. Show `created` issue keys as links, `alreadyTracked`, `failed[].error`, and `skippedReason` when set. If `remaining > 0`, say "the rest are being created in the background".
 3. **Setup:** show `getCapabilities().lastDailyRun` ("Last daily check: <at>, <imported.length> new ADs, <tasks.created.length> tasks"; list `errors`).
 4. **Booking issue panel:** no change. The validator uses the same labels.
+5. **Done (your request):** `getCapabilities().complianceTaskKeys` returns every existing task key, keyed by obligation id.
 
 
 ## Frontend status
