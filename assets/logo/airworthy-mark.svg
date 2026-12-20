@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Airworthy">
+  <title>Airworthy (mark only, inherits the text colour)</title>
+  <path d="M29 102 64 25l35 77" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M41 74l15 15 30-31" fill="none" stroke="#1F9D74" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
