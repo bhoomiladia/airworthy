@@ -8,6 +8,7 @@ import type {
   Obligation,
   DispatchVerdict,
 } from "../../../shared/contract";
+import { durationMessage } from "./dispatch";
 import "./style.css";
 
 export const USE_MOCKS =
@@ -248,19 +249,13 @@ export function Verdict({
   v: DispatchVerdict;
   open: (id: string, obligationId: string | null) => void;
 }) {
+  const duration = durationMessage(v);
   return (
     <section aria-live="polite">
       <div className={"hero " + (v.allowed ? "ok" : "block")}>
         <small>DISPATCH CHECK · {date(v.checkedAt)}</small>
         <h1>{v.allowed ? "✓ Cleared" : "⊘ Blocked"}</h1>
-        {/* TODO(backend) Promote to DispatchVerdict when the field ships. */}
-        {!v.allowed &&
-          "maxDispatchHours" in v &&
-          typeof v.maxDispatchHours === "number" &&
-          Number.isFinite(v.maxDispatchHours) &&
-          v.maxDispatchHours >= 0 && (
-            <p>Longest flight allowed today: {hours(v.maxDispatchHours)}</p>
-          )}
+        {duration && <p>{duration}</p>}
         {v.needsReviewCount > 0 && (
           <p>
             {v.needsReviewCount}{" "}

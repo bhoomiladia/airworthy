@@ -201,7 +201,8 @@ Engines and propellers only (airframe candidates dropped per team decision). The
 
 ### Frontend commits
 
-- 2026-12-20 · `Frontend: replace the dev console with Airworthy workflows and issue panel` — Global page, issue panel, shared controls, source highlighting and both review passes. Both UI builds, type checks and local Chrome checks passed.
+- 2026-12-20 · `Frontend: show dispatch limits for blocks and margin warnings` — Shared verdict display for the global page and issue panel. An explicit `blockedAtAnyHours: true` takes priority. Otherwise only blocks and clearances with a numeric warning margin show a numeric limit. A null limit means no hour limit under the incoming contract, superseding the earlier §3 convention. Please deploy this commit together with the updated backend. Both UI builds and type checks, 128 repository tests and four display tests passed. Run the latter with `node --test static/app/src/dispatch.test.mjs`.
+- 2026-12-20 · `0473a1e` · `Frontend: replace the dev console with Airworthy workflows and issue panel` — Global page, issue panel, shared controls, source highlighting and both review passes. Both UI builds, type checks and local Chrome checks passed.
 
 2026-12-20 · The global page and issue panel replace the Dev Console. Fleet, aircraft, movement preview, dispatch, component records, applicability, AD search and review, and Setup use the typed client. Demo loading is on empty Fleet and in Setup. Reset lives in Setup. Use aw-aircraft-N734AW and aw-hours-6.5 as booking labels. The dispatch checklist step tracks the current session.
 
@@ -212,7 +213,7 @@ Engines and propellers only (airframe candidates dropped per team decision). The
 
 ## Frontend requests
 
-- Please return `maxDispatchHours: number | null` on the `checkDispatch` verdict and add it to `DispatchVerdict` in `shared/contract.ts`. It should be the longest flight allowed **today** for this aircraft across all applicable limits, calculated by the backend. Return null when unavailable, and 0 when no positive duration is allowed. Please include it in `dispatchForIssue` where applicable. The blocked view already displays a supplied value as “Longest flight allowed today: 6.0 h” and hides it when absent. It never infers a limit from the planned hours or margins.
+- Dispatch contract update in progress. Please include `maxDispatchHours: number | null` (null means no hour limit) and `blockedAtAnyHours: boolean` in both dispatch resolvers and refresh the captures. The UI uses only the backend result.
 
 - Please provide the final validator steps and an enforcement readiness flag. validatorInstalled currently means the module ships, even while the validator allows every transition.
 - Please include the earliest forecast in getFleet to avoid one additional getAircraft call per aircraft. Include N218AW details and dispatchForIssue examples in the next mock capture.
