@@ -79,9 +79,9 @@ describe('coverage check: values in the AD that no field uses', () => {
   it('stored verification: new { fields, coverage } and legacy arrays both read', () => {
     const v = verifyRule(target('2010-3113'), raw('2010-3113'));
     expect(v.coverage.length).toBe(3);
-    expect(readVerification(v)).toEqual(v);
-    expect(readVerification(v.fields)).toEqual({ fields: v.fields, coverage: null });
-    expect(readVerification(null)).toEqual({ fields: [], coverage: null });
+    expect(readVerification(v)).toEqual({ ...v, acknowledgements: {} });
+    expect(readVerification(v.fields)).toEqual({ fields: v.fields, coverage: null, acknowledgements: {} });
+    expect(readVerification(null)).toEqual({ fields: [], coverage: null, acknowledgements: {} });
   });
 });
 
@@ -91,5 +91,38 @@ describe('locateInAd', () => {
     const q = 'Within every 100 operating hours TIS after the last propeller hub ECI';
     const span = locateInAd(text, q)!;
     expect(span.start).toBeGreaterThan(text.indexOf('Repetitive Propeller Hub ECIs\n'));
+  });
+});
+
+describe('coverage acknowledgements', () => {
+  it('the demo seed acknowledges exactly the demo AD warnings, with the note; none are left unacknowledged', async () => {
+    const { buildDemoData, PROP_AD_COVERAGE_NOTE } = await import('../demo/data');
+    const { applyAcknowledgements, unacknowledged } = await import('./coverage');
+    const d = buildDemoData('2026-12-21');
+    for (const r of d.rules) {
+      const text = d.docs.find((x) => x.id === r.adId)!.rawText;
+      const acks = Object.fromEntries((r.coverageAcknowledgement?.keys ?? []).map((k) => [k, { note: r.coverageAcknowledgement!.note, by: null, at: '2026-12-21' }]));
+      const stored = verifyRule(r.rule, text, undefined, acks);
+      const cov = applyAcknowledgements(stored.coverage, stored.acknowledgements ?? {});
+      expect(unacknowledged(cov), r.id).toBe(0);
+      if (r.coverageAcknowledgement) {
+        expect(cov.map((c) => c.key)).toEqual(['paragraph:F1', 'paragraph:G1', 'paragraph:G2']);
+        expect(cov.every((c) => c.acknowledgement?.note === PROP_AD_COVERAGE_NOTE)).toBe(true);
+      }
+    }
+    expect(PROP_AD_COVERAGE_NOTE).toMatch(/stricter than the AD/);
+    expect(PROP_AD_COVERAGE_NOTE).toMatch(/record that earlier inspection as a compliance record/);
+  });
+
+  it('re-verification keeps acknowledgements for warnings that remain and drops the rest', () => {
+    const r = target('2023-02152');
+    r.actions = r.actions.filter((a) => a.id !== 'g2');
+    const acks = { 'paragraph:G2': { note: 'covered by g1', by: 'acc-1', at: 't' }, 'number:99HOURS': { note: 'gone', by: 'acc-1', at: 't' } };
+    expect(verifyRule(r, raw('2023-02152'), undefined, acks).acknowledgements).toEqual({ 'paragraph:G2': acks['paragraph:G2'] });
+  });
+
+  it('rows stored before keys existed get the same key on read', () => {
+    const legacy = { fields: [], coverage: [{ kind: 'paragraph', value: '(g)(2)', paragraph: '(g) Required Actions', context: '', span: null, reason: '' }], acknowledgements: { 'paragraph:G2': { note: 'n', by: null, at: 't' } } };
+    expect(readVerification(legacy).coverage![0]).toMatchObject({ key: 'paragraph:G2', acknowledgement: { note: 'n' } });
   });
 });

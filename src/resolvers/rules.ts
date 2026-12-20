@@ -5,10 +5,10 @@
 import { z } from 'zod';
 import type { FieldVerification, RuleDetail, RuleSummary } from '../../shared/contract';
 import { parseRule } from '../../packages/engine/src';
-import { getAdDocument, insertAdDocument, insertRule, updateRuleRow } from '../db/repo';
+import { getAdDocument, getRuleRow, insertAdDocument, insertRule, updateRuleRow } from '../db/repo';
 import { markHumanEdits } from '../extract/edits';
 import { enqueueExtraction, enqueueTaskSync } from '../extract/queue';
-import { coverageReport, readVerification, verifyRule } from '../extract/coverage';
+import { coverageReport, readVerification, unacknowledged, verifyRule } from '../extract/coverage';
 import { fetchDocument, FedRegError, searchAds } from '../fedreg/client';
 import { fedRegFetch } from '../fedreg/forgeFetch';
 import { AppError } from '../service/errors';
@@ -34,7 +34,7 @@ function summary(ctx: Ctx, ruleId: string): RuleSummary {
     status: r.status,
     verifiedCount: v.filter((x) => x.state === 'verified' || x.state === 'human').length,
     failedCount: v.filter((x) => x.state === 'failed').length,
-    coverageWarningCount: readVerification(r.verificationJson).coverage?.length ?? 0,
+    coverageWarningCount: unacknowledged(readVerification(r.verificationJson).coverage ?? []),
     matchedComponents: ruleMatches(ctx, r.id).length,
     updatedAt: r.updatedAt,
     error: r.error,
@@ -54,7 +54,7 @@ async function detail(ruleId: string): Promise<RuleDetail> {
     coverageWarnings = r.rule && adText ? coverageReport(r.rule, adText) : [];
     if (r.rule && adText) await updateRuleRow(r.id, { verificationJson: { fields: stored.fields, coverage: coverageWarnings }, touch: false });
   }
-  return { ...summary(ctx, r.id), coverageWarningCount: coverageWarnings.length, rule: r.rule, verification: stored.fields, coverageWarnings, adText, matches: ruleMatches(ctx, r.id) };
+  return { ...summary(ctx, r.id), coverageWarningCount: unacknowledged(coverageWarnings), rule: r.rule, verification: stored.fields, coverageWarnings, adText, matches: ruleMatches(ctx, r.id) };
 }
 
 /** Create a queued rule for an AD document and start extraction. */
@@ -77,7 +77,7 @@ const importPayload = z.union([
   }).strict(),
 ]);
 
-export const ruleHandlers: Handlers<'listRules' | 'getRule' | 'searchFedReg' | 'importAd' | 'updateRule' | 'approveRule' | 'rejectRule'> = {
+export const ruleHandlers: Handlers<'listRules' | 'getRule' | 'searchFedReg' | 'importAd' | 'updateRule' | 'approveRule' | 'rejectRule' | 'acknowledgeCoverage'> = {
   async listRules(payload) {
     const p = parse(z.object({ status: ruleStatus.optional() }), payload);
     const ctx = await loadCtx();
@@ -142,7 +142,28 @@ export const ruleHandlers: Handlers<'listRules' | 'getRule' | 'searchFedReg' | '
     if (!parsed.ok) throw new AppError('VALIDATION', `The rule does not match the schema: ${parsed.issues.slice(0, 5).join('; ')}`);
     const rule = markHumanEdits(r.rule, parsed.rule);
     const doc = await getAdDocument(r.adId);
-    await updateRuleRow(r.id, { status: 'needs_review', ruleJson: rule, verificationJson: verifyRule(rule, doc?.rawText ?? ''), error: null });
+    await updateRuleRow(r.id, { status: 'needs_review', ruleJson: rule, verificationJson: verifyRule(rule, doc?.rawText ?? '', undefined, readVerification(r.verificationJson).acknowledgements), error: null });
+    return detail(r.id);
+  },
+
+  async acknowledgeCoverage(payload, caller) {
+    const p = parse(z.object({ id, keys: z.array(z.string().min(1).max(200)).min(1).max(50), note: z.string().trim().min(3, 'say why (at least 3 characters)').max(1000).nullable() }), payload);
+    const ctx = await loadCtx();
+    const r = ruleRec(ctx, p.id);
+    if (r.status === 'queued' || r.status === 'extracting') throw new AppError('CONFLICT', 'This rule is still being extracted. Wait for it to finish.');
+    if (!r.rule) throw new AppError('VALIDATION', 'There is no valid rule, so there are no coverage warnings to acknowledge.');
+    // Make sure the stored coverage exists (older rows compute it on first read).
+    const before = await detail(r.id);
+    const known = new Set(before.coverageWarnings.map((c) => c.key));
+    const unknownKeys = p.keys.filter((k) => !known.has(k));
+    if (unknownKeys.length) throw new AppError('VALIDATION', `No coverage warning ${unknownKeys.slice(0, 3).join(', ')} on this rule.`);
+    const stored = readVerification((await getRuleRow(r.id))?.verificationJson ?? null);
+    const acks = { ...stored.acknowledgements };
+    for (const k of p.keys) {
+      if (p.note === null) delete acks[k];
+      else acks[k] = { note: p.note, by: caller.accountId, at: new Date().toISOString() };
+    }
+    await updateRuleRow(r.id, { verificationJson: { fields: stored.fields, coverage: stored.coverage ?? before.coverageWarnings, acknowledgements: acks }, touch: false });
     return detail(r.id);
   },
 

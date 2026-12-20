@@ -12,7 +12,7 @@
  * Known gaps: dates, single serials, serial tables and propeller-style models ("1A103/TCM6958") are not scanned.
  */
 import { normalizeText, type Rule } from '../../packages/engine/src';
-import type { CoverageWarning, FieldVerification } from '../../shared/contract';
+import type { CoverageAcknowledgement, CoverageWarning, FieldVerification } from '../../shared/contract';
 import { adSections } from './sections';
 import { groundedLeaves, groundingReport, locateInAd, modelsIn, numbersIn } from './verify';
 
@@ -130,7 +130,7 @@ export function coverageReport(rule: Rule, adText: string): CoverageWarning[] {
     const key = `${kind}:${alnum(value)}`;
     if (seen.has(key)) return;
     seen.add(key);
-    out.push({ kind, value, paragraph: p.heading, ...lineAround(adText, start, end), reason: `Value in AD not used by any field: "${value}" (${p.heading}). Check for a missing threshold, serial range, model or action, or say why in a conditions note.` });
+    out.push({ key, kind, value, paragraph: p.heading, ...lineAround(adText, start, end), acknowledgement: null, reason: `Value in AD not used by any field: "${value}" (${p.heading}). Check for a missing threshold, serial range, model or action, or say why in a conditions note.` });
   };
 
   for (const p of paragraphs) {
@@ -200,18 +200,37 @@ function findModel(text: string, model: string): { index: number; text: string }
  * What ad_rule.verification_json holds: `{ fields, coverage }`. Rows written before the coverage check hold a plain
  * FieldVerification[]; for those `coverage` is null and readers compute it from the rule and AD text.
  */
-export type StoredVerification = { fields: FieldVerification[]; coverage: CoverageWarning[] };
+export type Acknowledgements = Record<string, CoverageAcknowledgement>;
+export type StoredVerification = { fields: FieldVerification[]; coverage: CoverageWarning[]; acknowledgements?: Acknowledgements };
 
-export function readVerification(v: unknown): { fields: FieldVerification[]; coverage: CoverageWarning[] | null } {
-  if (Array.isArray(v)) return { fields: v as FieldVerification[], coverage: null };
+/** Stored verification; `coverage` comes back with acknowledgements applied. */
+export function readVerification(v: unknown): { fields: FieldVerification[]; coverage: CoverageWarning[] | null; acknowledgements: Acknowledgements } {
+  if (Array.isArray(v)) return { fields: v as FieldVerification[], coverage: null, acknowledgements: {} };
   if (v && typeof v === 'object' && Array.isArray((v as StoredVerification).fields)) {
     const s = v as StoredVerification;
-    return { fields: s.fields, coverage: Array.isArray(s.coverage) ? s.coverage : null };
+    const acks = s.acknowledgements ?? {};
+    return { fields: s.fields, coverage: Array.isArray(s.coverage) ? applyAcknowledgements(s.coverage, acks) : null, acknowledgements: acks };
   }
-  return { fields: [], coverage: null };
+  return { fields: [], coverage: null, acknowledgements: {} };
 }
 
-/** Field verification plus coverage, ready to store. */
-export function verifyRule(rule: Rule, adText: string, fields: FieldVerification[] = groundingReport(rule, adText)): StoredVerification {
-  return { fields, coverage: coverageReport(rule, adText) };
+export function applyAcknowledgements(coverage: CoverageWarning[], acks: Acknowledgements): CoverageWarning[] {
+  // `key` is missing on rows stored before acknowledgements existed: derive it the same way coverageReport does.
+  return coverage.map((c) => {
+    const key = c.key ?? `${c.kind}:${alnum(c.value)}`;
+    return { ...c, key, acknowledgement: acks[key] ?? null };
+  });
+}
+
+export const unacknowledged = (coverage: CoverageWarning[]) => coverage.filter((c) => !c.acknowledgement).length;
+
+/**
+ * Field verification plus coverage, ready to store. Acknowledgements are kept for warnings that still exist after a
+ * re-verification and dropped for those that went away.
+ */
+export function verifyRule(rule: Rule, adText: string, fields: FieldVerification[] = groundingReport(rule, adText), acks: Acknowledgements = {}): StoredVerification {
+  const coverage = coverageReport(rule, adText);
+  const live = new Set(coverage.map((c) => c.key));
+  const kept = Object.fromEntries(Object.entries(acks).filter(([k]) => live.has(k)));
+  return { fields, coverage, ...(Object.keys(kept).length ? { acknowledgements: kept } : {}) };
 }

@@ -229,6 +229,8 @@ export interface FieldVerification {
  * auto-approval.
  */
 export interface CoverageWarning {
+  /** Stable id within the rule, e.g. "paragraph:F1" or "serialRange:170061THROUGH180501" (for acknowledgeCoverage). */
+  key: string;
   kind: 'number' | 'serialRange' | 'model' | 'paragraph';
   /** As written in the AD: "50 hours", "170061 through 180501", "IO-470-D", or a paragraph that requires an
    *  action no rule action covers: "(g)(2)". */
@@ -241,6 +243,16 @@ export interface CoverageWarning {
   span: { start: number; end: number } | null;
   /** "Value in AD not used by any field: …" */
   reason: string;
+  /** ADDED: a reviewer explained why the rule does not use this value (acknowledgeCoverage). Acknowledged warnings
+   *  stay visible but no longer count in coverageWarningCount or stop auto-approval. */
+  acknowledgement: CoverageAcknowledgement | null;
+}
+
+export interface CoverageAcknowledgement {
+  note: string;
+  /** Atlassian accountId of the reviewer; null for the demo seed. */
+  by: string | null;
+  at: string;
 }
 
 export interface RuleSummary {
@@ -251,7 +263,7 @@ export interface RuleSummary {
   status: RuleStatus;
   verifiedCount: number;
   failedCount: number;
-  /** Number of CoverageWarning entries (likely omissions). */
+  /** Number of UNACKNOWLEDGED CoverageWarning entries (likely omissions). */
   coverageWarningCount: number;
   matchedComponents: number;
   updatedAt: string;
@@ -355,6 +367,9 @@ export interface Contract {
   updateRule: [{ id: string; rule: Rule }, RuleDetail];
   approveRule: [{ id: string; overrideFailed?: boolean }, RuleDetail];
   rejectRule: [{ id: string }, RuleSummary];
+  /** ADDED: explain why the rule does not use these coverage warnings' values (note: null withdraws). Any rule state
+   *  except queued/extracting; does not change the rule or its status. */
+  acknowledgeCoverage: [{ id: string; keys: string[]; note: string | null }, RuleDetail];
   getSettings: [void, Settings];
   saveSettings: [Partial<Settings>, Settings];
   listProjects: [void, { key: string; name: string; companyManaged: boolean }[]];

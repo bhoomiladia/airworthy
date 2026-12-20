@@ -104,7 +104,9 @@ export const adminHandlers: Handlers<'getCapabilities' | 'getSettings' | 'saveSe
     }
     for (const r of d.rules) {
       const adText = d.docs.find((x) => x.id === r.adId)!.rawText;
-      await insertRule({ id: r.id, adId: r.adId, status: 'approved', ruleJson: r.rule, verificationJson: verifyRule(r.rule, adText), approvedBy: caller.accountId, isDemo: true });
+      const ack = r.coverageAcknowledgement;
+      const acks = ack ? Object.fromEntries(ack.keys.map((k) => [k, { note: ack.note, by: null, at: today() }])) : {};
+      await insertRule({ id: r.id, adId: r.adId, status: 'approved', ruleJson: r.rule, verificationJson: verifyRule(r.rule, adText, undefined, acks), approvedBy: caller.accountId, isDemo: true });
     }
     for (const c of d.compliance) await insertCompliance(c);
     for (const x of d.decisions) await upsertDecision({ ...x, decidedAt: '' });

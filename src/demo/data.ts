@@ -31,8 +31,19 @@ export type DemoData = {
   compliance: ComplianceRec[];
   decisions: Omit<DecisionRec, 'decidedAt'>[];
   docs: AdDocRec[];
-  rules: { id: string; adId: string; rule: Rule; verifiedBy: string | null }[];
+  rules: { id: string; adId: string; rule: Rule; verifiedBy: string | null; coverageAcknowledgement?: { keys: string[]; note: string } }[];
 };
+
+/**
+ * AD 2010-04-05: the seeded rule models one first-inspection threshold (the later of 1,500 h TSN and 50 h after the
+ * effective date, paragraph (f)(2)) plus the 750 h repeat (n). The coverage check therefore flags (f)(1), (g)(1) and
+ * (g)(2). This note acknowledges them. It is NOT a conditionsNote: in the DSL a conditionsNote makes every match
+ * "may apply", which would turn the demo's obligations into Needs review.
+ */
+export const PROP_AD_COVERAGE_NOTE =
+  'Not modelled as separate actions: (f)(1), (g)(1) and (g)(2). (f)(1) (more than 1,500 h TSN, or unknown, on the effective date: within the next 50 h) gives the same deadline as the modelled threshold. ' +
+  '(g)(1) and (g)(2) give propellers previously inspected under SB 221C or ASB221D up to 50 h of extra time; the rule does not, so it is stricter than the AD for them, never looser. ' +
+  'For a previously inspected propeller, record that earlier inspection as a compliance record for (n): the 750 h interval then counts from it.';
 
 /** Deterministic 0.5–2.5 h/day flying, different per aircraft (no Math.random: same data every seed). */
 function flightHours(seed: number, day: number): number {
@@ -84,7 +95,7 @@ export function buildDemoData(today: string): DemoData {
     { id: DEMO.docs.engineAd, frDocumentNumber: '2026-22785', adNumber: '2026-22-13', title: engineAd.title, effectiveDate: engineAd.rule.effectiveDate.value, source: 'fedreg', rawText: engineAd.rawText, isDemo: true },
   ];
   const rules = [
-    { id: DEMO.rules.propAd, adId: DEMO.docs.propAd, rule: propAd.rule, verifiedBy: propAd.verifiedBy },
+    { id: DEMO.rules.propAd, adId: DEMO.docs.propAd, rule: propAd.rule, verifiedBy: propAd.verifiedBy, coverageAcknowledgement: { keys: ['paragraph:F1', 'paragraph:G1', 'paragraph:G2'], note: PROP_AD_COVERAGE_NOTE } },
     { id: DEMO.rules.engineAd, adId: DEMO.docs.engineAd, rule: engineAd.rule, verifiedBy: engineAd.verifiedBy },
   ];
 
