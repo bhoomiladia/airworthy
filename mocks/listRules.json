@@ -12,8 +12,9 @@
           "status": "approved",
           "verifiedCount": 14,
           "failedCount": 0,
+          "coverageWarningCount": 0,
           "matchedComponents": 3,
-          "updatedAt": "2026-12-20 15:32:01.780000",
+          "updatedAt": "2026-12-20 15:55:06.979000",
           "error": null
         },
         {
@@ -24,8 +25,9 @@
           "status": "approved",
           "verifiedCount": 8,
           "failedCount": 0,
+          "coverageWarningCount": 3,
           "matchedComponents": 4,
-          "updatedAt": "2026-12-20 15:32:01.597000",
+          "updatedAt": "2026-12-20 15:55:06.802000",
           "error": null
         },
         {
@@ -36,6 +38,7 @@
           "status": "needs_review",
           "verifiedCount": 12,
           "failedCount": 3,
+          "coverageWarningCount": 0,
           "matchedComponents": 0,
           "updatedAt": "2026-12-20 15:27:17.937000",
           "error": null
@@ -48,6 +51,7 @@
           "status": "rejected",
           "verifiedCount": 0,
           "failedCount": 0,
+          "coverageWarningCount": 0,
           "matchedComponents": 0,
           "updatedAt": "2026-12-20 15:26:30.087000",
           "error": "The extracted rule does not match the schema: actions.2.initial.value.thresholds: Array must contain at least 1 element(s)"
@@ -60,6 +64,7 @@
           "status": "rejected",
           "verifiedCount": 0,
           "failedCount": 0,
+          "coverageWarningCount": 0,
           "matchedComponents": 0,
           "updatedAt": "2026-12-20 15:24:21.045000",
           "error": "Expected ',' or '}' after property value in JSON at position 5022 (line 1 column 5023)"
@@ -72,6 +77,7 @@
           "status": "needs_review",
           "verifiedCount": 10,
           "failedCount": 0,
+          "coverageWarningCount": 0,
           "matchedComponents": 0,
           "updatedAt": "2026-12-20 15:21:36.930000",
           "error": null
