@@ -77,6 +77,25 @@ From BACKEND.md, after checking developer.atlassian.com (2026-12-20):
 - Federal Register `conditions[term]` search is noisy (confirmed on the dev site: 2 of 3 Hartzell results weren't ADs). The client keeps only titles that start with "Airworthiness Directives".
 - Older ADs (pre-2010) put the heading before the paragraph letter ("Applicability\n(c) …"). The section splitter must handle both orders.
 
+## 8a. Fixture set review (2026-12-20)
+I checked every fixture's title and applicability for transport-category terms (Boeing, Airbus, Embraer, Bombardier, turbofan/turbine, GE, Pratt, Rolls-Royce, CFM). **None found.**
+
+| Make | Fixtures | Kind |
+|---|---|---|
+| Lycoming | 2024-25365, 2026-04281, 2026-17584, 2026-22785 | piston engines |
+| Continental | 2023-02152, 2023-03796, 2023-05339, 2023-20445 | piston engines |
+| Hartzell | E8-14312, E9-25290, 2013-17664 | GA propellers |
+| McCauley | 2020-21440 | propeller governors |
+
+**Gap:** there are no Cessna or Piper **airframe** ADs, so `componentKind: 'airframe'` is untested against real text. If the team wants one, candidates from the same Federal Register search are below. I haven't read these yet, so check applicability and compliance times before choosing.
+- FR 2024-11143 — Piper Aircraft, Inc. Airplanes (effective 2024-06-06)
+- FR 2023-27494 — Piper Aircraft, Inc. Airplanes (effective 2023-12-19)
+- FR 2022-10863 — Piper Aircraft, Inc. Airplanes (effective 2022-06-27)
+- FR 2026-04331 / 2026-02415 — Textron Aviation (TC previously held by Cessna) (effective 2026-03-13)
+- FR 2014-02636 — Cessna Aircraft Company Airplanes (effective 2014-04-07)
+
+The team picks the final fixture set; the demo fleet is built around it.
+
 ## 9. Validator setup steps _(pending — M4)_
 
 ## 10. Files the frontend agent owns

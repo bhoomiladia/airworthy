@@ -1,0 +1,297 @@
+/**
+ * THE CONTRACT between the Airworthy backend (Forge resolvers) and any frontend.
+ *
+ * Every resolver is called with `invoke(name, payload)` and returns `Result<T>`; it never throws to the client.
+ * Use the typed helper in `shared/client.ts`.
+ *
+ * Conventions:
+ *  - Dates are ISO `YYYY-MM-DD`. Hours are numbers rounded to one decimal.
+ *  - Every `reason`, `summary` and `message` string is produced by the engine and is ready to display.
+ *  - `importAd` returns immediately; extraction runs on a queue. Poll `getRule` / `listRules` (every 2 s is fine).
+ *
+ * Fields and resolvers marked `ADDED` extend BACKEND.md §7 (additive only). Changes are listed in HANDOFF.md.
+ */
+import type { ComponentKind, Grounded, Rule } from '../packages/engine/src/dsl';
+export type { ComponentKind, Grounded, Rule };
+
+export type Result<T> = { ok: true; data: T } | { ok: false; error: string; code?: ErrorCode };
+export type ErrorCode = 'NOT_FOUND' | 'VALIDATION' | 'CONFLICT' | 'UNAVAILABLE' | 'INTERNAL';
+
+/** Roll-up status of an aircraft or component. Worst-of order: grounded > attention > unknown > ok. */
+export type Status = 'ok' | 'attention' | 'grounded' | 'unknown';
+export type ObligationStatus = 'ok' | 'due_soon' | 'overdue' | 'complied' | 'unknown';
+export type RuleStatus = 'queued' | 'extracting' | 'needs_review' | 'approved' | 'rejected' | 'failed';
+
+export interface Capabilities {
+  llmAvailable: boolean;
+  fedRegReachable: boolean;
+  validatorInstalled: boolean;
+  demoSeeded: boolean;
+  complianceProjectKey: string | null;
+}
+
+export interface Obligation {
+  /** `${componentId}:${ruleId}:${actionId}` */
+  id: string;
+  componentId: string;
+  /** e.g. "Engine L-48213-51A" */
+  componentLabel: string;
+  ruleId: string;
+  adNumber: string;
+  actionId: string;
+  /** ADDED: AD paragraph for display, e.g. "(g)(1)". */
+  paragraph: string;
+  actionDescription: string;
+  status: ObligationStatus;
+  remainingHours: number | null;
+  remainingDays: number | null;
+  dueHours: number | null;
+  dueDate: string | null;
+  forecastDate: string | null;
+  lastCompliance: { date: string; componentHours: number; aircraftRegistration: string | null } | null;
+  recurring: boolean;
+  intervalHours: number | null;
+  intervalMonths: number | null;
+  /** ADDED: an event the engine cannot date that may make the action due earlier/later, e.g. "next oil change". */
+  eventNote: string | null;
+  /** The quote that grounds the requirement. */
+  sourceQuote: string | null;
+  /** Engine-produced plain-language summary. */
+  reason: string;
+}
+
+export interface AircraftSummary {
+  id: string;
+  registration: string;
+  make: string | null;
+  model: string | null;
+  status: Status;
+  worstObligation: Obligation | null;
+  openObligations: number;
+  installedComponents: number;
+  utilizationHoursPerDay: number;
+  utilizationIsFallback: boolean;
+}
+
+export interface InstalledComponent {
+  id: string;
+  kind: ComponentKind;
+  make: string;
+  model: string;
+  serial: string;
+  totalHours: number;
+  status: Status;
+  installedSince: string;
+}
+
+export interface InstallEventDTO {
+  id: string;
+  componentId: string;
+  componentLabel: string;
+  aircraftId: string | null;
+  aircraftRegistration: string | null;
+  type: 'install' | 'remove';
+  date: string;
+  componentHours: number;
+  note: string | null;
+}
+
+export interface AircraftDetail extends AircraftSummary {
+  serial: string | null;
+  components: InstalledComponent[];
+  obligations: Obligation[];
+  history: InstallEventDTO[];
+  recentFlights: { date: string; hours: number }[];
+}
+
+export interface ComponentSummary {
+  id: string;
+  kind: ComponentKind;
+  make: string;
+  model: string;
+  serial: string;
+  location: { aircraftId: string; registration: string } | 'spare';
+  totalHours: number;
+  status: Status;
+  openObligations: number;
+}
+
+export interface ComplianceRecordDTO {
+  id: string;
+  ruleId: string;
+  adNumber: string;
+  actionId: string;
+  date: string;
+  componentHours: number;
+  aircraftRegistration: string | null;
+  method: string | null;
+  jiraIssueKey: string | null;
+  /** ADDED: the AD's terminating action was done; the action is complied for good. */
+  terminating: boolean;
+}
+
+export interface ComponentDetail extends ComponentSummary {
+  movements: InstallEventDTO[];
+  compliance: ComplianceRecordDTO[];
+  obligations: Obligation[];
+  /** ADDED: human applicability decisions recorded with `setApplicability`. */
+  applicability: ApplicabilityDecisionDTO[];
+}
+
+/** ADDED */
+export interface ApplicabilityDecisionDTO {
+  ruleId: string;
+  adNumber: string;
+  /** null = the decision covers the whole AD. */
+  actionId: string | null;
+  applies: boolean;
+  note: string | null;
+  decidedBy: string | null;
+  decidedAt: string;
+}
+
+export interface InheritancePreview {
+  component: ComponentSummary;
+  from: { aircraftId: string; registration: string } | 'spare';
+  target: { aircraftId: string; registration: string };
+  /** Evaluated at the target aircraft's utilization. */
+  broughtObligations: Obligation[];
+  recordsGaps: { ruleId: string; adNumber: string; actionId: string; message: string }[];
+  statusBefore: Status;
+  statusAfter: Status;
+  /** Engine sentence, e.g. "This propeller brings 1 recurring AD…" */
+  summary: string;
+}
+
+export interface DispatchReason {
+  severity: 'block' | 'warn';
+  message: string;
+  obligationId: string | null;
+  componentId: string | null;
+  ruleId: string | null;
+  marginHoursAfterFlight: number | null;
+}
+export interface DispatchVerdict {
+  allowed: boolean;
+  reasons: DispatchReason[];
+  checkedAt: string;
+}
+
+export interface FedRegResult {
+  frDocumentNumber: string;
+  title: string;
+  adNumber: string | null;
+  publicationDate: string;
+  effectiveDate: string | null;
+  alreadyImported: boolean;
+}
+
+export interface FieldVerification {
+  /** JSON path into Rule, e.g. "actions[0].repeat" */
+  path: string;
+  state: 'verified' | 'failed' | 'human';
+  quote: string | null;
+  /** Char offsets in adText (end exclusive), for highlighting. */
+  quoteSpan: { start: number; end: number } | null;
+  /** Why it failed. */
+  reason: string | null;
+}
+
+export interface RuleSummary {
+  id: string;
+  adId: string;
+  adNumber: string | null;
+  title: string | null;
+  status: RuleStatus;
+  verifiedCount: number;
+  failedCount: number;
+  matchedComponents: number;
+  updatedAt: string;
+  error: string | null;
+}
+
+export interface RuleDetail extends RuleSummary {
+  rule: Rule | null;
+  verification: FieldVerification[];
+  adText: string;
+  matches: { componentId: string; componentLabel: string; result: 'yes' | 'unknown' }[];
+}
+
+export interface Settings {
+  complianceProjectKey: string | null;
+  autoApproveVerified: boolean;
+  dueSoonHours: number;
+  dueSoonDays: number;
+  nextAnnualMonths: number;
+}
+
+// ---- Resolver map: name → [payload, response] ----
+export interface Contract {
+  getCapabilities: [void, Capabilities];
+  getFleet: [void, AircraftSummary[]];
+  getAircraft: [{ id: string }, AircraftDetail];
+  createAircraft: [{ registration: string; make?: string; model?: string; serial?: string }, AircraftSummary];
+  listComponents: [{ location?: 'spare' | 'installed' | 'all'; kind?: ComponentKind }, ComponentSummary[]];
+  getComponent: [{ id: string }, ComponentDetail];
+  createComponent: [
+    {
+      kind: ComponentKind;
+      make: string;
+      model: string;
+      serial: string;
+      totalHours: number;
+      asOfDate: string;
+      installOnAircraftId?: string;
+    },
+    ComponentSummary,
+  ];
+  previewInstall: [{ componentId: string; aircraftId: string; date?: string }, InheritancePreview];
+  installComponent: [{ componentId: string; aircraftId: string; date: string; componentHours?: number }, AircraftDetail];
+  removeComponent: [{ componentId: string; date: string; componentHours?: number }, ComponentDetail];
+  logFlight: [{ aircraftId: string; date: string; hours: number }, AircraftSummary];
+  checkDispatch: [
+    { aircraftId?: string; registration?: string; plannedHours: number; flightDate?: string },
+    DispatchVerdict,
+  ];
+  dispatchForIssue: [
+    { issueKey: string },
+    DispatchVerdict & { aircraftRegistration: string | null; plannedHours: number | null },
+  ];
+  recordCompliance: [
+    {
+      componentId: string;
+      ruleId: string;
+      actionId: string;
+      date: string;
+      componentHours?: number;
+      method?: string;
+      /** ADDED */
+      terminating?: boolean;
+    },
+    ComponentDetail,
+  ];
+  /** ADDED: a human decides whether an AD (or one action) applies to a component whose match is 'unknown'. */
+  setApplicability: [
+    { componentId: string; ruleId: string; actionId?: string; applies: boolean; note?: string },
+    ComponentDetail,
+  ];
+  searchFedReg: [{ make: string; limit?: number }, FedRegResult[]];
+  importAd: [
+    { frDocumentNumber: string } | { pastedText: string; title?: string; effectiveDate?: string },
+    { adId: string; ruleId: string },
+  ];
+  listRules: [{ status?: RuleStatus }, RuleSummary[]];
+  getRule: [{ id: string }, RuleDetail];
+  /** Human edits → every changed leaf gets source 'human'. */
+  updateRule: [{ id: string; rule: Rule }, RuleDetail];
+  approveRule: [{ id: string; overrideFailed?: boolean }, RuleDetail];
+  rejectRule: [{ id: string }, RuleSummary];
+  getSettings: [void, Settings];
+  saveSettings: [Partial<Settings>, Settings];
+  listProjects: [void, { key: string; name: string; companyManaged: boolean }[]];
+  seedDemo: [void, { aircraft: number; components: number; rules: number }];
+  resetDemo: [void, { removed: boolean }];
+}
+export type ResolverName = keyof Contract;
+export type Payload<K extends ResolverName> = Contract[K][0];
+export type Response<K extends ResolverName> = Contract[K][1];
