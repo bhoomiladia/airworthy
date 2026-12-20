@@ -53,7 +53,7 @@ Open **Apps → Airworthy → Setup**:
 2. **7 h booking blocked:** in AWD, **Create** a Task with labels **`aw-aircraft-N734AW`** and **`aw-hours-7`**. Transition it with **Dispatch**: it is refused with "Airworthy: N734AW is not airworthy for a 7 h flight. Propeller 776120: AD 2010-04-05 (n) interval would be exceeded by 1.0 h on this flight."
 3. **5 h booking dispatched:** a Task labelled `aw-aircraft-N734AW` + **`aw-hours-5`** transitions to Dispatched.
 4. **Records gap:** a Task labelled **`aw-aircraft-N561AW`** + `aw-hours-1` is refused: N561AW's propeller has no compliance record and its first inspection was already due ("records gap: enter last inspection to clear").
-5. The **Airworthy dispatch check** panel on each booking issue shows the same verdict.
+5. **Issue panel:** open a booking as a full issue page, click the **Apps** icon (the grid with a "+", next to the issue title) → **Airworthy dispatch check**. The panel appears under the description and shows the same verdict, with links to the compliance task.
 
 To start the demo over: **Setup → Demo fleet → Reset demo → Confirm reset**, then **Load demo fleet**. Reset only removes demo records.
 
