@@ -1,6 +1,7 @@
 # HANDOFF.md — backend → frontend
 
 > Living document. **Current milestone: M4 complete: backend handoff (tag `backend-handoff`).** Last updated 2026-12-20.
+> **Production:** commit `01e6898` (tag `backend-handoff`) deployed to the production environment on 2026-12-20 as app version 2.0.0, with UI bundles built from that tree. Manifest, scopes (`read:jira-work`, `write:jira-work`, `read:jira-user`) and egress (`www.federalregister.gov` only) are identical to development: they come from the one `manifest.yml`. Production has no environment variables.
 > The demo data is seeded on the dev site (state before the swap).
 
 ## 1. Status
