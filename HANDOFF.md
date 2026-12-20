@@ -5,7 +5,7 @@
 ## 0. Final state
 
 **Deployed**
-- **Production:** commit **`01e6898`**, tag **`backend-handoff`**, app version **2.0.0**, deployed 2026-12-20 with UI bundles built from that tree. Commits after it change only documentation and one test file (`src/test/freshSite.test.ts`), so production runs exactly `01e6898`. Manifest, scopes (`read:jira-work`, `write:jira-work`, `read:jira-user`) and egress (`www.federalregister.gov` only) are identical to development; they come from the one `manifest.yml`. Production has no environment variables.
+- **Production:** commit **`01e6898`**, tag **`backend-handoff`**, app version **2.0.0**, deployed 2026-12-20 with UI bundles built from that tree. The final frontend commits under Frontend status postdate that deployment. Manifest, scopes (`read:jira-work`, `write:jira-work`, `read:jira-user`) and egress (`www.federalregister.gov` only) are identical to development; they come from the one `manifest.yml`. Production has no environment variables.
 - **Development** (one-atlas-e4o9r): the same code, demo seeded, compliance project **AWD** with tasks AWD-1…AWD-4.
 - **Production install:** v2.0.0 installed on one-atlas-e4o9r.atlassian.net on 2026-12-20. The production Fleet opened with empty data. The existing AWD validator checks documented below were on development.
 
@@ -300,16 +300,19 @@ Behaviour:
 3. **Setup:** show `getCapabilities().lastDailyRun` ("Last daily check: <at>, <imported.length> new ADs, <tasks.created.length> tasks"; list `errors`).
 4. **Booking issue panel:** no change. The validator uses the same labels.
 5. **Done (your request):** `getCapabilities().complianceTaskKeys` returns every existing task key, keyed by obligation id.
-6. **Issue panel, conflicting labels:** `dispatchForIssue` now returns `allowed: false`, `blockedAtAnyHours: true`, `aircraftRegistration: null`, `plannedHours: null` and one `block` reason ("Booking has several aircraft labels (N734AW, N561AW): keep one."). The panel currently sends this to its "Link a booking" branch, which prints the reason as plain text. Please show it as **blocked** (red) when `allowed` is false, even with no registration.
+6. **Issue panel, conflicting labels:** `dispatchForIssue` now returns `allowed: false`, `blockedAtAnyHours: true`, `aircraftRegistration: null`, `plannedHours: null` and one `block` reason ("Booking has several aircraft labels (N734AW, N561AW): keep one."). Handled in `08ee88f` with a red blocked verdict even with no registration.
 
 
 ## Frontend status
+
+**Production capture status** — [Airworthy production](https://one-atlas-e4o9r.atlassian.net/jira/apps/200c4c35-0374-4fe8-b96b-f6c44d693afb/69b1bdb3-7941-40eb-889a-9c1ed37e8cee) has its own data, separate from development. The first-run screenshot is from production. The existing AWD workflow was verified with the development validator. Confirm production attachment before recording a refusal for Devpost.
 
 **Deploy request for backend** — Please run `npm run build:ui` and deploy the final frontend through `ee8cf9b` to development and production. Confirm the deployed version and check the production validator on the booking workflow. The frontend did not run a deploy.
 
 ### Frontend commits
 
-- 2026-12-20 · `Frontend: record production installation and live first-run capture` — Final pass 6 (partial). Installed production v2.0.0 on one-atlas-e4o9r.atlassian.net and verified the production environment URL in authenticated Chrome. Saved the live empty Fleet as screenshots/devpost/fleet-first-run.png. The screenshots directory is gitignored. Seeded Fleet, preview, blocked dispatch, production Jira transition refusal, AD Review and Setup still require live interaction. No mocks in that folder.
+- 2026-12-20 · `Frontend: finalise the frontend commit log and backend deployment request` — Final pass 7. The implementation commits and live capture checkpoint are listed below. Backend owns the next deployment. No frontend deploy was run.
+- 2026-12-20 · `252e1eb` · `Frontend: record production installation and live first-run capture` — Final pass 6 (partial). Installed production v2.0.0 on one-atlas-e4o9r.atlassian.net and verified the production environment URL in authenticated Chrome. Saved the live empty Fleet as screenshots/devpost/fleet-first-run.png. The screenshots directory is gitignored. Seeded Fleet, preview, blocked dispatch, production Jira transition refusal, AD Review and Setup still require live interaction. No mocks in that folder.
 - 2026-12-20 · `ee8cf9b` · `Frontend: stabilise demo layouts while Jira data loads` — Final pass 5. Production bundles tested locally with delayed captured responses at 1280 × 910. Fleet, preview, blocked and cleared dispatch, issue panel and review with an omission had zero unexpected layout shifts, horizontal text overflow or console errors in light and dark Chrome runs. Both UI type checks and builds, 261 repository tests and four dispatch display tests passed.
 - 2026-12-20 · `fc19f65` · `Frontend: clarify fresh site setup and verify empty views` — Final pass 4. Empty-state browser checks passed for Fleet, both add forms, Components, ADs and Setup with no project or available spaces. Verified the six README steps verbatim with AWD selected, plus aircraft labels. All seven fresh-site tests passed.
 - 2026-12-20 · `23e22da` · `Frontend: align validator setup with the README workflow path` — Final pass 3. The six workflow steps use README §3 wording with the saved project key in place of the example AWD, falling back to “your space”. App build and type check passed.
