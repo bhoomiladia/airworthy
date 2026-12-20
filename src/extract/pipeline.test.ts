@@ -78,7 +78,8 @@ describe('extractRule', () => {
   it('output that is not JSON, twice → needs review with an error, no rule', async () => {
     const r = await extractRule(input('2010-3113'), fakeChat('I cannot help with that.'));
     expect(r).toMatchObject({ status: 'needs_review', rule: null });
-    expect(r.error).toContain('even after one repair attempt');
+    expect(r.error).toContain('not valid JSON');
+    expect(r.error).toContain('after one repair attempt');
   });
   it('a JSON syntax error is repaired with one more call that quotes the error', async () => {
     const good = JSON.stringify(target('2010-3113'));
@@ -91,16 +92,29 @@ describe('extractRule', () => {
     const r = await extractRule(input('2010-3113'), chat);
     expect(r.rule).not.toBeNull();
     expect(calls).toHaveLength(2);
-    expect(calls[1]!.messages.at(-1)!.content).toMatch(/^That was not valid JSON \(.+\)\. Return the corrected JSON object only\.$/);
+    expect(calls[1]!.messages.at(-1)!.content).toMatch(/^That was not valid JSON \(.+\)\. Return the corrected JSON object only\./);
     expect(r.usage).toEqual({ inputTokens: 200, outputTokens: 20 });
   });
-  it('JSON that does not match the schema → needs review with the issues', async () => {
+  it('JSON that does not match the schema, twice → needs review with the issues', async () => {
     const t = target('2010-3113');
     t.adNumber.value = '2010-4-5';
     const r = await extractRule(input('2010-3113'), fakeChat(t));
     expect(r.status).toBe('needs_review');
     expect(r.rule).toBeNull();
+    expect(r.ruleJson).not.toBeNull(); // kept, so a person can fix it
     expect(r.error).toContain('adNumber.value: AD number like 2008-13-28');
+  });
+  it('a schema mismatch is repaired with one more call that quotes the issues', async () => {
+    const bad = target('2010-3113');
+    bad.actions[0].initial.value.thresholds = [];
+    const calls: ChatRequest[] = [];
+    const chat: ChatFn = async (req) => {
+      calls.push(req);
+      return { choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(calls.length === 1 ? bad : target('2010-3113')) } }] };
+    };
+    const r = await extractRule(input('2010-3113'), chat);
+    expect(r.rule).not.toBeNull();
+    expect(calls[1]!.messages.at(-1)!.content).toContain('does not match the schema: actions.0.initial.value.thresholds');
   });
   it('an LLM error → failed', async () => {
     const r = await extractRule(input('2010-3113'), async () => { throw new Error('model unavailable'); });

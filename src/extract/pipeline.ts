@@ -68,26 +68,34 @@ export async function extractRule(input: ExtractionInput, chat: ChatFn, now: () 
     return done({ status: 'needs_review', ruleJson: null, rule: null, verification: [], error: 'The model ran out of output space before finishing. Enter the rule by hand or retry.' }, usage);
   }
 
-  let json: unknown;
-  try {
-    json = markAsLlm(parseJsonObject(answer.text));
-  } catch (first) {
-    // One repair turn for a JSON syntax error (seen live: an unescaped character in a long answer).
+  // Parse and validate; on a JSON syntax error or a schema mismatch, make ONE repair call that quotes the problem.
+  // (Both seen live on AD E9-11029: an unescaped character, then an action with no compliance time.)
+  const check = (text: string): { ok: true; json: unknown; rule: Rule } | { ok: false; json: unknown | null; problem: string } => {
+    let json: unknown;
     try {
-      const repair = await ask([...messages, { role: 'assistant', content: answer.text }, { role: 'user', content: `That was not valid JSON (${first instanceof Error ? first.message : String(first)}). Return the corrected JSON object only.` }]);
+      json = markAsLlm(parseJsonObject(text));
+    } catch (e) {
+      return { ok: false, json: null, problem: `That was not valid JSON (${e instanceof Error ? e.message : String(e)}).` };
+    }
+    const parsed = parseRule(json);
+    return parsed.ok ? { ok: true, json, rule: parsed.rule } : { ok: false, json, problem: `That does not match the schema: ${parsed.issues.slice(0, 5).join('; ')}.` };
+  };
+  let result = check(answer.text);
+  if (!result.ok) {
+    try {
+      const repair = await ask([...messages, { role: 'assistant', content: answer.text }, { role: 'user', content: `${result.problem} Return the corrected JSON object only. If a value is not in the text, follow the rules: null quote, or a conditionsNote.` }]);
       addUsage(repair.usage);
-      json = markAsLlm(parseJsonObject(repair.text));
+      const second = check(repair.text);
+      result = second.ok || second.json !== null || result.json === null ? second : result;
     } catch (e) {
       if (isRetryable(e)) return llmError(e);
-      return done({ status: 'needs_review', ruleJson: null, rule: null, verification: [], error: `The model did not return valid JSON, even after one repair attempt: ${e instanceof Error ? e.message : String(e)}`.slice(0, 500) }, usage);
     }
   }
-  const parsed = parseRule(json);
-  if (!parsed.ok) {
-    return done({ status: 'needs_review', ruleJson: json, rule: null, verification: [], error: `The extracted rule does not match the schema: ${parsed.issues.slice(0, 5).join('; ')}`.slice(0, 500) }, usage);
+  if (!result.ok) {
+    return done({ status: 'needs_review', ruleJson: result.json, rule: null, verification: [], error: `${result.problem} (after one repair attempt) Enter or fix the rule by hand.`.slice(0, 500) }, usage);
   }
 
-  const rule = parsed.rule;
+  const rule = result.rule;
   const verification = groundingReport(rule, input.adText).map((v) =>
     v.path === 'effectiveDate' && v.state === 'verified' && input.knownEffectiveDate && input.knownEffectiveDate !== rule.effectiveDate.value
       ? { ...v, state: 'failed' as const, reason: `The Federal Register lists the effective date as ${input.knownEffectiveDate}.` }
