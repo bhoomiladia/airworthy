@@ -4,6 +4,7 @@ import type { call } from "../../../shared/client";
 import type {
   Result,
   Status,
+  ComponentKind,
   ObligationStatus,
   Obligation,
   DispatchVerdict,
@@ -19,6 +20,12 @@ export const api: typeof call = USE_MOCKS
   : (await import("../../../shared/client")).call;
 if (!USE_MOCKS)
   (await import("@forge/bridge")).view.theme.enable().catch(console.warn);
+export const partNames: Record<ComponentKind, string> = {
+  engine: "Engine",
+  propeller: "Propeller",
+  appliance: "Appliance",
+  airframe: "Airframe",
+};
 export const today = () => new Date().toISOString().slice(0, 10);
 export const hours = (n: number | null) =>
   n == null ? "Unknown" : n.toFixed(1) + " h";

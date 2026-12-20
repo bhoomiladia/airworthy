@@ -14,6 +14,7 @@ import type {
 } from "../../../shared/contract";
 import {
   api,
+  partNames,
   readable,
   statusNames,
   Data,
@@ -30,12 +31,6 @@ import { Ads, Review } from "./rules";
 import { Setup, disclaimer } from "./setup";
 
 export type Go = (page: string, id?: string, message?: string) => void;
-export const kinds: ComponentKind[] = [
-  "engine",
-  "propeller",
-  "appliance",
-  "airframe",
-];
 const tabs = ["Fleet", "Components", "ADs", "Setup"];
 function App() {
   const [[page, id, msg], set] = useState(["Fleet", "", ""]);
@@ -493,7 +488,7 @@ function Aircraft({ a, go }: { a: AircraftDetail; go: Go }) {
           <div key={p.id} className="line">
             <div className="bar">
               <button className="link" onClick={() => go("Component", p.id)}>
-                {p.kind} · {p.serial}
+                {partNames[p.kind]} · {p.serial}
               </button>
               <Badge s={p.status} />
             </div>
@@ -721,7 +716,7 @@ function identity(p: ComponentSummary) {
   return (
     <>
       <h2>
-        {p.kind} · {p.serial}
+        {partNames[p.kind]} · {p.serial}
       </h2>
       {p.make} {p.model} · {hours(p.totalHours)}
     </>
@@ -881,8 +876,10 @@ function AddPart({ go }: { go: Go }) {
         <label>
           Kind
           <select name="kind">
-            {kinds.map((k) => (
-              <option key={k}>{k}</option>
+            {Object.entries(partNames).map(([value, name]) => (
+              <option key={value} value={value}>
+                {name}
+              </option>
             ))}
           </select>
         </label>
@@ -988,9 +985,7 @@ function Install({
                 <section>
                   <small>FROM · {location(p.from)}</small>
                   <h2>
-                    {p.component.kind[0].toUpperCase() +
-                      p.component.kind.slice(1)}{" "}
-                    {p.component.serial}
+                    {partNames[p.component.kind]} {p.component.serial}
                   </h2>
                   {p.component.make} {p.component.model} ·{" "}
                   {hours(p.component.totalHours)}
@@ -1093,7 +1088,7 @@ function Install({
                       <select required name="part">
                         {options.map((p) => (
                           <option key={p.id} value={p.id}>
-                            {p.kind} {p.serial} · {p.model} ·{" "}
+                            {partNames[p.kind]} · {p.serial} · {p.model} ·{" "}
                             {location(p.location)}
                           </option>
                         ))}
@@ -1105,7 +1100,7 @@ function Install({
                         <option value="">No removal</option>
                         {a.components.map((p) => (
                           <option key={p.id} value={p.id}>
-                            {p.kind} {p.serial}
+                            {partNames[p.kind]} · {p.serial}
                           </option>
                         ))}
                       </select>

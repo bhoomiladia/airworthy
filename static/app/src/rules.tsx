@@ -11,6 +11,7 @@ import type {
 } from "../../../shared/contract";
 import {
   api,
+  partNames,
   Data,
   Field,
   Task,
@@ -543,11 +544,11 @@ function Editor({ text, r, go }: { text: string; r?: RuleDetail; go: Go }) {
                         changed();
                       }}
                     >
-                      {["engine", "propeller", "appliance", "airframe"].map(
-                        (k) => (
-                          <option key={k}>{k}</option>
-                        ),
-                      )}
+                      {Object.entries(partNames).map(([value, name]) => (
+                        <option key={value} value={value}>
+                          {name}
+                        </option>
+                      ))}
                     </select>
                   </label>
                   {field(path + "make", a.make, "Make")}

@@ -7,6 +7,7 @@ import {
   ComplianceForm,
   Verdict,
   api,
+  partNames,
   readable,
   hours,
   USE_MOCKS,
@@ -92,7 +93,7 @@ function Panel() {
           {(p) => (
             <section>
               <h2>
-                {p.kind} {p.serial}
+                {partNames[p.kind]} · {p.serial}
               </h2>
               <Badge s={p.status} />
               {p.obligations.map((o) => (
