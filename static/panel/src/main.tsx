@@ -45,11 +45,14 @@ function Panel() {
         }}
       >
         {(v) =>
-          v.aircraftRegistration && v.plannedHours != null ? (
+          !v.allowed || (v.aircraftRegistration && v.plannedHours != null) ? (
             <>
-              <h2>
-                {v.aircraftRegistration} · {hours(v.plannedHours)}
-              </h2>
+              {v.aircraftRegistration && (
+                <h2>
+                  {v.aircraftRegistration}
+                  {v.plannedHours != null && <> · {hours(v.plannedHours)}</>}
+                </h2>
+              )}
               <Verdict v={v} open={open} />
               <details>
                 <summary>Check a different aircraft</summary>
