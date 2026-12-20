@@ -1,5 +1,5 @@
 /** Capabilities, settings, Jira projects, and demo seed/reset. */
-import api, { fetch, route } from '@forge/api';
+import api, { route } from '@forge/api';
 import { list as listModels } from '@forge/llm';
 import { z } from 'zod';
 import {
@@ -9,6 +9,7 @@ import {
 import { buildDemoData } from '../demo/data';
 import { groundingReport } from '../extract/verify';
 import { FEDREG_HOST } from '../fedreg/client';
+import { fedRegFetch } from '../fedreg/forgeFetch';
 import { today } from '../service/clock';
 import { AppError } from '../service/errors';
 import { loadCtx } from '../service/context';
@@ -32,7 +33,7 @@ async function llmAvailable(): Promise<boolean> {
 
 async function fedRegReachable(): Promise<boolean> {
   try {
-    const res = await withTimeout(fetch(`https://${FEDREG_HOST}/api/v1/documents.json?per_page=1&fields[]=document_number`), 4000);
+    const res = await withTimeout(fedRegFetch(`https://${FEDREG_HOST}/api/v1/documents.json?per_page=1&fields[]=document_number`), 4000);
     return res.ok;
   } catch (e) {
     console.warn('Federal Register capability check failed', e);

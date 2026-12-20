@@ -2,7 +2,6 @@
  * AD rule resolvers: search, import (queued extraction), review (edit, approve, reject).
  * importAd returns at once; the extract-queue consumer fills in the rule. Poll getRule or listRules.
  */
-import { fetch } from '@forge/api';
 import { z } from 'zod';
 import type { FieldVerification, RuleDetail, RuleSummary } from '../../shared/contract';
 import { parseRule } from '../../packages/engine/src';
@@ -11,6 +10,7 @@ import { markHumanEdits } from '../extract/edits';
 import { enqueueExtraction } from '../extract/queue';
 import { groundingReport } from '../extract/verify';
 import { fetchDocument, FedRegError, searchAds } from '../fedreg/client';
+import { fedRegFetch } from '../fedreg/forgeFetch';
 import { AppError } from '../service/errors';
 import { loadCtx, ruleMatches, ruleRec, type Ctx } from '../service/context';
 import { id, isoDate, parse } from '../service/validate';
@@ -84,7 +84,7 @@ export const ruleHandlers: Handlers<'listRules' | 'getRule' | 'searchFedReg' | '
     const ctx = await loadCtx();
     let hits;
     try {
-      hits = await searchAds((url) => fetch(url), p.make, p.limit ?? 20);
+      hits = await searchAds(fedRegFetch, p.make, p.limit ?? 20);
     } catch (e) {
       throw new AppError('UNAVAILABLE', `The Federal Register could not be reached (${e instanceof Error ? e.message : String(e)}). Paste the AD text instead.`);
     }
@@ -114,7 +114,7 @@ export const ruleHandlers: Handlers<'listRules' | 'getRule' | 'searchFedReg' | '
     }
     let doc;
     try {
-      doc = await fetchDocument((url) => fetch(url), p.frDocumentNumber);
+      doc = await fetchDocument(fedRegFetch, p.frDocumentNumber);
     } catch (e) {
       if (e instanceof FedRegError) throw new AppError(e.code, e.message);
       throw new AppError('UNAVAILABLE', `The Federal Register could not be reached (${e instanceof Error ? e.message : String(e)}). Paste the AD text instead.`);
