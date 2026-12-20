@@ -180,10 +180,11 @@ export interface DispatchVerdict {
   needsReviewCount: number;
   /**
    * ADDED: the largest planned hours that would still be allowed on flightDate, computed by the engine (tenths of an
-   * hour, rounded down). Capped at 24 when no hour limit applies. null = blocked whatever the planned hours
-   * (an overdue obligation, records gap, or a calendar limit before flightDate).
+   * hour, rounded down). null = no hour limit applies, or blockedAtAnyHours is true. Check blockedAtAnyHours first.
    */
   maxDispatchHours: number | null;
+  /** ADDED: true when no flight duration is allowed (an overdue item, records gap, or a calendar limit passed). */
+  blockedAtAnyHours: boolean;
   checkedAt: string;
 }
 

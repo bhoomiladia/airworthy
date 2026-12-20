@@ -34,7 +34,7 @@ describe('checkDispatch', () => {
   });
 
   it('allows an aircraft with nothing due, with no reasons', () => {
-    expect(checkDispatch(propellerScenario(), 'n218', 3, ASOF, ASOF, settings)).toEqual({ allowed: true, reasons: [], needsReviewCount: 0, maxDispatchHours: 24, checkedAt: ASOF });
+    expect(checkDispatch(propellerScenario(), 'n218', 3, ASOF, ASOF, settings)).toEqual({ allowed: true, reasons: [], needsReviewCount: 0, maxDispatchHours: null, blockedAtAnyHours: false, checkedAt: ASOF });
   });
 
   it('blocks when the calendar limit falls before the flight date', () => {
@@ -95,7 +95,7 @@ describe('checkDispatch', () => {
     it('is the hours left on the tightest limit, and agrees with allowed on either side of it', () => {
       const f = fleet(); // 6.0 h left
       const v = checkDispatch(f, 'n218', 1, ASOF, ASOF, settings);
-      expect(v.maxDispatchHours).toBe(6);
+      expect([v.maxDispatchHours, v.blockedAtAnyHours]).toEqual([6, false]);
       expect(checkDispatch(f, 'n218', 6, ASOF, ASOF, settings).allowed).toBe(true);
       expect(checkDispatch(f, 'n218', 6.1, ASOF, ASOF, settings).allowed).toBe(false);
       // Same value whatever hours were planned, including when the planned flight itself is blocked.
@@ -104,21 +104,31 @@ describe('checkDispatch', () => {
     it('for every planned hour from 0 to 10 h, allowed ⇔ planned ≤ maxDispatchHours', () => {
       const f = fleet();
       const max = checkDispatch(f, 'n218', 0, ASOF, ASOF, settings).maxDispatchHours!;
-      for (let t = 0; t <= 100; t++) expect(checkDispatch(f, 'n218', t / 10, ASOF, ASOF, settings).allowed).toBe(t / 10 <= max);
+      for (let t = 0; t <= 100; t++) {
+        const v = checkDispatch(f, 'n218', t / 10, ASOF, ASOF, settings);
+        expect(v.allowed).toBe(t / 10 <= max);
+        expect([v.maxDispatchHours, v.blockedAtAnyHours]).toEqual([6, false]); // independent of the planned hours
+      }
     });
-    it('is capped at 24 h when no hour limit applies', () => {
-      expect(checkDispatch(propellerScenario(), 'n218', 3, ASOF, ASOF, settings).maxDispatchHours).toBe(24);
+    it('is null (no sentinel) when no hour limit applies, and the flight is allowed at any planned hours', () => {
+      const v = checkDispatch(propellerScenario(), 'n218', 3, ASOF, ASOF, settings);
+      expect([v.maxDispatchHours, v.blockedAtAnyHours, v.allowed]).toEqual([null, false, true]);
+      expect(checkDispatch(propellerScenario(), 'n218', 500, ASOF, ASOF, settings).allowed).toBe(true);
     });
-    it('is null when blocked whatever the hours: overdue, records gap, or a calendar limit before the flight date', () => {
+    it('blockedAtAnyHours (with null hours) for overdue, records gap, or a calendar limit before the flight date', () => {
+      const blockedEverywhere = (v: ReturnType<typeof checkDispatch>) => {
+        expect([v.allowed, v.blockedAtAnyHours, v.maxDispatchHours]).toEqual([false, true, null]);
+      };
       const bff = fleet();
       bff.rules.push({ id: 'bff', status: 'approved', rule: rule('2099-05-01', '2026-06-01', [applies('propeller', 'HARTZELL', ['*'])], [action('g', [{ kind: 'beforeFurtherFlight' }])]) });
-      expect(checkDispatch(bff, 'n218', 0, ASOF, ASOF, settings).maxDispatchHours).toBeNull();
+      blockedEverywhere(checkDispatch(bff, 'n218', 0, ASOF, ASOF, settings));
       const gap = simulateInstall(propellerScenario(), 'spare-gap', 'n218', ASOF);
-      expect(checkDispatch(gap, 'n218', 0, ASOF, ASOF, settings).maxDispatchHours).toBeNull();
+      blockedEverywhere(checkDispatch(gap, 'n218', 0, ASOF, ASOF, settings));
       const cal = fleet();
       cal.rules.push({ id: 'cal', status: 'approved', rule: rule('2099-04-01', '2026-06-01', [applies('propeller', 'HARTZELL', ['*'])], [action('f', [{ kind: 'daysAfterEffective', days: 40 }])]) });
-      expect(checkDispatch(cal, 'n218', 0, '2026-07-15', ASOF, settings).maxDispatchHours).toBeNull();
-      expect(checkDispatch(cal, 'n218', 0, '2026-07-11', ASOF, settings).maxDispatchHours).toBe(6); // on the due date itself: hours still limit
+      blockedEverywhere(checkDispatch(cal, 'n218', 0, '2026-07-15', ASOF, settings));
+      const onDueDate = checkDispatch(cal, 'n218', 0, '2026-07-11', ASOF, settings); // on the due date itself: hours still limit
+      expect([onDueDate.maxDispatchHours, onDueDate.blockedAtAnyHours]).toEqual([6, false]);
     });
     it('"whichever later": no hour limit while the date is ahead; after it, the hours left (or null if already over)', () => {
       const later = (hours: number) => {
@@ -127,10 +137,10 @@ describe('checkDispatch', () => {
         return f;
       };
       // 43.5 h flown after the end of 2026-06-01 (06-02 … 06-30: 29 days × 1.5 h), so 50 h leaves 6.5 h.
-      expect(checkDispatch(later(100), 'n218', 0, ASOF, ASOF, settings).maxDispatchHours).toBe(24);
+      expect(checkDispatch(later(100), 'n218', 0, ASOF, ASOF, settings).maxDispatchHours).toBeNull();
       expect(checkDispatch(later(50), 'n218', 0, '2026-12-02', ASOF, settings).maxDispatchHours).toBe(6.5);
       const over = checkDispatch(later(2), 'n218', 0, '2026-12-02', ASOF, settings);
-      expect([over.allowed, over.maxDispatchHours]).toEqual([false, null]);
+      expect([over.allowed, over.maxDispatchHours, over.blockedAtAnyHours]).toEqual([false, null, true]);
     });
     it('ignores obligations that need review', () => {
       const f = fleet();

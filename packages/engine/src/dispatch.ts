@@ -12,12 +12,9 @@ import { EngineInputError } from './model';
 import type { EvaluatedObligation } from './obligations';
 import { evaluateAircraft } from './status';
 
-/** Upper bound for `maxDispatchHours` when no hour limit applies: one flight day. */
-export const MAX_FLIGHT_HOURS_PER_DAY = 24;
-
 /**
  * Largest planned hours this obligation still allows on `flightDate` (Infinity = no hour limit), or null if it
- * blocks whatever the hours. Mirrors the blocking rules in `checkDispatch` exactly.
+ * blocks whatever the hours (→ blockedAtAnyHours). Mirrors the blocking rules in `checkDispatch` exactly.
  */
 function hoursAllowed(e: EvaluatedObligation, flightDate: string): number | null {
   const o = e.obligation;
@@ -56,13 +53,15 @@ export function checkDispatch(
   const ac = evaluateAircraft(fleet, aircraftId, asOf, settings);
   const reasons: DispatchReason[] = [];
   let needsReview = 0;
-  let maxHours: number | null = MAX_FLIGHT_HOURS_PER_DAY;
+  let maxHours = Infinity; // tightest hour limit; Infinity = none
+  let blockedAtAnyHours = false;
 
   for (const comp of ac.components) {
     for (const e of comp.obligations) {
       const o = e.obligation;
       const allowedHere = hoursAllowed(e, flightDate);
-      maxHours = maxHours === null || allowedHere === null ? null : Math.min(maxHours, allowedHere);
+      if (allowedHere === null) blockedAtAnyHours = true;
+      else maxHours = Math.min(maxHours, allowedHere);
       const who = `${o.componentLabel}: AD ${o.adNumber} ${paragraph(o.actionId)}`;
       if (o.status === 'complied') continue;
       if (o.status === 'unknown' || !e.due) {
@@ -101,6 +100,7 @@ export function checkDispatch(
 
   reasons.sort((a, b) => (a.severity !== b.severity ? (a.severity === 'block' ? -1 : 1) : (a.marginHoursAfterFlight ?? Infinity) - (b.marginHoursAfterFlight ?? Infinity)));
   // Floor to 0.1 h so the value itself always passes (hours are tenths; the epsilon absorbs float error).
-  const maxDispatchHours = maxHours === null ? null : Math.max(0, Math.floor(maxHours * 10 + 1e-6) / 10);
-  return { allowed: !reasons.some((r) => r.severity === 'block'), reasons, needsReviewCount: needsReview, maxDispatchHours, checkedAt: asOf };
+  // Blocked at any hours → no meaningful limit, so null; the UI checks blockedAtAnyHours first.
+  const maxDispatchHours = blockedAtAnyHours || maxHours === Infinity ? null : Math.max(0, Math.floor(maxHours * 10 + 1e-6) / 10);
+  return { allowed: !reasons.some((r) => r.severity === 'block'), reasons, needsReviewCount: needsReview, maxDispatchHours, blockedAtAnyHours, checkedAt: asOf };
 }

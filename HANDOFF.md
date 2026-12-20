@@ -106,7 +106,11 @@ From BACKEND.md, after checking developer.atlassian.com (2026-12-20):
 
 **Contract additions in M2 (additive)**
 - `DispatchVerdict.needsReviewCount: number`.
-- `DispatchVerdict.maxDispatchHours: number | null` (M3): the largest planned hours still allowed on `flightDate`, computed by the engine using the same rules as `allowed`. Tenths of an hour, rounded down; capped at 24 when no hour limit applies. `null` = blocked whatever the hours (overdue, records gap, calendar limit before `flightDate`, or a "whichever later" limit whose date has passed with hours already over). `dispatchForIssue` returns 24 when it couldn't check (no aircraft label, or unknown aircraft). Demo: N734AW after the swap → `6`; N561AW → `null`. Tested: for every planned value 0–10 h, `allowed ⇔ planned ≤ maxDispatchHours`.
+- `DispatchVerdict.maxDispatchHours: number | null` and `DispatchVerdict.blockedAtAnyHours: boolean` (M3; no sentinel values). Both are computed by the engine with the same rules as `allowed`, and neither depends on the planned hours.
+  - `blockedAtAnyHours: true`: no duration is allowed (an overdue item, records gap, calendar limit passed by `flightDate`, or a "whichever later" limit whose date has passed with hours already over). `maxDispatchHours` is then `null`. Check this flag first.
+  - Otherwise `maxDispatchHours` is the largest planned hours still allowed on `flightDate` (tenths, rounded down), or `null` when no hour limit applies.
+  - `dispatchForIssue` returns `null` + `false` when it couldn't check (no `aw-aircraft-` label, or an aircraft not in Airworthy).
+  - Demo: N734AW after the swap → `6` / `false`; N561AW → `null` / `true`. Tested: for every planned value 0–10 h, `allowed ⇔ planned ≤ maxDispatchHours`.
 - `previewInstall` / `installComponent` accept `replaceComponentId?`.
 - Internal, dev console only: `createAircraft` / `createComponent` accept `__devDemo: true` to mark rows as demo data (removed by `resetDemo`). Frontend: don't use it.
 
