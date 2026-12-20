@@ -10,7 +10,7 @@
 | Repo scaffold, workspaces, typecheck | ✅ | `npm test`, `npm run typecheck`, `npm run build:ui` |
 | Federal Register API reachable | ✅ (local) / ⏳ (Forge) | Parameters verified with curl. The in-Forge fetch is the `spikeFedReg` resolver, which waits on the first deploy. |
 | Forge LLM call | ⏳ | `spikeLlm` resolver written; needs deploy. |
-| Deploy + install on dev site | ⏳ | Blocked on `forge login` + `forge register` (needs the team's Atlassian account). |
+| Deploy + install on dev site | ✅ | Dev site: `one-atlas-e4o9r.atlassian.net` (Forge demo site). App: Apps → Airworthy. |
 | AD fixtures (≥10) | ✅ 12 | `packages/engine/test/fixtures/` — **target rules are drafts; a team member must verify each one** (`verifiedBy`). |
 | DSL (`packages/engine/src/dsl.ts`) | ✅ draft | Types + zod. Freezes at M1. |
 | Resolvers (contract §7) | ❌ | M2–M4. |
