@@ -7,7 +7,7 @@
 **Deployed**
 - **Production:** commit **`01e6898`**, tag **`backend-handoff`**, app version **2.0.0**, deployed 2026-12-20 with UI bundles built from that tree. Commits after it change only documentation and one test file (`src/test/freshSite.test.ts`), so production runs exactly `01e6898`. Manifest, scopes (`read:jira-work`, `write:jira-work`, `read:jira-user`) and egress (`www.federalregister.gov` only) are identical to development; they come from the one `manifest.yml`. Production has no environment variables.
 - **Development** (one-atlas-e4o9r): the same code, demo seeded, compliance project **AWD** with tasks AWD-1…AWD-4.
-- **Not yet done:** production has not been installed on any site. Everything was verified on the development environment. **Install the production link on a fresh test site once before judging** (README → Judge setup guide).
+- **Production install:** v2.0.0 installed on one-atlas-e4o9r.atlassian.net on 2026-12-20. The production Fleet opened with empty data. The existing AWD validator checks documented below were on development.
 
 **Verified**
 - **Real Jira** (dev site, AWD workflow with the validator): AWD-8 (N734AW, 7 h) was blocked with the expected reason, AWD-9 (N734AW, 5 h) dispatched, and an N561AW booking was blocked by the records gap.
@@ -23,7 +23,7 @@
 - **Engine:** event-based timing ("at the next oil change") is always "Needs review"; "next annual" is approximated.
 - **Scope `read:jira-user`** is declared but unused. Removing it would change production's scopes (a new deploy, and installers re-consent), so it is left as is.
 - **Mocks:** `getCapabilities.json` predates `complianceTaskKeys`. The `listProjects`, `importAd` and `dispatchForIssue` examples come from earlier captures or the docs. The capture trigger is removed (restore from `b1b3903` to recapture).
-- **Issue panel:** a booking with conflicting labels is blocked, but the panel shows the message as plain text until the frontend styles it (§11.6).
+- **Issue panel:** conflicting labels render a red Blocked verdict in the final frontend pass (§11.6), pending backend deployment.
 - Not eligible for "Runs on Atlassian", because of the Federal Register egress.
 
 ## 1. Status
@@ -305,16 +305,17 @@ Behaviour:
 
 ## Frontend status
 
-**Deploy request for backend** — Please build both UIs and deploy the final frontend commits below to development and production. Please confirm the build and production Jira installation URL for live Devpost screenshots. The frontend will not deploy.
+**Deploy request for backend** — Please run `npm run build:ui` and deploy the final frontend through `ee8cf9b` to development and production. Confirm the deployed version and check the production validator on the booking workflow. The frontend did not run a deploy.
 
 ### Frontend commits
 
-- 2026-12-20 · `Frontend: stabilise demo layouts while Jira data loads` — Final pass 5. Production bundles tested locally with delayed captured responses at 1280 × 910. Fleet, preview, blocked and cleared dispatch, issue panel and review with an omission had zero unexpected layout shifts, horizontal text overflow or console errors in light and dark Chrome runs. Both UI type checks and builds, 261 repository tests and four dispatch display tests passed.
+- 2026-12-20 · `Frontend: record production installation and live first-run capture` — Final pass 6 (partial). Installed production v2.0.0 on one-atlas-e4o9r.atlassian.net and verified the production environment URL in authenticated Chrome. Saved the live empty Fleet as screenshots/devpost/fleet-first-run.png. The screenshots directory is gitignored. Seeded Fleet, preview, blocked dispatch, production Jira transition refusal, AD Review and Setup still require live interaction. No mocks in that folder.
+- 2026-12-20 · `ee8cf9b` · `Frontend: stabilise demo layouts while Jira data loads` — Final pass 5. Production bundles tested locally with delayed captured responses at 1280 × 910. Fleet, preview, blocked and cleared dispatch, issue panel and review with an omission had zero unexpected layout shifts, horizontal text overflow or console errors in light and dark Chrome runs. Both UI type checks and builds, 261 repository tests and four dispatch display tests passed.
 - 2026-12-20 · `fc19f65` · `Frontend: clarify fresh site setup and verify empty views` — Final pass 4. Empty-state browser checks passed for Fleet, both add forms, Components, ADs and Setup with no project or available spaces. Verified the six README steps verbatim with AWD selected, plus aircraft labels. All seven fresh-site tests passed.
 - 2026-12-20 · `23e22da` · `Frontend: align validator setup with the README workflow path` — Final pass 3. The six workflow steps use README §3 wording with the saved project key in place of the example AWD, falling back to “your space”. App build and type check passed.
 - 2026-12-20 · `d64d14c` · `Frontend: capitalise part kinds across the app and panel` — Final pass 2. Shared display names cover detail pages, cards, the panel, installation and rule forms. Payload values stay lowercase. Both UI builds and type checks passed.
 - 2026-12-20 · `08ee88f` · `Frontend: show conflicting booking labels as blocked` — Final pass 1. A denied verdict now takes priority over missing labels. Chrome verified the red blocked message, unlinked help and collapsed linked form. Panel type check and build passed.
-- 2026-12-20 · `4c9cd7c` · `4c9cd7c` · `4c9cd7c` · `4c9cd7c` · `4c9cd7c` · `Frontend: record light and dark review and request development deployment` — Both UI builds and type checks, 243 repository tests and four dispatch display tests passed. Chrome exercised the production bundles in both themes with captured M4 responses and a simulated Forge bridge. Checked the review count, propeller preview, 7 h block and 5 h clearance (both with a 6.0 h limit), linked and unlinked bookings, applicability submission, omission highlighting, acknowledgement and withdrawal, AWD save payload, validator states and task sync. Manual sync returned 0 created and 4 already tracked in the capture. Simulated new-task and lookup responses verified Jira navigation. No live writes or frontend deployment. Screenshots are in the ignored local `screenshots/final/` directory and `screenshots/airworthy-final.zip`.
+- 2026-12-20 · `4c9cd7c` · `Frontend: record light and dark review and request development deployment` — Both UI builds and type checks, 243 repository tests and four dispatch display tests passed. Chrome exercised the production bundles in both themes with captured M4 responses and a simulated Forge bridge. Checked the review count, propeller preview, 7 h block and 5 h clearance (both with a 6.0 h limit), linked and unlinked bookings, applicability submission, omission highlighting, acknowledgement and withdrawal, AWD save payload, validator states and task sync. Manual sync returned 0 created and 4 already tracked in the capture. Simulated new-task and lookup responses verified Jira navigation. No live writes or frontend deployment. Screenshots are in the ignored local `screenshots/final/` directory and `screenshots/airworthy-final.zip`.
 - 2026-12-20 · `c95f003` · `Frontend: sync compliance tasks and link returned Jira keys` — Setup honors saved project settings and validator capability, includes the workflow steps, task sync report and daily check. The global page and panel link known issue keys using Forge navigation. Both builds and UI type checks passed.
 - 2026-12-20 · `9ad59f1` · `Frontend: review coverage omissions and correct the fleet review count` — Singular and plural tile labels, duplicate count removed, separate coverage warnings with source highlighting and acknowledge/withdraw controls. Both UIs built and app type check passed.
 - 2026-12-20 · `ff0f7ec` · `Frontend: show dispatch limits for blocks and margin warnings` — Shared verdict display for the global page and issue panel. An explicit `blockedAtAnyHours: true` takes priority. Otherwise only blocks and clearances with a numeric warning margin show a numeric limit. A null limit means no hour limit under the incoming contract, superseding the earlier §3 convention. Please deploy this commit together with the updated backend. Both UI builds and type checks, 128 repository tests and four display tests passed. Run the latter with `node --test static/app/src/dispatch.test.mjs`.
@@ -329,7 +330,6 @@ Behaviour:
 
 ## Frontend requests
 
-- **Backend lookup needed for existing Jira issues.** Please return `complianceTaskKeys: Record<string, string>` from `getCapabilities`, keyed by obligation ID (`componentId:ruleId:actionId`), including all existing non-null issue keys from `compliance_task`. Add it to the shared contract and refresh the captures. The global page and panel already consume this optional map. Currently only newly created tasks from manual sync and the latest daily check supply keys. `alreadyTracked` is a count, so links to older issues cannot be recovered on reload.
 - Please include the earliest forecast in getFleet to avoid one additional getAircraft call per aircraft. Include N218AW details and dispatchForIssue examples in the next mock capture.
 
 ### Development deployment
