@@ -486,3 +486,33 @@ header strong {
 .decision [aria-expanded="true"] {
   margin-bottom: 6px;
 }
+.coverage {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+  margin-bottom: 20px;
+}
+.coverage-note {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin: 12px 0;
+}
+.coverage-note.selected {
+  border-color: var(--blue);
+}
+.coverage-note blockquote {
+  border-color: currentColor;
+}
+.coverage-note.unknown .primary {
+  color: var(--ink);
+  background: var(--wash);
+}
+.coverage-note button:not(.primary) {
+  background: var(--paper);
+  color: var(--blue);
+}
+mark.unknown {
+  background: var(--wash);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+}

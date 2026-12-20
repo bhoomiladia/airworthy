@@ -2,6 +2,7 @@ import { displayDocument } from "./document";
 import { useState, useRef, useEffect, useMemo } from "react";
 import type {
   Capabilities,
+  CoverageWarning,
   Rule,
   RuleDetail,
   RuleSummary,
@@ -36,6 +37,12 @@ function Counts({ r }: { r: RuleSummary }) {
         {r.status.replace("_", " ")}
       </span>{" "}
       {r.verifiedCount} verified · {r.failedCount} failed{" "}
+      <span
+        className={"badge " + (r.coverageWarningCount ? "warn" : "unknown")}
+      >
+        {r.coverageWarningCount} possible omission
+        {r.coverageWarningCount === 1 ? "" : "s"}
+      </span>
       {r.error && <p role="alert">{readable(r.error)}</p>}
     </>
   );
@@ -193,6 +200,121 @@ const empty = (): Rule => ({
     },
   ],
 });
+function Coverage({
+  r,
+  dirty,
+  active,
+  focus,
+  done,
+}: {
+  r: RuleDetail;
+  dirty: boolean;
+  active: string;
+  focus: (key: string) => void;
+  done: (d: RuleDetail) => void;
+}) {
+  const pending = r.coverageWarnings.filter((w) => !w.acknowledgement);
+  const acknowledged = r.coverageWarnings.filter((w) => w.acknowledgement);
+  function warning(w: CoverageWarning) {
+    const ack = w.acknowledgement;
+    const key = "coverage/" + w.key;
+    return (
+      <div
+        key={w.key}
+        className={
+          "coverage-note " +
+          (ack ? "unknown" : "warn") +
+          (active === key ? " selected" : "")
+        }
+      >
+        <div className="bar">
+          <b>
+            {ack ? "✓ Acknowledged" : "△ Possible omission"} · {w.value}
+          </b>
+          {w.span && (
+            <button type="button" onClick={() => focus(key)}>
+              Show in AD
+            </button>
+          )}
+        </div>
+        {ack && (
+          <>
+            <p>{ack.note}</p>
+            <small>
+              By {ack.by ?? "demo seed"} on {date(ack.at)}
+            </small>
+          </>
+        )}
+        {ack ? (
+          <details>
+            <summary>Source and reason</summary>
+            <p>{w.paragraph}</p>
+            <p>{w.reason}</p>
+            <blockquote>{w.context}</blockquote>
+          </details>
+        ) : (
+          <>
+            <p>{w.reason}</p>
+            <blockquote>
+              <b>{w.paragraph}</b>
+              <br />
+              {w.context}
+            </blockquote>
+          </>
+        )}
+        {ack ? (
+          <Task
+            disabled={dirty}
+            label="Withdraw"
+            run={() =>
+              api("acknowledgeCoverage", {
+                id: r.id,
+                keys: [w.key],
+                note: null,
+              })
+            }
+            done={done}
+          />
+        ) : (
+          <details>
+            <summary>Acknowledge…</summary>
+            <Task
+              disabled={dirty}
+              label="Save acknowledgement"
+              run={(f) =>
+                api("acknowledgeCoverage", {
+                  id: r.id,
+                  keys: [w.key],
+                  note: f("note"),
+                })
+              }
+              done={done}
+            >
+              <label>
+                Why is this value omitted?
+                <textarea name="note" required minLength={3} maxLength={1000} />
+              </label>
+            </Task>
+          </details>
+        )}
+      </div>
+    );
+  }
+  if (!r.coverageWarnings.length) return null;
+  return (
+    <div className="coverage">
+      <h2>Coverage check</h2>
+      {dirty && <p>Save rule changes before changing acknowledgements.</p>}
+      {pending.map(warning)}
+      {acknowledged.length > 0 && (
+        <details>
+          <summary>{acknowledged.length} acknowledged</summary>
+          {acknowledged.map(warning)}
+        </details>
+      )}
+    </div>
+  );
+}
 function Editor({ text, r, go }: { text: string; r?: RuleDetail; go: Go }) {
   const [edited, setEdited] = useState<Set<string>>(new Set());
   const [rule, set] = useState(() => structuredClone(r?.rule ?? empty())),
@@ -204,7 +326,10 @@ function Editor({ text, r, go }: { text: string; r?: RuleDetail; go: Go }) {
   const verification = (path: string) =>
     r?.verification.find((v) => v.path === path);
   const doc = useMemo(() => displayDocument(text), [text]);
-  const rawSpan = verification(active)?.quoteSpan;
+  const warning = r?.coverageWarnings.find(
+    (w) => "coverage/" + w.key === active,
+  );
+  const rawSpan = warning?.span ?? verification(active)?.quoteSpan;
   const span =
     rawSpan &&
     rawSpan.start >= 0 &&
@@ -355,7 +480,11 @@ function Editor({ text, r, go }: { text: string; r?: RuleDetail; go: Go }) {
             {span ? (
               <>
                 {doc.text.slice(0, span.start)}
-                <mark>{doc.text.slice(span.start, span.end)}</mark>
+                <mark
+                  className={warning?.acknowledgement ? "unknown" : undefined}
+                >
+                  {doc.text.slice(span.start, span.end)}
+                </mark>
                 {doc.text.slice(span.end)}
               </>
             ) : (
@@ -368,6 +497,15 @@ function Editor({ text, r, go }: { text: string; r?: RuleDetail; go: Go }) {
           </label>
         </section>
         <section>
+          {r && (
+            <Coverage
+              r={r}
+              dirty={dirty}
+              active={active}
+              focus={focus}
+              done={saved}
+            />
+          )}
           <h2>Rule fields {dirty && "· Unsaved"}</h2>
           <Task
             label={r ? "Save changes" : "Import source first"}

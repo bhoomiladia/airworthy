@@ -286,7 +286,10 @@ function Fleet({ fleet, go }: { fleet: AircraftSummary[]; go: Go }) {
                     <>
                       <b>{complete ? review : "—"}</b>
                       <span className="badge unknown">
-                        ? ADs needing review
+                        ?{" "}
+                        {complete && review === 1
+                          ? "AD needs review"
+                          : "ADs need review"}
                       </span>
                     </>
                   ) : (
@@ -317,7 +320,6 @@ function Fleet({ fleet, go }: { fleet: AircraftSummary[]; go: Go }) {
                 Nearest forecast ·{" "}
                 {nearest ? <>about {date(nearest)}</> : "No dated forecast"}
               </span>
-              <b>{reviewText(review)}</b>
             </div>
           ) : (
             <p role="status">Checking forecasts and ADs…</p>

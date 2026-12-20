@@ -276,11 +276,14 @@ Behaviour:
 4. **Booking issue panel:** no change. The validator uses the same labels.
 
 
+## Frontend status
+
 **Deploy request for backend** — Please build both UIs and deploy the latest frontend to Forge development with the updated dispatch contract. Backend owns deployment.
 
 ### Frontend commits
 
-- 2026-12-20 · `Frontend: show dispatch limits for blocks and margin warnings` — Shared verdict display for the global page and issue panel. An explicit `blockedAtAnyHours: true` takes priority. Otherwise only blocks and clearances with a numeric warning margin show a numeric limit. A null limit means no hour limit under the incoming contract, superseding the earlier §3 convention. Please deploy this commit together with the updated backend. Both UI builds and type checks, 128 repository tests and four display tests passed. Run the latter with `node --test static/app/src/dispatch.test.mjs`.
+- 2026-12-20 · `Frontend: review coverage omissions and correct the fleet review count` — Singular and plural tile labels, duplicate count removed, separate coverage warnings with source highlighting and acknowledge/withdraw controls. Both UIs built and app type check passed.
+- 2026-12-20 · `ff0f7ec` · `Frontend: show dispatch limits for blocks and margin warnings` — Shared verdict display for the global page and issue panel. An explicit `blockedAtAnyHours: true` takes priority. Otherwise only blocks and clearances with a numeric warning margin show a numeric limit. A null limit means no hour limit under the incoming contract, superseding the earlier §3 convention. Please deploy this commit together with the updated backend. Both UI builds and type checks, 128 repository tests and four display tests passed. Run the latter with `node --test static/app/src/dispatch.test.mjs`.
 - 2026-12-20 · `0473a1e` · `Frontend: replace the dev console with Airworthy workflows and issue panel` — Global page, issue panel, shared controls, source highlighting and both review passes. Both UI builds, type checks and local Chrome checks passed.
 
 2026-12-20 · The global page and issue panel replace the Dev Console. Fleet, aircraft, movement preview, dispatch, component records, applicability, AD search and review, and Setup use the typed client. Demo loading is on empty Fleet and in Setup. Reset lives in Setup. Use aw-aircraft-N734AW and aw-hours-6.5 as booking labels. The dispatch checklist step tracks the current session.
