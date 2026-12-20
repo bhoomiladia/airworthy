@@ -1,6 +1,6 @@
 # HANDOFF.md — backend → frontend
 
-> Living document. **Current milestone: M0 (go/no-go) — in progress.** Last updated 2026-12-20.
+> Living document. **Current milestone: M0 complete (go). Next: M1 (engine + contract).** Last updated 2026-12-20.
 > Sections marked _(pending)_ are filled in at M2–M4.
 
 ## 1. Status
@@ -8,8 +8,8 @@
 | Area | State | Notes |
 |---|---|---|
 | Repo scaffold, workspaces, typecheck | ✅ | `npm test`, `npm run typecheck`, `npm run build:ui` |
-| Federal Register API reachable | ✅ (local) / ⏳ (Forge) | Parameters verified with curl. The in-Forge fetch is the `spikeFedReg` resolver, which waits on the first deploy. |
-| Forge LLM call | ⏳ | `spikeLlm` resolver written; needs deploy. |
+| Federal Register API reachable | ✅ | Verified from Forge on the dev site: 200 in ~220 ms (resolver round trip ~1.5 s). |
+| Forge LLM call | ✅ | `claude-sonnet-5-5` on the dev site: ~1 s for a 96-token prompt, returned a grounded quote. |
 | Deploy + install on dev site | ✅ | Dev site: `one-atlas-e4o9r.atlassian.net` (Forge demo site). App: Apps → Airworthy. |
 | AD fixtures (≥10) | ✅ 12 | `packages/engine/test/fixtures/` — **target rules are drafts; a team member must verify each one** (`verifiedBy`). |
 | DSL (`packages/engine/src/dsl.ts`) | ✅ draft | Types + zod. Freezes at M1. |
@@ -71,8 +71,10 @@ From BACKEND.md, after checking developer.atlassian.com (2026-12-20):
 - **Supersedence (stretch):** AD 2023-05-16 replaces AD 2023-04-08 and adds six models. Both are in the fixtures.
 
 ## 8. Known issues and TODOs
+- **Forge LLM response shape:** `choices[0].message.content` came back as an **array** of `{ type: 'text', text }` parts, not a string. The LLM client must accept both.
+- **Custom UI build gotchas (fixed):** each UI needs its own `tsconfig.json` with `"jsx": "react-jsx"`. Without it, the root tsconfig gives the classic JSX runtime and the page fails with "React is not defined". Vite builds a single bundle with no `crossorigin` attribute (see `static/*/vite.config.ts`). Frontend agent: keep both.
 - Target rules in `test/fixtures/targets/` need team verification.
-- Federal Register `conditions[term]` search is noisy: it returns non-AD rules. The client keeps only titles that start with "Airworthiness Directives".
+- Federal Register `conditions[term]` search is noisy (confirmed on the dev site: 2 of 3 Hartzell results weren't ADs). The client keeps only titles that start with "Airworthiness Directives".
 - Older ADs (pre-2010) put the heading before the paragraph letter ("Applicability\n(c) …"). The section splitter must handle both orders.
 
 ## 9. Validator setup steps _(pending — M4)_
