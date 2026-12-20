@@ -56,10 +56,23 @@ function App() {
     <>
       <header>
         <strong>
-          <svg width="23" height="23" viewBox="0 0 32 32" aria-hidden="true">
+          <svg width="23" height="23" viewBox="0 0 128 128" aria-hidden="true">
+            <rect width="128" height="128" rx="28" fill="#0F766E" />
             <path
-              fill="currentColor"
-              d="M1 26 15 4h5L8 26zM13 26l8-14 10 14h-7l-3-5-3 5z"
+              d="M29 102 64 25l35 77"
+              fill="none"
+              stroke="#FFFFFF"
+              strokeWidth="18"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M41 74l15 15 30-31"
+              fill="none"
+              stroke="#6EE7B7"
+              strokeWidth="16"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             />
           </svg>
           Airworthy

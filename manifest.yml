@@ -7,6 +7,7 @@ modules:
       resolver:
         function: resolver
       title: Airworthy
+      icon: resource:main;icon.svg
   jira:issuePanel:
     - key: airworthy-dispatch-panel
       resource: panel
