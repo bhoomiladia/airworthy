@@ -4,7 +4,7 @@
     "response": {
       "ok": true,
       "data": {
-        "complianceProjectKey": null,
+        "complianceProjectKey": "AWD",
         "autoApproveVerified": false,
         "dueSoonHours": 10,
         "dueSoonDays": 14,

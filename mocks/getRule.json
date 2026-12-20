@@ -13,9 +13,9 @@
         "status": "approved",
         "verifiedCount": 8,
         "failedCount": 0,
-        "coverageWarningCount": 3,
+        "coverageWarningCount": 0,
         "matchedComponents": 4,
-        "updatedAt": "2026-12-20 15:55:06.802000",
+        "updatedAt": "2026-12-20 16:37:57.560000",
         "error": null,
         "rule": {
           "adNumber": {
@@ -174,6 +174,7 @@
         ],
         "coverageWarnings": [
           {
+            "key": "paragraph:F1",
             "kind": "paragraph",
             "value": "(f)(1)",
             "paragraph": "Initial Inspection of Propellers Not Previously Inspected",
@@ -182,9 +183,15 @@
               "start": 11758,
               "end": 11958
             },
+            "acknowledgement": {
+              "note": "Not modelled as separate actions: (f)(1), (g)(1) and (g)(2). (f)(1) (more than 1,500 h TSN, or unknown, on the effective date: within the next 50 h) gives the same deadline as the modelled threshold. (g)(1) and (g)(2) give propellers previously inspected under SB 221C or ASB221D up to 50 h of extra time; the rule does not, so it is stricter than the AD for them, never looser. For a previously inspected propeller, record that earlier inspection as a compliance record for (n): the 750 h interval then counts from it.",
+              "by": null,
+              "at": "2026-12-20"
+            },
             "reason": "Value in AD not used by any field: \"(f)(1)\" (Initial Inspection of Propellers Not Previously Inspected). Check for a missing threshold, serial range, model or action, or say why in a conditions note."
           },
           {
+            "key": "paragraph:G1",
             "kind": "paragraph",
             "value": "(g)(1)",
             "paragraph": "Initial Inspection of Propellers Previously Inspected",
@@ -193,9 +200,15 @@
               "start": 12551,
               "end": 12751
             },
+            "acknowledgement": {
+              "note": "Not modelled as separate actions: (f)(1), (g)(1) and (g)(2). (f)(1) (more than 1,500 h TSN, or unknown, on the effective date: within the next 50 h) gives the same deadline as the modelled threshold. (g)(1) and (g)(2) give propellers previously inspected under SB 221C or ASB221D up to 50 h of extra time; the rule does not, so it is stricter than the AD for them, never looser. For a previously inspected propeller, record that earlier inspection as a compliance record for (n): the 750 h interval then counts from it.",
+              "by": null,
+              "at": "2026-12-20"
+            },
             "reason": "Value in AD not used by any field: \"(g)(1)\" (Initial Inspection of Propellers Previously Inspected). Check for a missing threshold, serial range, model or action, or say why in a conditions note."
           },
           {
+            "key": "paragraph:G2",
             "kind": "paragraph",
             "value": "(g)(2)",
             "paragraph": "Initial Inspection of Propellers Previously Inspected",
@@ -203,6 +216,11 @@
             "span": {
               "start": 12832,
               "end": 13032
+            },
+            "acknowledgement": {
+              "note": "Not modelled as separate actions: (f)(1), (g)(1) and (g)(2). (f)(1) (more than 1,500 h TSN, or unknown, on the effective date: within the next 50 h) gives the same deadline as the modelled threshold. (g)(1) and (g)(2) give propellers previously inspected under SB 221C or ASB221D up to 50 h of extra time; the rule does not, so it is stricter than the AD for them, never looser. For a previously inspected propeller, record that earlier inspection as a compliance record for (n): the 750 h interval then counts from it.",
+              "by": null,
+              "at": "2026-12-20"
             },
             "reason": "Value in AD not used by any field: \"(g)(2)\" (Initial Inspection of Propellers Previously Inspected). Check for a missing threshold, serial range, model or action, or say why in a conditions note."
           }

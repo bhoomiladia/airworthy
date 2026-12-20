@@ -46,6 +46,8 @@ const steps: [key: string, resolver: string, payload: unknown][] = [
   ['logFlight.N218AW', 'logFlight', { aircraftId: 'demo-ac-n218aw', date: today, hours: 1.4 }],
   ['recordCompliance.N561AW-prop', 'recordCompliance', { componentId: 'demo-prop-n561aw', ruleId: 'demo-rule-2010-04-05', actionId: 'n', date: today, method: 'Inspected per AD 2010-04-05 (n)' }],
   ['setApplicability.N561AW-engine', 'setApplicability', { componentId: 'demo-eng-n561aw', ruleId: 'demo-rule-2026-22-13', applies: false, note: 'Crankshaft serial checked against the AD table: not affected.' }],
+  // Before createComponent: the throwaway capture prop must not get a real Jira task.
+  ['syncComplianceTasks', 'syncComplianceTasks', {}],
   ['createAircraft', 'createAircraft', { registration: 'N999AW', make: 'Cessna', model: '152', serial: 'DEMO-CAPTURE', __devDemo: true }],
   ['createComponent', 'createComponent', { kind: 'propeller', make: 'McCauley', model: '1A103/TCM6958', serial: 'DEMO-CAPTURE', totalHours: 100, asOfDate: today, __devDemo: true }],
   ['searchFedReg.McCauley', 'searchFedReg', { make: 'McCauley', limit: 5 }],

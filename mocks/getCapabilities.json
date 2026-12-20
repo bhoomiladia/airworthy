@@ -8,7 +8,25 @@
         "fedRegReachable": true,
         "validatorInstalled": true,
         "demoSeeded": true,
-        "complianceProjectKey": null
+        "complianceProjectKey": "AWD",
+        "lastDailyRun": {
+          "at": "2026-12-20",
+          "makes": [
+            "Lycoming",
+            "McCauley"
+          ],
+          "imported": [],
+          "deferred": 0,
+          "tasks": {
+            "projectKey": null,
+            "created": [],
+            "alreadyTracked": 0,
+            "failed": [],
+            "remaining": 4,
+            "skippedReason": "No compliance project is set. Choose one in Settings to create Jira tasks."
+          },
+          "errors": []
+        }
       }
     },
     "capturedAt": "2026-12-20"

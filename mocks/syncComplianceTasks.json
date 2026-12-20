@@ -1,0 +1,17 @@
+{
+  "syncComplianceTasks": {
+    "payload": {},
+    "response": {
+      "ok": true,
+      "data": {
+        "projectKey": "AWD",
+        "created": [],
+        "alreadyTracked": 4,
+        "failed": [],
+        "remaining": 0,
+        "skippedReason": null
+      }
+    },
+    "capturedAt": "2026-12-20"
+  }
+}

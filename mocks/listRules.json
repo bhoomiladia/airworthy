@@ -14,7 +14,7 @@
           "failedCount": 0,
           "coverageWarningCount": 0,
           "matchedComponents": 3,
-          "updatedAt": "2026-12-20 15:55:06.979000",
+          "updatedAt": "2026-12-20 16:37:57.685000",
           "error": null
         },
         {
@@ -25,9 +25,9 @@
           "status": "approved",
           "verifiedCount": 8,
           "failedCount": 0,
-          "coverageWarningCount": 3,
+          "coverageWarningCount": 0,
           "matchedComponents": 4,
-          "updatedAt": "2026-12-20 15:55:06.802000",
+          "updatedAt": "2026-12-20 16:37:57.560000",
           "error": null
         },
         {
