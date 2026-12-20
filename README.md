@@ -29,7 +29,7 @@ Follow these steps literally on a fresh Jira Cloud site. You need to be a site a
 Open the installation link, choose your site, select **Jira**, and approve the requested permissions (see [Privacy and permissions](#privacy-and-permissions)).
 
 ### 2. Create a company-managed space
-**Spaces → + (Create space) →** pick a template (e.g. Kanban) **→ Company-managed →** name `Airworthy Demo`, key **`AWD`** → Create.
+**Spaces → + (Create space) →** choose a template whose card shows **Jira** (not Jira Service Management), e.g. under **Software development**, then pick **Company-managed →** name `Airworthy Demo`, key **`AWD`** → Create. The template picker may open on Service management by default; switch category first.
 
 ### 3. Add the dispatch step and the validator to the workflow
 1. In AWD: **Space settings** (bottom of the left sidebar; "Project settings" on some sites) **→ Workflows**.
