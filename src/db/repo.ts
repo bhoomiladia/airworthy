@@ -270,3 +270,39 @@ export async function saveSettings(patch: Partial<Settings>): Promise<Settings> 
   await putSetting('app', next);
   return next;
 }
+
+// ---------- AD rules: extraction and review ----------
+export async function getRuleRow(id: string): Promise<RuleRec | null> {
+  const rows = await query('SELECT id, ad_id, status, rule_json, verification_json, error, approved_by, approved_at, is_demo, updated_at FROM ad_rule WHERE id = ?', id);
+  return rows[0] ? toRule(rows[0]) : null;
+}
+
+export type RulePatch = {
+  status?: RuleStatus;
+  ruleJson?: unknown | null;
+  verificationJson?: unknown | null;
+  error?: string | null;
+  /** Set on approval; cleared otherwise. */
+  approvedBy?: string | null;
+};
+
+/** Update an ad_rule row. Approval time is set when status becomes 'approved' and cleared when it leaves it. */
+export async function updateRuleRow(id: string, p: RulePatch): Promise<void> {
+  const sets: string[] = ['updated_at = ?'];
+  const params: unknown[] = [nowTimestamp()];
+  if (p.status !== undefined) {
+    sets.push('status = ?', 'approved_at = ?');
+    params.push(p.status, p.status === 'approved' ? nowTimestamp() : null);
+    if (p.status !== 'approved') sets.push('approved_by = NULL');
+  }
+  if (p.approvedBy !== undefined) { sets.push('approved_by = ?'); params.push(p.approvedBy); }
+  if (p.ruleJson !== undefined) { sets.push('rule_json = ?'); params.push(p.ruleJson === null ? null : JSON.stringify(p.ruleJson)); }
+  if (p.verificationJson !== undefined) { sets.push('verification_json = ?'); params.push(p.verificationJson === null ? null : JSON.stringify(p.verificationJson)); }
+  if (p.error !== undefined) { sets.push('error = ?'); params.push(p.error === null ? null : p.error.slice(0, 500)); }
+  await exec(`UPDATE ad_rule SET ${sets.join(', ')} WHERE id = ?`, ...params, id);
+}
+
+/** Fill in an AD document's number and effective date once extraction finds them (never overwrites). */
+export async function fillAdDocumentMeta(id: string, adNumber: string | null, effectiveDate: string | null): Promise<void> {
+  await exec('UPDATE ad_document SET ad_number = COALESCE(ad_number, ?), effective_date = COALESCE(effective_date, ?) WHERE id = ?', adNumber, effectiveDate, id);
+}

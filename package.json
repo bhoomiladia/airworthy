@@ -18,7 +18,8 @@
     "format": "prettier --write .",
     "forge": "forge",
     "fixtures:check": "tsx scripts/fixtures-check.ts",
-    "demo:assets": "tsx scripts/build-demo-assets.ts"
+    "demo:assets": "tsx scripts/build-demo-assets.ts",
+    "prompt:examples": "tsx scripts/build-prompt-examples.ts"
   },
   "dependencies": {
     "@forge/api": "^8.6.1",

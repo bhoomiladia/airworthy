@@ -1,12 +1,19 @@
-/** AD rule resolvers. Read-only in M2; import, extraction and review arrive in M3. */
+/**
+ * AD rule resolvers: search, import (queued extraction), review (edit, approve, reject).
+ * importAd returns at once; the extract-queue consumer fills in the rule. Poll getRule or listRules.
+ */
 import { fetch } from '@forge/api';
 import { z } from 'zod';
 import type { FieldVerification, RuleDetail, RuleSummary } from '../../shared/contract';
-import { getAdDocument } from '../db/repo';
-import { searchAds } from '../fedreg/client';
+import { parseRule } from '../../packages/engine/src';
+import { getAdDocument, insertAdDocument, insertRule, updateRuleRow } from '../db/repo';
+import { markHumanEdits } from '../extract/edits';
+import { enqueueExtraction } from '../extract/queue';
+import { groundingReport } from '../extract/verify';
+import { fetchDocument, FedRegError, searchAds } from '../fedreg/client';
 import { AppError } from '../service/errors';
 import { loadCtx, ruleMatches, ruleRec, type Ctx } from '../service/context';
-import { id, parse } from '../service/validate';
+import { id, isoDate, parse } from '../service/validate';
 import type { Handlers } from './types';
 
 const ruleStatus = z.enum(['queued', 'extracting', 'needs_review', 'approved', 'rejected', 'failed']);
@@ -33,9 +40,32 @@ function summary(ctx: Ctx, ruleId: string): RuleSummary {
   };
 }
 
-const notYet = (what: string) => async (): Promise<never> => {
-  throw new AppError('UNAVAILABLE', `${what} arrives in backend milestone M3; see HANDOFF.md.`);
-};
+async function detail(ruleId: string): Promise<RuleDetail> {
+  const ctx = await loadCtx();
+  const r = ruleRec(ctx, ruleId);
+  const doc = await getAdDocument(r.adId);
+  return { ...summary(ctx, r.id), rule: r.rule, verification: verification(r.verificationJson), adText: doc?.rawText ?? '', matches: ruleMatches(ctx, r.id) };
+}
+
+/** Create a queued rule for an AD document and start extraction. */
+async function queueRule(adId: string, isDemo: boolean): Promise<string> {
+  const ruleId = await insertRule({ adId, status: 'queued', ruleJson: null, verificationJson: null, isDemo });
+  try {
+    await enqueueExtraction(ruleId);
+  } catch (e) {
+    await updateRuleRow(ruleId, { status: 'failed', error: `Could not start extraction: ${e instanceof Error ? e.message : String(e)}. Enter the rule by hand.` });
+  }
+  return ruleId;
+}
+
+const importPayload = z.union([
+  z.object({ frDocumentNumber: z.string().trim().regex(/^[A-Z0-9][A-Z0-9-]{3,24}$/i, 'a Federal Register document number like 2010-3113') }).strict(),
+  z.object({
+    pastedText: z.string().min(200, 'paste the full AD text (at least 200 characters)').max(500_000),
+    title: z.string().trim().max(500).optional(),
+    effectiveDate: isoDate.optional(),
+  }).strict(),
+]);
 
 export const ruleHandlers: Handlers<'listRules' | 'getRule' | 'searchFedReg' | 'importAd' | 'updateRule' | 'approveRule' | 'rejectRule'> = {
   async listRules(payload) {
@@ -46,17 +76,7 @@ export const ruleHandlers: Handlers<'listRules' | 'getRule' | 'searchFedReg' | '
 
   async getRule(payload) {
     const p = parse(z.object({ id }), payload);
-    const ctx = await loadCtx();
-    const r = ruleRec(ctx, p.id);
-    const doc = await getAdDocument(r.adId);
-    const detail: RuleDetail = {
-      ...summary(ctx, r.id),
-      rule: r.rule,
-      verification: verification(r.verificationJson),
-      adText: doc?.rawText ?? '',
-      matches: ruleMatches(ctx, r.id),
-    };
-    return detail;
+    return detail(p.id);
   },
 
   async searchFedReg(payload) {
@@ -79,8 +99,64 @@ export const ruleHandlers: Handlers<'listRules' | 'getRule' | 'searchFedReg' | '
     }));
   },
 
-  importAd: notYet('AD import'),
-  updateRule: notYet('Rule editing'),
-  approveRule: notYet('Rule approval'),
-  rejectRule: notYet('Rule rejection'),
+  async importAd(payload) {
+    const p = parse(importPayload, payload);
+    if ('pastedText' in p) {
+      const adId = await insertAdDocument({ frDocumentNumber: null, adNumber: null, title: p.title || null, effectiveDate: p.effectiveDate ?? null, source: 'paste', rawText: p.pastedText.replace(/\u0000/g, '').replace(/\r\n?/g, '\n'), isDemo: false });
+      return { adId, ruleId: await queueRule(adId, false) };
+    }
+    const ctx = await loadCtx();
+    const existing = ctx.s.docs.find((d) => d.frDocumentNumber === p.frDocumentNumber);
+    if (existing) {
+      // Cached by Federal Register number: reuse the text; return the live rule, or start a new extraction if the last one was rejected.
+      const live = ctx.s.rules.find((r) => r.adId === existing.id && r.status !== 'rejected');
+      return { adId: existing.id, ruleId: live ? live.id : await queueRule(existing.id, existing.isDemo) };
+    }
+    let doc;
+    try {
+      doc = await fetchDocument((url) => fetch(url), p.frDocumentNumber);
+    } catch (e) {
+      if (e instanceof FedRegError) throw new AppError(e.code, e.message);
+      throw new AppError('UNAVAILABLE', `The Federal Register could not be reached (${e instanceof Error ? e.message : String(e)}). Paste the AD text instead.`);
+    }
+    const adId = await insertAdDocument({ frDocumentNumber: doc.meta.document_number, adNumber: null, title: doc.meta.title, effectiveDate: doc.meta.effective_on ?? null, source: 'fedreg', rawText: doc.text, isDemo: false });
+    return { adId, ruleId: await queueRule(adId, false) };
+  },
+
+  async updateRule(payload) {
+    const p = parse(z.object({ id, rule: z.unknown() }), payload);
+    const ctx = await loadCtx();
+    const r = ruleRec(ctx, p.id);
+    if (r.status === 'queued' || r.status === 'extracting') throw new AppError('CONFLICT', 'This rule is still being extracted. Wait for it to finish.');
+    const parsed = parseRule(p.rule);
+    if (!parsed.ok) throw new AppError('VALIDATION', `The rule does not match the schema: ${parsed.issues.slice(0, 5).join('; ')}`);
+    const rule = markHumanEdits(r.rule, parsed.rule);
+    const doc = await getAdDocument(r.adId);
+    await updateRuleRow(r.id, { status: 'needs_review', ruleJson: rule, verificationJson: groundingReport(rule, doc?.rawText ?? ''), error: null });
+    return detail(r.id);
+  },
+
+  async approveRule(payload, caller) {
+    const p = parse(z.object({ id, overrideFailed: z.boolean().optional() }), payload);
+    const ctx = await loadCtx();
+    const r = ruleRec(ctx, p.id);
+    if (r.status === 'approved') return detail(r.id);
+    if (r.status !== 'needs_review') throw new AppError('CONFLICT', `Only a rule in review can be approved; this one is ${r.status.replace('_', ' ')}.`);
+    if (!r.rule) throw new AppError('VALIDATION', 'There is no valid rule to approve yet. Edit it so it matches the schema, then approve.');
+    const failed = verification(r.verificationJson).filter((v) => v.state === 'failed');
+    if (failed.length && !p.overrideFailed) {
+      throw new AppError('VALIDATION', `${failed.length} field${failed.length === 1 ? '' : 's'} failed verification (${failed.slice(0, 3).map((f) => f.path).join(', ')}${failed.length > 3 ? ', …' : ''}). Fix them, or approve with overrideFailed.`);
+    }
+    await updateRuleRow(r.id, { status: 'approved', approvedBy: caller.accountId, error: null });
+    return detail(r.id);
+  },
+
+  async rejectRule(payload) {
+    const p = parse(z.object({ id }), payload);
+    const ctx = await loadCtx();
+    const r = ruleRec(ctx, p.id);
+    if (r.status === 'queued' || r.status === 'extracting') throw new AppError('CONFLICT', 'This rule is still being extracted. Wait for it to finish.');
+    await updateRuleRow(r.id, { status: 'rejected' });
+    return summary(await loadCtx(), r.id);
+  },
 };
