@@ -26,7 +26,7 @@ Privacy policy: [PRIVACY.md](PRIVACY.md).
 - **Engine:** event-based timing ("at the next oil change") is always "Needs review"; "next annual" is approximated.
 - **Mocks:** `getCapabilities.json` predates `complianceTaskKeys`. The `listProjects`, `importAd` and `dispatchForIssue` examples come from earlier captures or the docs. The capture trigger is removed (restore from `b1b3903` to recapture).
 - **Issue panel:** conflicting labels render a red Blocked verdict (§11.6); deployed in 3.0.0.
-- **Personal-data reporting (follow-up, no code yet):** the distribution form declares "Stores personal data: Yes" (Atlassian account IDs in Forge SQL: rule approvals, applicability decisions, coverage acknowledgements). Atlassian expects apps that store account IDs to handle closed accounts. Small, safe follow-up: a scheduled job that sends the stored account IDs to Atlassian's personal-data reporting API and, for closed accounts, replaces the ID with null (the UI already shows "—" for a missing approver). Not done for the submission.
+- **Personal-data reporting (follow-up, no code yet):** the distribution form declares "Stores personal data: Yes" (Atlassian account IDs in Forge SQL: rule approvals, applicability decisions, coverage acknowledgements). Atlassian expects apps that store account IDs to handle closed accounts. Small, safe follow-up: a scheduled job that sends the stored account IDs to Atlassian's personal-data reporting API and, for closed accounts, replaces the ID with a "closed account" marker (not null: the review screen shows a null acknowledger as "demo seed"). Not done for the submission.
 - Not eligible for "Runs on Atlassian", because of the Federal Register egress.
 
 ## 1. Status
