@@ -7,7 +7,8 @@
 Privacy policy: [PRIVACY.md](PRIVACY.md).
 
 **Deployed**
-- **Production (final release):** app version **3.0.0**, deployed 2026-12-20 from commit **`96722b8`** with both UI bundles rebuilt from that clean tree. That includes all frontend work through `236147a` (final UI `ee8cf9b`). Tag **`v1.0-submission`** is the docs commit on top; it changes no code. Scopes: `read:jira-work`, `write:jira-work` (`read:jira-user` was removed; removing a scope made this a major version). Egress: `www.federalregister.gov` only. Production has no environment variables. The earlier `backend-handoff` tag (`01e6898`, v2.0.0) is kept for history.
+- **Production (current):** app version **3.1.0**, deployed 2026-12-21 from commit **`45907e4`**, tag **`v1.0.1-submission`** (docs commit on top). The only change since 3.0.0 is the new logo: app header, Apps-menu icon (`icon: resource:main;icon.svg`, new) and issue-panel icon; assets in `assets/logo/`. Same scopes and egress; a minor version, so both production installs (airworthy-judge-test, one-atlas-e4o9r) updated automatically.
+- **Production (first release):** app version **3.0.0**, deployed 2026-12-20 from commit **`96722b8`** with both UI bundles rebuilt from that clean tree. That includes all frontend work through `236147a` (final UI `ee8cf9b`). Tag **`v1.0-submission`** is the docs commit on top; it changes no code. Scopes: `read:jira-work`, `write:jira-work` (`read:jira-user` was removed; removing a scope made this a major version). Egress: `www.federalregister.gov` only. Production has no environment variables. The earlier `backend-handoff` tag (`01e6898`, v2.0.0) is kept for history.
 - **Commit IDs:** the history was rewritten after the release to drop co-author trailers (same trees and dates). Code commit `96722b8` was `61bd876` before the rewrite; the tag `v1.0-submission` message still names the old ID.
 - **Development** was not redeployed for the release: it still declares `read:jira-user`. Otherwise its code matches production.
 - **Development data** (one-atlas-e4o9r): demo seeded, compliance project **AWD** with tasks AWD-1…AWD-4.
@@ -54,7 +55,7 @@ Privacy policy: [PRIVACY.md](PRIVACY.md).
 - **Preview module (workflow validator) from the distributed app:** works. It appeared in the new workflow editor's rule list. Production logs: `validator AWD-6: block`, `AWD-7: pass`, `AWD-8: block`, no errors.
 - **Code issues found:** none. No code change or redeploy was needed for the walkthrough.
 - **Screenshot:** `screenshots/devpost/04-jira-refused.png` (the refusal toast, 660 × 304; local, gitignored).
-- **README fixes:** `39399b2`, `94e58e5`, `9a7ca4e`. Production code is unchanged at `96722b8`, so `v1.0-submission` remains the deployed code. The logo release, if done, will be `v1.0.1-submission`.
+- **README fixes:** `39399b2`, `94e58e5`, `9a7ca4e`. Production code is unchanged at `96722b8`, so `v1.0-submission` remains the deployed code. The logo release followed as 3.1.0, `v1.0.1-submission` (§0).
 
 ## 1. Status
 

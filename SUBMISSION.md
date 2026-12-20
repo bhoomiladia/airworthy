@@ -2,7 +2,7 @@
 
 **Category:** Apps for Specialized Industries
 
-**Release:** tag `v1.0-submission`; production app version 3.0.0, deployed from commit `96722b8`.
+**Release:** tag `v1.0.1-submission`; production app version 3.1.0, deployed from commit `45907e4`. Logo: `assets/logo/` (SVG master, 128 and 256 px PNGs).
 
 ## Installation link
 

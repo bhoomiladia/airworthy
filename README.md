@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo/airworthy.svg" width="96" height="96" alt="Airworthy logo"></p>
+
 # Airworthy
 
 Airworthy tracks FAA Airworthiness Directive (AD) obligations per **serialized part** (engines, propellers, appliances) inside Jira.
@@ -6,7 +8,7 @@ A Jira workflow validator refuses to dispatch a booking when the aircraft has an
 
 Built on Atlassian Forge for Jira Cloud (Codegeist 2026, Apps for Specialized Industries).
 
-**Release:** tag `v1.0-submission`. Production runs app version **3.0.0**, deployed from commit `96722b8` (the tag adds only these docs). Jira scopes: `read:jira-work`, `write:jira-work`. Privacy policy: [PRIVACY.md](PRIVACY.md).
+**Release:** tag `v1.0.1-submission`. Production runs app version **3.1.0**, deployed from commit `45907e4` (the new logo; the tag adds only these docs). The fresh-site test passed on 3.0.0 (`v1.0-submission`); 3.1.0 changes only the logo. Jira scopes: `read:jira-work`, `write:jira-work`. Privacy policy: [PRIVACY.md](PRIVACY.md).
 
 ## Features
 
