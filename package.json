@@ -20,6 +20,7 @@
     "fixtures:check": "tsx scripts/fixtures-check.ts",
     "demo:assets": "tsx scripts/build-demo-assets.ts",
     "prompt:examples": "tsx scripts/build-prompt-examples.ts",
+    "mocks:capture": "tsx scripts/capture-mocks.ts",
     "eval": "tsx scripts/eval.ts"
   },
   "dependencies": {

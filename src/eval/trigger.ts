@@ -10,11 +10,14 @@
  *  - { action: 'importFr', frDocumentNumber } → the real importAd path (for a fresh AD on the review screen).
  *  - { action: 'getRule', id } → RuleDetail, to inspect that import.
  *  - { action: 'rejectRule', id } → reject it (a re-import then queues a fresh extraction).
+ *  - { action: 'call', name, payload } → any resolver, for scripts/capture-mocks.ts (no user context: resolvers that
+ *    call Jira as the user, listProjects and dispatchForIssue, are not available here).
  */
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { getSetting, putSetting } from '../db/repo';
 import { enqueueEval } from '../extract/queue';
 import { ruleHandlers } from '../resolvers/rules';
+import type { ResolverName } from '../../shared/contract';
 import { toResult } from '../service/errors';
 
 type Req = { method: string; body?: string; headers?: Record<string, string[] | undefined> };
@@ -62,6 +65,13 @@ export async function evalTrigger(req: Req): Promise<Res> {
   }
   if (body.action === 'getRule' && body.id) {
     return reply(200, await toResult(() => ruleHandlers.getRule({ id: body.id! }, { accountId: null })));
+  }
+  if (body.action === 'call' && typeof (body as { name?: string }).name === 'string') {
+    const { name, payload } = body as unknown as { name: ResolverName; payload: unknown };
+    const { handlers } = await import('../resolvers'); // lazy: keeps @forge/llm out of the unit tests
+    if (!(name in handlers)) return reply(400, { error: `unknown resolver ${name}` });
+    const fn = handlers[name] as (p: unknown, c: { accountId: string | null }) => Promise<unknown>;
+    return reply(200, await toResult(() => fn(payload ?? {}, { accountId: null })));
   }
   if (body.action === 'rejectRule' && body.id) {
     return reply(200, await toResult(() => ruleHandlers.rejectRule({ id: body.id! }, { accountId: null })));
