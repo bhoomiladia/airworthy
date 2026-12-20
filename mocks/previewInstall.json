@@ -1,0 +1,65 @@
+{
+  "previewInstall.swap": {
+    "payload": {
+      "componentId": "demo-prop-spare",
+      "aircraftId": "demo-ac-n734aw",
+      "date": "2026-12-20",
+      "replaceComponentId": "demo-prop-n734aw"
+    },
+    "response": {
+      "ok": true,
+      "data": {
+        "component": {
+          "id": "demo-prop-spare",
+          "kind": "propeller",
+          "make": "McCauley",
+          "model": "1A103/TCM6958",
+          "serial": "776120",
+          "location": "spare",
+          "totalHours": 3826,
+          "status": "attention",
+          "openObligations": 1
+        },
+        "from": "spare",
+        "target": {
+          "aircraftId": "demo-ac-n734aw",
+          "registration": "N734AW"
+        },
+        "broughtObligations": [
+          {
+            "id": "demo-prop-spare:demo-rule-2010-04-05:n",
+            "componentId": "demo-prop-spare",
+            "componentLabel": "Propeller 776120",
+            "ruleId": "demo-rule-2010-04-05",
+            "adNumber": "2010-04-05",
+            "actionId": "n",
+            "paragraph": "(n)",
+            "actionDescription": "Visual and dye-penetrant inspection of the propeller hub for cracks, with bolt-hole and reinforcement-plate inspections (paragraphs (h) through (m)).",
+            "status": "due_soon",
+            "remainingHours": 6,
+            "remainingDays": null,
+            "dueHours": 3832,
+            "dueDate": null,
+            "forecastDate": "2026-12-25",
+            "lastCompliance": {
+              "date": "2026-02-23",
+              "componentHours": 3082,
+              "aircraftRegistration": null
+            },
+            "recurring": true,
+            "intervalHours": 750,
+            "intervalMonths": null,
+            "eventNote": null,
+            "sourceQuote": "Thereafter, for all propellers, within every additional 750 operating hours TIS",
+            "reason": "AD 2010-04-05 (n): 6.0 h remaining. Forecast 2026-12-25 at 1.4 h/day."
+          }
+        ],
+        "recordsGaps": [],
+        "statusBefore": "ok",
+        "statusAfter": "attention",
+        "summary": "This propeller brings 1 open AD obligation (1 recurring). Most urgent: AD 2010-04-05 (n) with 6.0 h remaining, about 4 days at N734AW's 1.4 h/day. Installing it changes N734AW from ok to attention."
+      }
+    },
+    "capturedAt": "2026-12-20"
+  }
+}

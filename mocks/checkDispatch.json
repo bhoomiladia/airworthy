@@ -1,0 +1,28 @@
+{
+  "checkDispatch.N734AW-7h-after-swap": {
+    "payload": {
+      "aircraftId": "demo-ac-n734aw",
+      "plannedHours": 7,
+      "flightDate": "2026-12-20"
+    },
+    "response": {
+      "ok": true,
+      "data": {
+        "allowed": false,
+        "reasons": [
+          {
+            "severity": "block",
+            "message": "Propeller 776120: AD 2010-04-05 (n) interval would be exceeded by 1.0 h on this flight.",
+            "obligationId": "demo-prop-spare:demo-rule-2010-04-05:n",
+            "componentId": "demo-prop-spare",
+            "ruleId": "demo-rule-2010-04-05",
+            "marginHoursAfterFlight": -1
+          }
+        ],
+        "needsReviewCount": 0,
+        "checkedAt": "2026-12-20"
+      }
+    },
+    "capturedAt": "2026-12-20"
+  }
+}

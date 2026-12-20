@@ -1,0 +1,272 @@
+{
+  "installComponent.swap": {
+    "payload": {
+      "componentId": "demo-prop-spare",
+      "aircraftId": "demo-ac-n734aw",
+      "date": "2026-12-20",
+      "replaceComponentId": "demo-prop-n734aw"
+    },
+    "response": {
+      "ok": true,
+      "data": {
+        "id": "demo-ac-n734aw",
+        "registration": "N734AW",
+        "make": "Cessna",
+        "model": "152",
+        "status": "attention",
+        "worstObligation": {
+          "id": "demo-prop-spare:demo-rule-2010-04-05:n",
+          "componentId": "demo-prop-spare",
+          "componentLabel": "Propeller 776120",
+          "ruleId": "demo-rule-2010-04-05",
+          "adNumber": "2010-04-05",
+          "actionId": "n",
+          "paragraph": "(n)",
+          "actionDescription": "Visual and dye-penetrant inspection of the propeller hub for cracks, with bolt-hole and reinforcement-plate inspections (paragraphs (h) through (m)).",
+          "status": "due_soon",
+          "remainingHours": 6,
+          "remainingDays": null,
+          "dueHours": 3832,
+          "dueDate": null,
+          "forecastDate": "2026-12-25",
+          "lastCompliance": {
+            "date": "2026-02-23",
+            "componentHours": 3082,
+            "aircraftRegistration": null
+          },
+          "recurring": true,
+          "intervalHours": 750,
+          "intervalMonths": null,
+          "eventNote": null,
+          "sourceQuote": "Thereafter, for all propellers, within every additional 750 operating hours TIS",
+          "reason": "AD 2010-04-05 (n): 6.0 h remaining. Forecast 2026-12-25 at 1.4 h/day."
+        },
+        "openObligations": 1,
+        "installedComponents": 2,
+        "utilizationHoursPerDay": 1.4,
+        "utilizationIsFallback": false,
+        "serial": "15283412",
+        "components": [
+          {
+            "id": "demo-eng-n734aw",
+            "kind": "engine",
+            "make": "Lycoming",
+            "model": "O-235-L2C",
+            "serial": "L-23017-15",
+            "totalHours": 1283.4,
+            "status": "ok",
+            "installedSince": "2026-11-20"
+          },
+          {
+            "id": "demo-prop-spare",
+            "kind": "propeller",
+            "make": "McCauley",
+            "model": "1A103/TCM6958",
+            "serial": "776120",
+            "totalHours": 3826,
+            "status": "attention",
+            "installedSince": "2026-12-20"
+          }
+        ],
+        "obligations": [
+          {
+            "id": "demo-prop-spare:demo-rule-2010-04-05:n",
+            "componentId": "demo-prop-spare",
+            "componentLabel": "Propeller 776120",
+            "ruleId": "demo-rule-2010-04-05",
+            "adNumber": "2010-04-05",
+            "actionId": "n",
+            "paragraph": "(n)",
+            "actionDescription": "Visual and dye-penetrant inspection of the propeller hub for cracks, with bolt-hole and reinforcement-plate inspections (paragraphs (h) through (m)).",
+            "status": "due_soon",
+            "remainingHours": 6,
+            "remainingDays": null,
+            "dueHours": 3832,
+            "dueDate": null,
+            "forecastDate": "2026-12-25",
+            "lastCompliance": {
+              "date": "2026-02-23",
+              "componentHours": 3082,
+              "aircraftRegistration": null
+            },
+            "recurring": true,
+            "intervalHours": 750,
+            "intervalMonths": null,
+            "eventNote": null,
+            "sourceQuote": "Thereafter, for all propellers, within every additional 750 operating hours TIS",
+            "reason": "AD 2010-04-05 (n): 6.0 h remaining. Forecast 2026-12-25 at 1.4 h/day."
+          }
+        ],
+        "history": [
+          {
+            "id": "8aa51388-659b-4556-a816-8b82f8798b38",
+            "componentId": "demo-prop-spare",
+            "componentLabel": "Propeller 776120",
+            "aircraftId": "demo-ac-n734aw",
+            "aircraftRegistration": "N734AW",
+            "type": "install",
+            "date": "2026-12-20",
+            "componentHours": 3826,
+            "note": null
+          },
+          {
+            "id": "cf7e3faf-9643-4349-b144-f362de59eec4",
+            "componentId": "demo-prop-n734aw",
+            "componentLabel": "Propeller 781042",
+            "aircraftId": "demo-ac-n734aw",
+            "aircraftRegistration": "N734AW",
+            "type": "remove",
+            "date": "2026-12-20",
+            "componentHours": 3992.9,
+            "note": "Replaced by 776120"
+          },
+          {
+            "id": "demo-ev-prop-n734aw",
+            "componentId": "demo-prop-n734aw",
+            "componentLabel": "Propeller 781042",
+            "aircraftId": "demo-ac-n734aw",
+            "aircraftRegistration": "N734AW",
+            "type": "install",
+            "date": "2026-11-20",
+            "componentHours": 3950,
+            "note": "Demo: installed at baseline"
+          },
+          {
+            "id": "demo-ev-eng-n734aw",
+            "componentId": "demo-eng-n734aw",
+            "componentLabel": "Engine L-23017-15",
+            "aircraftId": "demo-ac-n734aw",
+            "aircraftRegistration": "N734AW",
+            "type": "install",
+            "date": "2026-11-20",
+            "componentHours": 1240.5,
+            "note": "Demo: installed at baseline"
+          }
+        ],
+        "recentFlights": [
+          {
+            "date": "2026-12-20",
+            "hours": 1.2
+          },
+          {
+            "date": "2026-12-19",
+            "hours": 2
+          },
+          {
+            "date": "2026-12-18",
+            "hours": 1.7
+          },
+          {
+            "date": "2026-12-17",
+            "hours": 2.5
+          },
+          {
+            "date": "2026-12-16",
+            "hours": 1.5
+          },
+          {
+            "date": "2026-12-15",
+            "hours": 2.3
+          },
+          {
+            "date": "2026-12-14",
+            "hours": 0.9
+          },
+          {
+            "date": "2026-12-13",
+            "hours": 1.1
+          },
+          {
+            "date": "2026-12-12",
+            "hours": 1.6
+          },
+          {
+            "date": "2026-12-11",
+            "hours": 1.9
+          },
+          {
+            "date": "2026-12-10",
+            "hours": 0.9
+          },
+          {
+            "date": "2026-12-09",
+            "hours": 2.1
+          },
+          {
+            "date": "2026-12-08",
+            "hours": 2.3
+          },
+          {
+            "date": "2026-12-07",
+            "hours": 1.8
+          },
+          {
+            "date": "2026-12-06",
+            "hours": 2.3
+          },
+          {
+            "date": "2026-12-05",
+            "hours": 1
+          },
+          {
+            "date": "2026-12-04",
+            "hours": 1.3
+          },
+          {
+            "date": "2026-12-03",
+            "hours": 1.6
+          },
+          {
+            "date": "2026-12-02",
+            "hours": 0.7
+          },
+          {
+            "date": "2026-12-01",
+            "hours": 1.9
+          },
+          {
+            "date": "2026-11-30",
+            "hours": 1
+          },
+          {
+            "date": "2026-11-29",
+            "hours": 0.5
+          },
+          {
+            "date": "2026-11-28",
+            "hours": 0.6
+          },
+          {
+            "date": "2026-11-27",
+            "hours": 1.5
+          },
+          {
+            "date": "2026-11-26",
+            "hours": 1.5
+          },
+          {
+            "date": "2026-11-25",
+            "hours": 0.7
+          },
+          {
+            "date": "2026-11-24",
+            "hours": 0.6
+          },
+          {
+            "date": "2026-11-23",
+            "hours": 1.8
+          },
+          {
+            "date": "2026-11-22",
+            "hours": 0.7
+          },
+          {
+            "date": "2026-11-21",
+            "hours": 1.4
+          }
+        ]
+      }
+    },
+    "capturedAt": "2026-12-20"
+  }
+}

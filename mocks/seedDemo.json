@@ -1,0 +1,14 @@
+{
+  "seedDemo": {
+    "payload": {},
+    "response": {
+      "ok": true,
+      "data": {
+        "aircraft": 3,
+        "components": 7,
+        "rules": 2
+      }
+    },
+    "capturedAt": "2026-12-20"
+  }
+}
