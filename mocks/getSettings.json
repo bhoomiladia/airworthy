@@ -1,0 +1,16 @@
+{
+  "getSettings": {
+    "payload": {},
+    "response": {
+      "ok": true,
+      "data": {
+        "complianceProjectKey": null,
+        "autoApproveVerified": false,
+        "dueSoonHours": 10,
+        "dueSoonDays": 14,
+        "nextAnnualMonths": 12
+      }
+    },
+    "capturedAt": "2026-12-20T13:34:14.015Z"
+  }
+}

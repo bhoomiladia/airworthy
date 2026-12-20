@@ -1,0 +1,54 @@
+{
+  "searchFedReg.McCauley": {
+    "payload": {
+      "make": "McCauley",
+      "limit": 5
+    },
+    "response": {
+      "ok": true,
+      "data": [
+        {
+          "frDocumentNumber": "2020-21440",
+          "title": "Airworthiness Directives; McCauley Propeller Systems",
+          "adNumber": null,
+          "publicationDate": "2020-09-29",
+          "effectiveDate": "2020-11-03",
+          "alreadyImported": false
+        },
+        {
+          "frDocumentNumber": "2010-27608",
+          "title": "Airworthiness Directives; McCauley Propeller Systems Five-Blade Propeller Assemblies",
+          "adNumber": null,
+          "publicationDate": "2010-11-03",
+          "effectiveDate": "2010-12-08",
+          "alreadyImported": false
+        },
+        {
+          "frDocumentNumber": "2010-16615",
+          "title": "Airworthiness Directives; McCauley Propeller Systems Model 4HFR34C653/L106FA Propellers",
+          "adNumber": null,
+          "publicationDate": "2010-07-13",
+          "effectiveDate": "2010-08-17",
+          "alreadyImported": false
+        },
+        {
+          "frDocumentNumber": "2010-3113",
+          "title": "Airworthiness Directives; McCauley Propeller Systems 1A103/TCM Series Propellers",
+          "adNumber": null,
+          "publicationDate": "2010-02-23",
+          "effectiveDate": "2010-03-10",
+          "alreadyImported": true
+        },
+        {
+          "frDocumentNumber": "E9-21919",
+          "title": "Airworthiness Directives; McCauley Propeller Systems Propeller Models B5JFR36C1101/114GCA-0, C5JFR36C1102/L114GCA-0, B5JFR36C1103/114HCA-0, and C5JFR36C1104/L114HCA-0",
+          "adNumber": null,
+          "publicationDate": "2009-09-22",
+          "effectiveDate": "2009-10-27",
+          "alreadyImported": false
+        }
+      ]
+    },
+    "capturedAt": "2026-12-20T13:34:14.015Z"
+  }
+}

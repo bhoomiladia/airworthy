@@ -1,0 +1,86 @@
+{
+  "recordCompliance.N561AW-prop": {
+    "payload": {
+      "componentId": "demo-prop-n561aw",
+      "ruleId": "demo-rule-2010-04-05",
+      "actionId": "n",
+      "date": "2026-12-20",
+      "method": "Inspected per AD 2010-04-05 (n)"
+    },
+    "response": {
+      "ok": true,
+      "data": {
+        "id": "demo-prop-n561aw",
+        "kind": "propeller",
+        "make": "McCauley",
+        "model": "1A103/TCM6958",
+        "serial": "803377",
+        "location": {
+          "aircraftId": "demo-ac-n561aw",
+          "registration": "N561AW"
+        },
+        "totalHours": 2518.7,
+        "status": "ok",
+        "openObligations": 1,
+        "movements": [
+          {
+            "id": "demo-ev-prop-n561aw",
+            "componentId": "demo-prop-n561aw",
+            "componentLabel": "Propeller 803377",
+            "aircraftId": "demo-ac-n561aw",
+            "aircraftRegistration": "N561AW",
+            "type": "install",
+            "date": "2026-11-20",
+            "componentHours": 2480,
+            "note": "Demo: installed at baseline"
+          }
+        ],
+        "compliance": [
+          {
+            "id": "2348c569-d78c-4d75-b504-88e042b54f50",
+            "ruleId": "demo-rule-2010-04-05",
+            "adNumber": "2010-04-05",
+            "actionId": "n",
+            "date": "2026-12-20",
+            "componentHours": 2518.7,
+            "aircraftRegistration": "N561AW",
+            "method": "Inspected per AD 2010-04-05 (n)",
+            "jiraIssueKey": null,
+            "terminating": false
+          }
+        ],
+        "obligations": [
+          {
+            "id": "demo-prop-n561aw:demo-rule-2010-04-05:n",
+            "componentId": "demo-prop-n561aw",
+            "componentLabel": "Propeller 803377",
+            "ruleId": "demo-rule-2010-04-05",
+            "adNumber": "2010-04-05",
+            "actionId": "n",
+            "paragraph": "(n)",
+            "actionDescription": "Visual and dye-penetrant inspection of the propeller hub for cracks, with bolt-hole and reinforcement-plate inspections (paragraphs (h) through (m)).",
+            "status": "ok",
+            "remainingHours": 750,
+            "remainingDays": null,
+            "dueHours": 3268.7,
+            "dueDate": null,
+            "forecastDate": "2028-07-24",
+            "lastCompliance": {
+              "date": "2026-12-20",
+              "componentHours": 2518.7,
+              "aircraftRegistration": "N561AW"
+            },
+            "recurring": true,
+            "intervalHours": 750,
+            "intervalMonths": null,
+            "eventNote": null,
+            "sourceQuote": "Thereafter, for all propellers, within every additional 750 operating hours TIS",
+            "reason": "AD 2010-04-05 (n): 750.0 h remaining. Forecast 2028-07-24 at 1.3 h/day."
+          }
+        ],
+        "applicability": []
+      }
+    },
+    "capturedAt": "2026-12-20T13:34:14.015Z"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "error.CONFLICT.not-installed": {
+    "payload": {
+      "componentId": "demo-prop-n734aw",
+      "date": "2026-12-20"
+    },
+    "response": {
+      "ok": false,
+      "error": "781042 is not installed on any aircraft",
+      "code": "CONFLICT"
+    },
+    "capturedAt": "2026-12-20T13:34:14.015Z"
+  }
+}

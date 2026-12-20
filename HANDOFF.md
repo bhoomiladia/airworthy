@@ -16,7 +16,7 @@
 | Engine (`packages/engine`) | ✅ | 115 tests in the repo (engine, Federal Register filter, labels, demo data). Engine coverage: 99.1% statements, 94.9% branches, 100% functions and lines. |
 | Forge SQL schema + repository | ✅ | `src/db/`. 10 tables, migrations run on first call. Demo rows carry `is_demo = 1`. |
 | Demo seed / reset | ✅ | `seedDemo` / `resetDemo` (moved from M4 to M2). Idempotent; never touches non-demo rows. |
-| `mocks/*.json` | ⏳ | Captured from the live seeded site with the dev console's **Capture mocks** button (not hand-written). Committed once captured. |
+| `mocks/*.json` | ✅ | 22 resolvers, 33 scenarios, captured from the live seeded site on 2026-12-20 (dev console → **Capture mocks**; `scripts/split-mocks.ts`). Not hand-written. |
 
 **Resolver status** (every resolver returns `Result<T>`, never throws):
 
@@ -120,7 +120,7 @@ await call('checkDispatch', { aircraftId: 'demo-ac-n734aw', plannedHours: 7, fli
 await call('checkDispatch', { aircraftId: 'demo-ac-n734aw', plannedHours: 5, flightDate: today });
 // → allowed: true, warn "… 1.0 h left after this flight"
 await call('checkDispatch', { aircraftId: 'demo-ac-n561aw', plannedHours: 1 });
-// → allowed: false (records gap on prop 803377) + 1 warn "Needs review" (engine vs AD 2026-22-13), needsReviewCount: 1
+// → allowed: false (records gap on prop 803377) + 3 warns "Needs review" (engine vs AD 2026-22-13 (h)(1), (h)(4), (h)(5)), needsReviewCount: 3
 ```
 
 Errors: `{ ok: false, code: 'NOT_FOUND' | 'VALIDATION' | 'CONFLICT' | 'UNAVAILABLE' | 'INTERNAL', error: '<human message>' }`.
@@ -149,7 +149,7 @@ Errors: `{ ok: false, code: 'NOT_FOUND' | 'VALIDATION' | 'CONFLICT' | 'UNAVAILAB
 Baselines at T−30; 30 days of deterministic flights (0.5–2.5 h/day) per aircraft. Two approved rules: AD 2010-04-05 and AD 2026-22-13 (Lycoming crankshafts, kept for the Needs-review state; N734AW/N218AW engines are marked "not affected"). Rules come from the DRAFT targets, and the seed runs the quote verifier on them.
 
 **Walkthrough** (dev console buttons; the frontend reproduces them):
-1. **Seed demo** → fleet: two green, N561AW red (records gap) with one Needs-review item.
+1. **Seed demo** → fleet: two green, N561AW red (records gap) plus 3 Needs-review obligations on its engine (one per AD 2026-22-13 action; `needsReviewCount` counts obligations, not ADs — group them by `ruleId` in the UI).
 2. **Preview install** spare prop 776120 → N734AW, replacing 781042 → "AD 2010-04-05 (n): 6.0 h left"; N734AW goes ok → attention.
 3. **Install** → N734AW now carries 776120; 781042 goes to stores.
 4. **Check dispatch N734AW 7 h** → **blocked**: "Propeller 776120: AD 2010-04-05 (n) interval would be exceeded by 1.0 h on this flight." A 5 h flight is allowed with a "1.0 h left" warning.

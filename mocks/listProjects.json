@@ -1,0 +1,131 @@
+{
+  "listProjects": {
+    "payload": {},
+    "response": {
+      "ok": true,
+      "data": [
+        {
+          "key": "CLSD",
+          "name": "Commercial Legal Service Desk",
+          "companyManaged": true
+        },
+        {
+          "key": "CX",
+          "name": "Core Experience",
+          "companyManaged": false
+        },
+        {
+          "key": "DESIGN",
+          "name": "Design",
+          "companyManaged": true
+        },
+        {
+          "key": "EO",
+          "name": "Employee Onboarding",
+          "companyManaged": false
+        },
+        {
+          "key": "ENGS",
+          "name": "Engineering Support",
+          "companyManaged": true
+        },
+        {
+          "key": "FAC",
+          "name": "Facilities",
+          "companyManaged": true
+        },
+        {
+          "key": "HR",
+          "name": "Human Resources",
+          "companyManaged": true
+        },
+        {
+          "key": "INV",
+          "name": "Inventory Management",
+          "companyManaged": true
+        },
+        {
+          "key": "ITO",
+          "name": "IT Operations",
+          "companyManaged": true
+        },
+        {
+          "key": "ITS",
+          "name": "IT Support",
+          "companyManaged": true
+        },
+        {
+          "key": "LEO",
+          "name": "Legal Team",
+          "companyManaged": false
+        },
+        {
+          "key": "MC",
+          "name": "Marketing Content",
+          "companyManaged": true
+        },
+        {
+          "key": "MS",
+          "name": "Marketing Services",
+          "companyManaged": true
+        },
+        {
+          "key": "MSD",
+          "name": "Marketing Software Development",
+          "companyManaged": true
+        },
+        {
+          "key": "MOB",
+          "name": "Mobile Application",
+          "companyManaged": false
+        },
+        {
+          "key": "MOBL",
+          "name": "Mobile Dev",
+          "companyManaged": true
+        },
+        {
+          "key": "MPLAT",
+          "name": "Mobile Platform",
+          "companyManaged": false
+        },
+        {
+          "key": "MP",
+          "name": "Mobile Program",
+          "companyManaged": true
+        },
+        {
+          "key": "PLAT",
+          "name": "Platform Development",
+          "companyManaged": true
+        },
+        {
+          "key": "PROC",
+          "name": "Procurement",
+          "companyManaged": true
+        },
+        {
+          "key": "SALES",
+          "name": "Sales",
+          "companyManaged": true
+        },
+        {
+          "key": "SECOPS",
+          "name": "Security Operations",
+          "companyManaged": true
+        },
+        {
+          "key": "TALLY",
+          "name": "Tally Customer Service",
+          "companyManaged": true
+        },
+        {
+          "key": "TD",
+          "name": "Tally Dev",
+          "companyManaged": true
+        }
+      ]
+    },
+    "capturedAt": "2026-12-20T13:34:14.015Z"
+  }
+}

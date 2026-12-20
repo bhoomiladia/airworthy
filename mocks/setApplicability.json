@@ -1,0 +1,54 @@
+{
+  "setApplicability.N561AW-engine": {
+    "payload": {
+      "componentId": "demo-eng-n561aw",
+      "ruleId": "demo-rule-2026-22-13",
+      "applies": false,
+      "note": "Crankshaft serial checked against the AD table: not affected."
+    },
+    "response": {
+      "ok": true,
+      "data": {
+        "id": "demo-eng-n561aw",
+        "kind": "engine",
+        "make": "Lycoming",
+        "model": "O-235-L2C",
+        "serial": "L-26114-15",
+        "location": {
+          "aircraftId": "demo-ac-n561aw",
+          "registration": "N561AW"
+        },
+        "totalHours": 898.9,
+        "status": "ok",
+        "openObligations": 0,
+        "movements": [
+          {
+            "id": "demo-ev-eng-n561aw",
+            "componentId": "demo-eng-n561aw",
+            "componentLabel": "Engine L-26114-15",
+            "aircraftId": "demo-ac-n561aw",
+            "aircraftRegistration": "N561AW",
+            "type": "install",
+            "date": "2026-11-20",
+            "componentHours": 860.2,
+            "note": "Demo: installed at baseline"
+          }
+        ],
+        "compliance": [],
+        "obligations": [],
+        "applicability": [
+          {
+            "ruleId": "demo-rule-2026-22-13",
+            "adNumber": "2026-22-13",
+            "actionId": null,
+            "applies": false,
+            "note": "Crankshaft serial checked against the AD table: not affected.",
+            "decidedBy": "712020:5792889a-7bea-4a56-bdb9-8ff61ed62ce9",
+            "decidedAt": "2026-12-20 13:34:32.337000"
+          }
+        ]
+      }
+    },
+    "capturedAt": "2026-12-20T13:34:14.015Z"
+  }
+}

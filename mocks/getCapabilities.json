@@ -1,0 +1,16 @@
+{
+  "getCapabilities": {
+    "payload": {},
+    "response": {
+      "ok": true,
+      "data": {
+        "llmAvailable": true,
+        "fedRegReachable": true,
+        "validatorInstalled": true,
+        "demoSeeded": true,
+        "complianceProjectKey": null
+      }
+    },
+    "capturedAt": "2026-12-20T13:34:14.015Z"
+  }
+}

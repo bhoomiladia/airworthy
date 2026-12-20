@@ -1,0 +1,239 @@
+{
+  "getComponent.spare": {
+    "payload": {
+      "id": "demo-prop-spare"
+    },
+    "response": {
+      "ok": true,
+      "data": {
+        "id": "demo-prop-spare",
+        "kind": "propeller",
+        "make": "McCauley",
+        "model": "1A103/TCM6958",
+        "serial": "776120",
+        "location": "spare",
+        "totalHours": 3826,
+        "status": "attention",
+        "openObligations": 1,
+        "movements": [],
+        "compliance": [
+          {
+            "id": "demo-cr-spare",
+            "ruleId": "demo-rule-2010-04-05",
+            "adNumber": "2010-04-05",
+            "actionId": "n",
+            "date": "2026-02-23",
+            "componentHours": 3082,
+            "aircraftRegistration": null,
+            "method": "Visual and dye-penetrant inspection per McCauley ASB221E",
+            "jiraIssueKey": null,
+            "terminating": false
+          }
+        ],
+        "obligations": [
+          {
+            "id": "demo-prop-spare:demo-rule-2010-04-05:n",
+            "componentId": "demo-prop-spare",
+            "componentLabel": "Propeller 776120",
+            "ruleId": "demo-rule-2010-04-05",
+            "adNumber": "2010-04-05",
+            "actionId": "n",
+            "paragraph": "(n)",
+            "actionDescription": "Visual and dye-penetrant inspection of the propeller hub for cracks, with bolt-hole and reinforcement-plate inspections (paragraphs (h) through (m)).",
+            "status": "due_soon",
+            "remainingHours": 6,
+            "remainingDays": null,
+            "dueHours": 3832,
+            "dueDate": null,
+            "forecastDate": null,
+            "lastCompliance": {
+              "date": "2026-02-23",
+              "componentHours": 3082,
+              "aircraftRegistration": null
+            },
+            "recurring": true,
+            "intervalHours": 750,
+            "intervalMonths": null,
+            "eventNote": null,
+            "sourceQuote": "Thereafter, for all propellers, within every additional 750 operating hours TIS",
+            "reason": "AD 2010-04-05 (n): 6.0 h remaining."
+          }
+        ],
+        "applicability": []
+      }
+    },
+    "capturedAt": "2026-12-20T13:34:14.015Z"
+  },
+  "getComponent.N561AW-prop": {
+    "payload": {
+      "id": "demo-prop-n561aw"
+    },
+    "response": {
+      "ok": true,
+      "data": {
+        "id": "demo-prop-n561aw",
+        "kind": "propeller",
+        "make": "McCauley",
+        "model": "1A103/TCM6958",
+        "serial": "803377",
+        "location": {
+          "aircraftId": "demo-ac-n561aw",
+          "registration": "N561AW"
+        },
+        "totalHours": 2518.7,
+        "status": "grounded",
+        "openObligations": 1,
+        "movements": [
+          {
+            "id": "demo-ev-prop-n561aw",
+            "componentId": "demo-prop-n561aw",
+            "componentLabel": "Propeller 803377",
+            "aircraftId": "demo-ac-n561aw",
+            "aircraftRegistration": "N561AW",
+            "type": "install",
+            "date": "2026-11-20",
+            "componentHours": 2480,
+            "note": "Demo: installed at baseline"
+          }
+        ],
+        "compliance": [],
+        "obligations": [
+          {
+            "id": "demo-prop-n561aw:demo-rule-2010-04-05:n",
+            "componentId": "demo-prop-n561aw",
+            "componentLabel": "Propeller 803377",
+            "ruleId": "demo-rule-2010-04-05",
+            "adNumber": "2010-04-05",
+            "actionId": "n",
+            "paragraph": "(n)",
+            "actionDescription": "Visual and dye-penetrant inspection of the propeller hub for cracks, with bolt-hole and reinforcement-plate inspections (paragraphs (h) through (m)).",
+            "status": "overdue",
+            "remainingHours": null,
+            "remainingDays": null,
+            "dueHours": null,
+            "dueDate": null,
+            "forecastDate": null,
+            "lastCompliance": null,
+            "recurring": true,
+            "intervalHours": 750,
+            "intervalMonths": null,
+            "eventNote": null,
+            "sourceQuote": "upon reaching 1,500 operating hours TSN or within the next 50 operating hours TIS, whichever is later",
+            "reason": "AD 2010-04-05 (n): records gap — no compliance record for this recurring AD, and this part's hours on the effective date (2010-03-10) are unknown. Treated as overdue until the last compliance is recorded."
+          }
+        ],
+        "applicability": []
+      }
+    },
+    "capturedAt": "2026-12-20T13:34:14.015Z"
+  },
+  "getComponent.N561AW-engine": {
+    "payload": {
+      "id": "demo-eng-n561aw"
+    },
+    "response": {
+      "ok": true,
+      "data": {
+        "id": "demo-eng-n561aw",
+        "kind": "engine",
+        "make": "Lycoming",
+        "model": "O-235-L2C",
+        "serial": "L-26114-15",
+        "location": {
+          "aircraftId": "demo-ac-n561aw",
+          "registration": "N561AW"
+        },
+        "totalHours": 898.9,
+        "status": "unknown",
+        "openObligations": 3,
+        "movements": [
+          {
+            "id": "demo-ev-eng-n561aw",
+            "componentId": "demo-eng-n561aw",
+            "componentLabel": "Engine L-26114-15",
+            "aircraftId": "demo-ac-n561aw",
+            "aircraftRegistration": "N561AW",
+            "type": "install",
+            "date": "2026-11-20",
+            "componentHours": 860.2,
+            "note": "Demo: installed at baseline"
+          }
+        ],
+        "compliance": [],
+        "obligations": [
+          {
+            "id": "demo-eng-n561aw:demo-rule-2026-22-13:h1",
+            "componentId": "demo-eng-n561aw",
+            "componentLabel": "Engine L-26114-15",
+            "ruleId": "demo-rule-2026-22-13",
+            "adNumber": "2026-22-13",
+            "actionId": "h1",
+            "paragraph": "(h)(1)",
+            "actionDescription": "Oil change and visual inspection of the oil filter, oil pressure screen and oil suction screen for metal particulates.",
+            "status": "unknown",
+            "remainingHours": null,
+            "remainingDays": null,
+            "dueHours": null,
+            "dueDate": null,
+            "forecastDate": null,
+            "lastCompliance": null,
+            "recurring": false,
+            "intervalHours": null,
+            "intervalMonths": null,
+            "eventNote": null,
+            "sourceQuote": "within 5 hours TIS after the effective date of this AD",
+            "reason": "AD 2026-22-13 (h)(1): may apply — Only engines with an installed piston pin P/N LW-13445 manufactured between January 7, 2021 and December 15, 2025 (or date unknown); not applicable if installed before January 7, 2021. O-235/O-320/IO-320/AIO-320/LIO-320/AEIO-320/VO-435/TVO-435 entries are limited to the dash models listed in table 1. Confirm applicability."
+          },
+          {
+            "id": "demo-eng-n561aw:demo-rule-2026-22-13:h4",
+            "componentId": "demo-eng-n561aw",
+            "componentLabel": "Engine L-26114-15",
+            "ruleId": "demo-rule-2026-22-13",
+            "adNumber": "2026-22-13",
+            "actionId": "h4",
+            "paragraph": "(h)(4)",
+            "actionDescription": "Replace any affected piston pin (Group 2 engines with 150 h TIS or more).",
+            "status": "unknown",
+            "remainingHours": null,
+            "remainingDays": null,
+            "dueHours": null,
+            "dueDate": null,
+            "forecastDate": null,
+            "lastCompliance": null,
+            "recurring": false,
+            "intervalHours": null,
+            "intervalMonths": null,
+            "eventNote": null,
+            "sourceQuote": "before further flight",
+            "reason": "AD 2026-22-13 (h)(4): may apply — Only engines with an installed piston pin P/N LW-13445 manufactured between January 7, 2021 and December 15, 2025 (or date unknown); not applicable if installed before January 7, 2021. O-235/O-320/IO-320/AIO-320/LIO-320/AEIO-320/VO-435/TVO-435 entries are limited to the dash models listed in table 1. Confirm applicability."
+          },
+          {
+            "id": "demo-eng-n561aw:demo-rule-2026-22-13:h5",
+            "componentId": "demo-eng-n561aw",
+            "componentLabel": "Engine L-26114-15",
+            "ruleId": "demo-rule-2026-22-13",
+            "adNumber": "2026-22-13",
+            "actionId": "h5",
+            "paragraph": "(h)(5)",
+            "actionDescription": "Replace any affected piston pin (Group 2 engines with less than 150 h TIS).",
+            "status": "unknown",
+            "remainingHours": null,
+            "remainingDays": null,
+            "dueHours": null,
+            "dueDate": null,
+            "forecastDate": null,
+            "lastCompliance": null,
+            "recurring": false,
+            "intervalHours": null,
+            "intervalMonths": null,
+            "eventNote": null,
+            "sourceQuote": "within 25 hours TIS after the effective date of this AD",
+            "reason": "AD 2026-22-13 (h)(5): may apply — Only engines with an installed piston pin P/N LW-13445 manufactured between January 7, 2021 and December 15, 2025 (or date unknown); not applicable if installed before January 7, 2021. O-235/O-320/IO-320/AIO-320/LIO-320/AEIO-320/VO-435/TVO-435 entries are limited to the dash models listed in table 1. Confirm applicability."
+          }
+        ],
+        "applicability": []
+      }
+    },
+    "capturedAt": "2026-12-20T13:34:14.015Z"
+  }
+}

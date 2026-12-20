@@ -99,7 +99,7 @@
         ],
         "history": [
           {
-            "id": "8aa51388-659b-4556-a816-8b82f8798b38",
+            "id": "3e54df51-c54d-4993-84e1-96cb180b3d12",
             "componentId": "demo-prop-spare",
             "componentLabel": "Propeller 776120",
             "aircraftId": "demo-ac-n734aw",
@@ -110,7 +110,7 @@
             "note": null
           },
           {
-            "id": "cf7e3faf-9643-4349-b144-f362de59eec4",
+            "id": "ebb11d36-8527-44ca-9507-76c5da091b39",
             "componentId": "demo-prop-n734aw",
             "componentLabel": "Propeller 781042",
             "aircraftId": "demo-ac-n734aw",
@@ -267,6 +267,6 @@
         ]
       }
     },
-    "capturedAt": "2026-12-20"
+    "capturedAt": "2026-12-20T13:34:14.015Z"
   }
 }

@@ -1,0 +1,27 @@
+{
+  "createAircraft": {
+    "payload": {
+      "registration": "N999AW",
+      "make": "Cessna",
+      "model": "152",
+      "serial": "DEMO-CAPTURE",
+      "__devDemo": true
+    },
+    "response": {
+      "ok": true,
+      "data": {
+        "id": "d48f9796-8fc6-4840-9c9a-ac1e29df5d3b",
+        "registration": "N999AW",
+        "make": "Cessna",
+        "model": "152",
+        "status": "ok",
+        "worstObligation": null,
+        "openObligations": 0,
+        "installedComponents": 0,
+        "utilizationHoursPerDay": 0.5,
+        "utilizationIsFallback": true
+      }
+    },
+    "capturedAt": "2026-12-20T13:34:14.015Z"
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "listComponents.all": {
+    "payload": {
+      "location": "all"
+    },
+    "response": {
+      "ok": true,
+      "data": [
+        {
+          "id": "demo-eng-n734aw",
+          "kind": "engine",
+          "make": "Lycoming",
+          "model": "O-235-L2C",
+          "serial": "L-23017-15",
+          "location": {
+            "aircraftId": "demo-ac-n734aw",
+            "registration": "N734AW"
+          },
+          "totalHours": 1283.4,
+          "status": "ok",
+          "openObligations": 0
+        },
+        {
+          "id": "demo-eng-n218aw",
+          "kind": "engine",
+          "make": "Lycoming",
+          "model": "O-235-L2C",
+          "serial": "L-24589-15",
+          "location": {
+            "aircraftId": "demo-ac-n218aw",
+            "registration": "N218AW"
+          },
+          "totalHours": 2152.8,
+          "status": "ok",
+          "openObligations": 0
+        },
+        {
+          "id": "demo-eng-n561aw",
+          "kind": "engine",
+          "make": "Lycoming",
+          "model": "O-235-L2C",
+          "serial": "L-26114-15",
+          "location": {
+            "aircraftId": "demo-ac-n561aw",
+            "registration": "N561AW"
+          },
+          "totalHours": 898.9,
+          "status": "unknown",
+          "openObligations": 3
+        },
+        {
+          "id": "demo-prop-spare",
+          "kind": "propeller",
+          "make": "McCauley",
+          "model": "1A103/TCM6958",
+          "serial": "776120",
+          "location": "spare",
+          "totalHours": 3826,
+          "status": "attention",
+          "openObligations": 1
+        },
+        {
+          "id": "demo-prop-n734aw",
+          "kind": "propeller",
+          "make": "McCauley",
+          "model": "1A103/TCM6958",
+          "serial": "781042",
+          "location": {
+            "aircraftId": "demo-ac-n734aw",
+            "registration": "N734AW"
+          },
+          "totalHours": 3992.9,
+          "status": "ok",
+          "openObligations": 1
+        },
+        {
+          "id": "demo-prop-n218aw",
+          "kind": "propeller",
+          "make": "McCauley",
+          "model": "1A103/TCM6958",
+          "serial": "792315",
+          "location": {
+            "aircraftId": "demo-ac-n218aw",
+            "registration": "N218AW"
+          },
+          "totalHours": 5259.8,
+          "status": "ok",
+          "openObligations": 1
+        },
+        {
+          "id": "demo-prop-n561aw",
+          "kind": "propeller",
+          "make": "McCauley",
+          "model": "1A103/TCM6958",
+          "serial": "803377",
+          "location": {
+            "aircraftId": "demo-ac-n561aw",
+            "registration": "N561AW"
+          },
+          "totalHours": 2518.7,
+          "status": "grounded",
+          "openObligations": 1
+        }
+      ]
+    },
+    "capturedAt": "2026-12-20T13:34:14.015Z"
+  },
+  "listComponents.spare": {
+    "payload": {
+      "location": "spare"
+    },
+    "response": {
+      "ok": true,
+      "data": [
+        {
+          "id": "demo-prop-spare",
+          "kind": "propeller",
+          "make": "McCauley",
+          "model": "1A103/TCM6958",
+          "serial": "776120",
+          "location": "spare",
+          "totalHours": 3826,
+          "status": "attention",
+          "openObligations": 1
+        }
+      ]
+    },
+    "capturedAt": "2026-12-20T13:34:14.015Z"
+  }
+}

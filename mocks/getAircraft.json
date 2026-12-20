@@ -1,0 +1,564 @@
+{
+  "getAircraft.N734AW": {
+    "payload": {
+      "id": "demo-ac-n734aw"
+    },
+    "response": {
+      "ok": true,
+      "data": {
+        "id": "demo-ac-n734aw",
+        "registration": "N734AW",
+        "make": "Cessna",
+        "model": "152",
+        "status": "ok",
+        "worstObligation": {
+          "id": "demo-prop-n734aw:demo-rule-2010-04-05:n",
+          "componentId": "demo-prop-n734aw",
+          "componentLabel": "Propeller 781042",
+          "ruleId": "demo-rule-2010-04-05",
+          "adNumber": "2010-04-05",
+          "actionId": "n",
+          "paragraph": "(n)",
+          "actionDescription": "Visual and dye-penetrant inspection of the propeller hub for cracks, with bolt-hole and reinforcement-plate inspections (paragraphs (h) through (m)).",
+          "status": "ok",
+          "remainingHours": 367.1,
+          "remainingDays": null,
+          "dueHours": 4360,
+          "dueDate": null,
+          "forecastDate": "2027-09-03",
+          "lastCompliance": {
+            "date": "2026-08-22",
+            "componentHours": 3610,
+            "aircraftRegistration": "N734AW"
+          },
+          "recurring": true,
+          "intervalHours": 750,
+          "intervalMonths": null,
+          "eventNote": null,
+          "sourceQuote": "Thereafter, for all propellers, within every additional 750 operating hours TIS",
+          "reason": "AD 2010-04-05 (n): 367.1 h remaining. Forecast 2027-09-03 at 1.4 h/day."
+        },
+        "openObligations": 1,
+        "installedComponents": 2,
+        "utilizationHoursPerDay": 1.4,
+        "utilizationIsFallback": false,
+        "serial": "15283412",
+        "components": [
+          {
+            "id": "demo-eng-n734aw",
+            "kind": "engine",
+            "make": "Lycoming",
+            "model": "O-235-L2C",
+            "serial": "L-23017-15",
+            "totalHours": 1283.4,
+            "status": "ok",
+            "installedSince": "2026-11-20"
+          },
+          {
+            "id": "demo-prop-n734aw",
+            "kind": "propeller",
+            "make": "McCauley",
+            "model": "1A103/TCM6958",
+            "serial": "781042",
+            "totalHours": 3992.9,
+            "status": "ok",
+            "installedSince": "2026-11-20"
+          }
+        ],
+        "obligations": [
+          {
+            "id": "demo-prop-n734aw:demo-rule-2010-04-05:n",
+            "componentId": "demo-prop-n734aw",
+            "componentLabel": "Propeller 781042",
+            "ruleId": "demo-rule-2010-04-05",
+            "adNumber": "2010-04-05",
+            "actionId": "n",
+            "paragraph": "(n)",
+            "actionDescription": "Visual and dye-penetrant inspection of the propeller hub for cracks, with bolt-hole and reinforcement-plate inspections (paragraphs (h) through (m)).",
+            "status": "ok",
+            "remainingHours": 367.1,
+            "remainingDays": null,
+            "dueHours": 4360,
+            "dueDate": null,
+            "forecastDate": "2027-09-03",
+            "lastCompliance": {
+              "date": "2026-08-22",
+              "componentHours": 3610,
+              "aircraftRegistration": "N734AW"
+            },
+            "recurring": true,
+            "intervalHours": 750,
+            "intervalMonths": null,
+            "eventNote": null,
+            "sourceQuote": "Thereafter, for all propellers, within every additional 750 operating hours TIS",
+            "reason": "AD 2010-04-05 (n): 367.1 h remaining. Forecast 2027-09-03 at 1.4 h/day."
+          }
+        ],
+        "history": [
+          {
+            "id": "demo-ev-prop-n734aw",
+            "componentId": "demo-prop-n734aw",
+            "componentLabel": "Propeller 781042",
+            "aircraftId": "demo-ac-n734aw",
+            "aircraftRegistration": "N734AW",
+            "type": "install",
+            "date": "2026-11-20",
+            "componentHours": 3950,
+            "note": "Demo: installed at baseline"
+          },
+          {
+            "id": "demo-ev-eng-n734aw",
+            "componentId": "demo-eng-n734aw",
+            "componentLabel": "Engine L-23017-15",
+            "aircraftId": "demo-ac-n734aw",
+            "aircraftRegistration": "N734AW",
+            "type": "install",
+            "date": "2026-11-20",
+            "componentHours": 1240.5,
+            "note": "Demo: installed at baseline"
+          }
+        ],
+        "recentFlights": [
+          {
+            "date": "2026-12-20",
+            "hours": 1.2
+          },
+          {
+            "date": "2026-12-19",
+            "hours": 2
+          },
+          {
+            "date": "2026-12-18",
+            "hours": 1.7
+          },
+          {
+            "date": "2026-12-17",
+            "hours": 2.5
+          },
+          {
+            "date": "2026-12-16",
+            "hours": 1.5
+          },
+          {
+            "date": "2026-12-15",
+            "hours": 2.3
+          },
+          {
+            "date": "2026-12-14",
+            "hours": 0.9
+          },
+          {
+            "date": "2026-12-13",
+            "hours": 1.1
+          },
+          {
+            "date": "2026-12-12",
+            "hours": 1.6
+          },
+          {
+            "date": "2026-12-11",
+            "hours": 1.9
+          },
+          {
+            "date": "2026-12-10",
+            "hours": 0.9
+          },
+          {
+            "date": "2026-12-09",
+            "hours": 2.1
+          },
+          {
+            "date": "2026-12-08",
+            "hours": 2.3
+          },
+          {
+            "date": "2026-12-07",
+            "hours": 1.8
+          },
+          {
+            "date": "2026-12-06",
+            "hours": 2.3
+          },
+          {
+            "date": "2026-12-05",
+            "hours": 1
+          },
+          {
+            "date": "2026-12-04",
+            "hours": 1.3
+          },
+          {
+            "date": "2026-12-03",
+            "hours": 1.6
+          },
+          {
+            "date": "2026-12-02",
+            "hours": 0.7
+          },
+          {
+            "date": "2026-12-01",
+            "hours": 1.9
+          },
+          {
+            "date": "2026-11-30",
+            "hours": 1
+          },
+          {
+            "date": "2026-11-29",
+            "hours": 0.5
+          },
+          {
+            "date": "2026-11-28",
+            "hours": 0.6
+          },
+          {
+            "date": "2026-11-27",
+            "hours": 1.5
+          },
+          {
+            "date": "2026-11-26",
+            "hours": 1.5
+          },
+          {
+            "date": "2026-11-25",
+            "hours": 0.7
+          },
+          {
+            "date": "2026-11-24",
+            "hours": 0.6
+          },
+          {
+            "date": "2026-11-23",
+            "hours": 1.8
+          },
+          {
+            "date": "2026-11-22",
+            "hours": 0.7
+          },
+          {
+            "date": "2026-11-21",
+            "hours": 1.4
+          }
+        ]
+      }
+    },
+    "capturedAt": "2026-12-20T13:34:14.015Z"
+  },
+  "getAircraft.N561AW": {
+    "payload": {
+      "id": "demo-ac-n561aw"
+    },
+    "response": {
+      "ok": true,
+      "data": {
+        "id": "demo-ac-n561aw",
+        "registration": "N561AW",
+        "make": "Cessna",
+        "model": "152",
+        "status": "grounded",
+        "worstObligation": {
+          "id": "demo-prop-n561aw:demo-rule-2010-04-05:n",
+          "componentId": "demo-prop-n561aw",
+          "componentLabel": "Propeller 803377",
+          "ruleId": "demo-rule-2010-04-05",
+          "adNumber": "2010-04-05",
+          "actionId": "n",
+          "paragraph": "(n)",
+          "actionDescription": "Visual and dye-penetrant inspection of the propeller hub for cracks, with bolt-hole and reinforcement-plate inspections (paragraphs (h) through (m)).",
+          "status": "overdue",
+          "remainingHours": null,
+          "remainingDays": null,
+          "dueHours": null,
+          "dueDate": null,
+          "forecastDate": null,
+          "lastCompliance": null,
+          "recurring": true,
+          "intervalHours": 750,
+          "intervalMonths": null,
+          "eventNote": null,
+          "sourceQuote": "upon reaching 1,500 operating hours TSN or within the next 50 operating hours TIS, whichever is later",
+          "reason": "AD 2010-04-05 (n): records gap — no compliance record for this recurring AD, and this part's hours on the effective date (2010-03-10) are unknown. Treated as overdue until the last compliance is recorded."
+        },
+        "openObligations": 4,
+        "installedComponents": 2,
+        "utilizationHoursPerDay": 1.3,
+        "utilizationIsFallback": false,
+        "serial": "15279968",
+        "components": [
+          {
+            "id": "demo-eng-n561aw",
+            "kind": "engine",
+            "make": "Lycoming",
+            "model": "O-235-L2C",
+            "serial": "L-26114-15",
+            "totalHours": 898.9,
+            "status": "unknown",
+            "installedSince": "2026-11-20"
+          },
+          {
+            "id": "demo-prop-n561aw",
+            "kind": "propeller",
+            "make": "McCauley",
+            "model": "1A103/TCM6958",
+            "serial": "803377",
+            "totalHours": 2518.7,
+            "status": "grounded",
+            "installedSince": "2026-11-20"
+          }
+        ],
+        "obligations": [
+          {
+            "id": "demo-eng-n561aw:demo-rule-2026-22-13:h1",
+            "componentId": "demo-eng-n561aw",
+            "componentLabel": "Engine L-26114-15",
+            "ruleId": "demo-rule-2026-22-13",
+            "adNumber": "2026-22-13",
+            "actionId": "h1",
+            "paragraph": "(h)(1)",
+            "actionDescription": "Oil change and visual inspection of the oil filter, oil pressure screen and oil suction screen for metal particulates.",
+            "status": "unknown",
+            "remainingHours": null,
+            "remainingDays": null,
+            "dueHours": null,
+            "dueDate": null,
+            "forecastDate": null,
+            "lastCompliance": null,
+            "recurring": false,
+            "intervalHours": null,
+            "intervalMonths": null,
+            "eventNote": null,
+            "sourceQuote": "within 5 hours TIS after the effective date of this AD",
+            "reason": "AD 2026-22-13 (h)(1): may apply — Only engines with an installed piston pin P/N LW-13445 manufactured between January 7, 2021 and December 15, 2025 (or date unknown); not applicable if installed before January 7, 2021. O-235/O-320/IO-320/AIO-320/LIO-320/AEIO-320/VO-435/TVO-435 entries are limited to the dash models listed in table 1. Confirm applicability."
+          },
+          {
+            "id": "demo-eng-n561aw:demo-rule-2026-22-13:h4",
+            "componentId": "demo-eng-n561aw",
+            "componentLabel": "Engine L-26114-15",
+            "ruleId": "demo-rule-2026-22-13",
+            "adNumber": "2026-22-13",
+            "actionId": "h4",
+            "paragraph": "(h)(4)",
+            "actionDescription": "Replace any affected piston pin (Group 2 engines with 150 h TIS or more).",
+            "status": "unknown",
+            "remainingHours": null,
+            "remainingDays": null,
+            "dueHours": null,
+            "dueDate": null,
+            "forecastDate": null,
+            "lastCompliance": null,
+            "recurring": false,
+            "intervalHours": null,
+            "intervalMonths": null,
+            "eventNote": null,
+            "sourceQuote": "before further flight",
+            "reason": "AD 2026-22-13 (h)(4): may apply — Only engines with an installed piston pin P/N LW-13445 manufactured between January 7, 2021 and December 15, 2025 (or date unknown); not applicable if installed before January 7, 2021. O-235/O-320/IO-320/AIO-320/LIO-320/AEIO-320/VO-435/TVO-435 entries are limited to the dash models listed in table 1. Confirm applicability."
+          },
+          {
+            "id": "demo-eng-n561aw:demo-rule-2026-22-13:h5",
+            "componentId": "demo-eng-n561aw",
+            "componentLabel": "Engine L-26114-15",
+            "ruleId": "demo-rule-2026-22-13",
+            "adNumber": "2026-22-13",
+            "actionId": "h5",
+            "paragraph": "(h)(5)",
+            "actionDescription": "Replace any affected piston pin (Group 2 engines with less than 150 h TIS).",
+            "status": "unknown",
+            "remainingHours": null,
+            "remainingDays": null,
+            "dueHours": null,
+            "dueDate": null,
+            "forecastDate": null,
+            "lastCompliance": null,
+            "recurring": false,
+            "intervalHours": null,
+            "intervalMonths": null,
+            "eventNote": null,
+            "sourceQuote": "within 25 hours TIS after the effective date of this AD",
+            "reason": "AD 2026-22-13 (h)(5): may apply — Only engines with an installed piston pin P/N LW-13445 manufactured between January 7, 2021 and December 15, 2025 (or date unknown); not applicable if installed before January 7, 2021. O-235/O-320/IO-320/AIO-320/LIO-320/AEIO-320/VO-435/TVO-435 entries are limited to the dash models listed in table 1. Confirm applicability."
+          },
+          {
+            "id": "demo-prop-n561aw:demo-rule-2010-04-05:n",
+            "componentId": "demo-prop-n561aw",
+            "componentLabel": "Propeller 803377",
+            "ruleId": "demo-rule-2010-04-05",
+            "adNumber": "2010-04-05",
+            "actionId": "n",
+            "paragraph": "(n)",
+            "actionDescription": "Visual and dye-penetrant inspection of the propeller hub for cracks, with bolt-hole and reinforcement-plate inspections (paragraphs (h) through (m)).",
+            "status": "overdue",
+            "remainingHours": null,
+            "remainingDays": null,
+            "dueHours": null,
+            "dueDate": null,
+            "forecastDate": null,
+            "lastCompliance": null,
+            "recurring": true,
+            "intervalHours": 750,
+            "intervalMonths": null,
+            "eventNote": null,
+            "sourceQuote": "upon reaching 1,500 operating hours TSN or within the next 50 operating hours TIS, whichever is later",
+            "reason": "AD 2010-04-05 (n): records gap — no compliance record for this recurring AD, and this part's hours on the effective date (2010-03-10) are unknown. Treated as overdue until the last compliance is recorded."
+          }
+        ],
+        "history": [
+          {
+            "id": "demo-ev-prop-n561aw",
+            "componentId": "demo-prop-n561aw",
+            "componentLabel": "Propeller 803377",
+            "aircraftId": "demo-ac-n561aw",
+            "aircraftRegistration": "N561AW",
+            "type": "install",
+            "date": "2026-11-20",
+            "componentHours": 2480,
+            "note": "Demo: installed at baseline"
+          },
+          {
+            "id": "demo-ev-eng-n561aw",
+            "componentId": "demo-eng-n561aw",
+            "componentLabel": "Engine L-26114-15",
+            "aircraftId": "demo-ac-n561aw",
+            "aircraftRegistration": "N561AW",
+            "type": "install",
+            "date": "2026-11-20",
+            "componentHours": 860.2,
+            "note": "Demo: installed at baseline"
+          }
+        ],
+        "recentFlights": [
+          {
+            "date": "2026-12-20",
+            "hours": 2.2
+          },
+          {
+            "date": "2026-12-19",
+            "hours": 1.2
+          },
+          {
+            "date": "2026-12-18",
+            "hours": 2
+          },
+          {
+            "date": "2026-12-17",
+            "hours": 0.8
+          },
+          {
+            "date": "2026-12-16",
+            "hours": 2.1
+          },
+          {
+            "date": "2026-12-15",
+            "hours": 1.3
+          },
+          {
+            "date": "2026-12-14",
+            "hours": 0.8
+          },
+          {
+            "date": "2026-12-13",
+            "hours": 1.8
+          },
+          {
+            "date": "2026-12-12",
+            "hours": 1
+          },
+          {
+            "date": "2026-12-11",
+            "hours": 2.2
+          },
+          {
+            "date": "2026-12-10",
+            "hours": 1.1
+          },
+          {
+            "date": "2026-12-09",
+            "hours": 1.2
+          },
+          {
+            "date": "2026-12-08",
+            "hours": 2.2
+          },
+          {
+            "date": "2026-12-07",
+            "hours": 1.1
+          },
+          {
+            "date": "2026-12-06",
+            "hours": 0.5
+          },
+          {
+            "date": "2026-12-05",
+            "hours": 0.7
+          },
+          {
+            "date": "2026-12-04",
+            "hours": 0.5
+          },
+          {
+            "date": "2026-12-03",
+            "hours": 2.2
+          },
+          {
+            "date": "2026-12-02",
+            "hours": 0.9
+          },
+          {
+            "date": "2026-12-01",
+            "hours": 0.8
+          },
+          {
+            "date": "2026-11-30",
+            "hours": 1.8
+          },
+          {
+            "date": "2026-11-29",
+            "hours": 0.7
+          },
+          {
+            "date": "2026-11-28",
+            "hours": 0.9
+          },
+          {
+            "date": "2026-11-27",
+            "hours": 0.9
+          },
+          {
+            "date": "2026-11-26",
+            "hours": 1.8
+          },
+          {
+            "date": "2026-11-25",
+            "hours": 1.6
+          },
+          {
+            "date": "2026-11-24",
+            "hours": 1.1
+          },
+          {
+            "date": "2026-11-23",
+            "hours": 2.2
+          },
+          {
+            "date": "2026-11-22",
+            "hours": 0.6
+          },
+          {
+            "date": "2026-11-21",
+            "hours": 0.5
+          }
+        ]
+      }
+    },
+    "capturedAt": "2026-12-20T13:34:14.015Z"
+  },
+  "error.NOT_FOUND": {
+    "payload": {
+      "id": "no-such-aircraft"
+    },
+    "response": {
+      "ok": false,
+      "error": "Aircraft no-such-aircraft not found",
+      "code": "NOT_FOUND"
+    },
+    "capturedAt": "2026-12-20T13:34:14.015Z"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "resetDemo": {
+    "payload": {},
+    "response": {
+      "ok": true,
+      "data": {
+        "removed": true
+      }
+    },
+    "capturedAt": "2026-12-20T13:34:14.015Z"
+  },
+  "resetDemo.after": {
+    "payload": {},
+    "response": {
+      "ok": true,
+      "data": {
+        "removed": true
+      }
+    },
+    "capturedAt": "2026-12-20T13:34:14.015Z"
+  }
+}

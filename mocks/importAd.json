@@ -1,0 +1,13 @@
+{
+  "error.UNAVAILABLE.importAd": {
+    "payload": {
+      "frDocumentNumber": "2010-3113"
+    },
+    "response": {
+      "ok": false,
+      "error": "AD import arrives in backend milestone M3; see HANDOFF.md.",
+      "code": "UNAVAILABLE"
+    },
+    "capturedAt": "2026-12-20T13:34:14.015Z"
+  }
+}

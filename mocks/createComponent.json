@@ -1,0 +1,28 @@
+{
+  "createComponent": {
+    "payload": {
+      "kind": "propeller",
+      "make": "McCauley",
+      "model": "1A103/TCM6958",
+      "serial": "DEMO-CAPTURE",
+      "totalHours": 100,
+      "asOfDate": "2026-12-20",
+      "__devDemo": true
+    },
+    "response": {
+      "ok": true,
+      "data": {
+        "id": "74716a66-f36a-4b7e-91b7-f728f96e14dd",
+        "kind": "propeller",
+        "make": "McCauley",
+        "model": "1A103/TCM6958",
+        "serial": "DEMO-CAPTURE",
+        "location": "spare",
+        "totalHours": 100,
+        "status": "grounded",
+        "openObligations": 1
+      }
+    },
+    "capturedAt": "2026-12-20T13:34:14.015Z"
+  }
+}

@@ -23,6 +23,111 @@
         "checkedAt": "2026-12-20"
       }
     },
-    "capturedAt": "2026-12-20"
+    "capturedAt": "2026-12-20T13:34:14.015Z"
+  },
+  "checkDispatch.N734AW-7h-before-swap": {
+    "payload": {
+      "aircraftId": "demo-ac-n734aw",
+      "plannedHours": 7,
+      "flightDate": "2026-12-20"
+    },
+    "response": {
+      "ok": true,
+      "data": {
+        "allowed": true,
+        "reasons": [],
+        "needsReviewCount": 0,
+        "checkedAt": "2026-12-20"
+      }
+    },
+    "capturedAt": "2026-12-20T13:34:14.015Z"
+  },
+  "checkDispatch.N561AW-1h-records-gap": {
+    "payload": {
+      "aircraftId": "demo-ac-n561aw",
+      "plannedHours": 1,
+      "flightDate": "2026-12-20"
+    },
+    "response": {
+      "ok": true,
+      "data": {
+        "allowed": false,
+        "reasons": [
+          {
+            "severity": "block",
+            "message": "Propeller 803377: AD 2010-04-05 (n) is overdue (records gap: no compliance record).",
+            "obligationId": "demo-prop-n561aw:demo-rule-2010-04-05:n",
+            "componentId": "demo-prop-n561aw",
+            "ruleId": "demo-rule-2010-04-05",
+            "marginHoursAfterFlight": null
+          },
+          {
+            "severity": "warn",
+            "message": "Engine L-26114-15: Needs review — AD 2026-22-13 (h)(1): may apply — Only engines with an installed piston pin P/N LW-13445 manufactured between January 7, 2021 and December 15, 2025 (or date unknown); not applicable if installed before January 7, 2021. O-235/O-320/IO-320/AIO-320/LIO-320/AEIO-320/VO-435/TVO-435 entries are limited to the dash models listed in table 1. Confirm applicability.",
+            "obligationId": "demo-eng-n561aw:demo-rule-2026-22-13:h1",
+            "componentId": "demo-eng-n561aw",
+            "ruleId": "demo-rule-2026-22-13",
+            "marginHoursAfterFlight": null
+          },
+          {
+            "severity": "warn",
+            "message": "Engine L-26114-15: Needs review — AD 2026-22-13 (h)(4): may apply — Only engines with an installed piston pin P/N LW-13445 manufactured between January 7, 2021 and December 15, 2025 (or date unknown); not applicable if installed before January 7, 2021. O-235/O-320/IO-320/AIO-320/LIO-320/AEIO-320/VO-435/TVO-435 entries are limited to the dash models listed in table 1. Confirm applicability.",
+            "obligationId": "demo-eng-n561aw:demo-rule-2026-22-13:h4",
+            "componentId": "demo-eng-n561aw",
+            "ruleId": "demo-rule-2026-22-13",
+            "marginHoursAfterFlight": null
+          },
+          {
+            "severity": "warn",
+            "message": "Engine L-26114-15: Needs review — AD 2026-22-13 (h)(5): may apply — Only engines with an installed piston pin P/N LW-13445 manufactured between January 7, 2021 and December 15, 2025 (or date unknown); not applicable if installed before January 7, 2021. O-235/O-320/IO-320/AIO-320/LIO-320/AEIO-320/VO-435/TVO-435 entries are limited to the dash models listed in table 1. Confirm applicability.",
+            "obligationId": "demo-eng-n561aw:demo-rule-2026-22-13:h5",
+            "componentId": "demo-eng-n561aw",
+            "ruleId": "demo-rule-2026-22-13",
+            "marginHoursAfterFlight": null
+          }
+        ],
+        "needsReviewCount": 3,
+        "checkedAt": "2026-12-20"
+      }
+    },
+    "capturedAt": "2026-12-20T13:34:14.015Z"
+  },
+  "checkDispatch.N734AW-5h-after-swap": {
+    "payload": {
+      "aircraftId": "demo-ac-n734aw",
+      "plannedHours": 5,
+      "flightDate": "2026-12-20"
+    },
+    "response": {
+      "ok": true,
+      "data": {
+        "allowed": true,
+        "reasons": [
+          {
+            "severity": "warn",
+            "message": "Propeller 776120: AD 2010-04-05 (n): 1.0 h left after this flight.",
+            "obligationId": "demo-prop-spare:demo-rule-2010-04-05:n",
+            "componentId": "demo-prop-spare",
+            "ruleId": "demo-rule-2010-04-05",
+            "marginHoursAfterFlight": 1
+          }
+        ],
+        "needsReviewCount": 0,
+        "checkedAt": "2026-12-20"
+      }
+    },
+    "capturedAt": "2026-12-20T13:34:14.015Z"
+  },
+  "error.VALIDATION": {
+    "payload": {
+      "aircraftId": "demo-ac-n734aw",
+      "plannedHours": -1
+    },
+    "response": {
+      "ok": false,
+      "error": "plannedHours Number must be greater than or equal to 0",
+      "code": "VALIDATION"
+    },
+    "capturedAt": "2026-12-20T13:34:14.015Z"
   }
 }

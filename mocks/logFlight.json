@@ -1,0 +1,51 @@
+{
+  "logFlight.N218AW": {
+    "payload": {
+      "aircraftId": "demo-ac-n218aw",
+      "date": "2026-12-20",
+      "hours": 1.4
+    },
+    "response": {
+      "ok": true,
+      "data": {
+        "id": "demo-ac-n218aw",
+        "registration": "N218AW",
+        "make": "Cessna",
+        "model": "152",
+        "status": "ok",
+        "worstObligation": {
+          "id": "demo-prop-n218aw:demo-rule-2010-04-05:n",
+          "componentId": "demo-prop-n218aw",
+          "componentLabel": "Propeller 792315",
+          "ruleId": "demo-rule-2010-04-05",
+          "adNumber": "2010-04-05",
+          "actionId": "n",
+          "paragraph": "(n)",
+          "actionDescription": "Visual and dye-penetrant inspection of the propeller hub for cracks, with bolt-hole and reinforcement-plate inspections (paragraphs (h) through (m)).",
+          "status": "ok",
+          "remainingHours": 138.8,
+          "remainingDays": null,
+          "dueHours": 5400,
+          "dueDate": null,
+          "forecastDate": "2027-03-15",
+          "lastCompliance": {
+            "date": "2026-06-03",
+            "componentHours": 4650,
+            "aircraftRegistration": "N218AW"
+          },
+          "recurring": true,
+          "intervalHours": 750,
+          "intervalMonths": null,
+          "eventNote": null,
+          "sourceQuote": "Thereafter, for all propellers, within every additional 750 operating hours TIS",
+          "reason": "AD 2010-04-05 (n): 138.8 h remaining. Forecast 2027-03-15 at 1.6 h/day."
+        },
+        "openObligations": 1,
+        "installedComponents": 2,
+        "utilizationHoursPerDay": 1.6,
+        "utilizationIsFallback": false
+      }
+    },
+    "capturedAt": "2026-12-20T13:34:14.015Z"
+  }
+}

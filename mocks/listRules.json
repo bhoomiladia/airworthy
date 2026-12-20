@@ -1,0 +1,35 @@
+{
+  "listRules": {
+    "payload": {},
+    "response": {
+      "ok": true,
+      "data": [
+        {
+          "id": "demo-rule-2026-22-13",
+          "adId": "demo-doc-2026-22-13",
+          "adNumber": "2026-22-13",
+          "title": "Airworthiness Directives; Lycoming Engines",
+          "status": "approved",
+          "verifiedCount": 14,
+          "failedCount": 0,
+          "matchedComponents": 3,
+          "updatedAt": "2026-12-20 13:34:16.579000",
+          "error": null
+        },
+        {
+          "id": "demo-rule-2010-04-05",
+          "adId": "demo-doc-2010-04-05",
+          "adNumber": "2010-04-05",
+          "title": "Airworthiness Directives; McCauley Propeller Systems 1A103/TCM Series Propellers",
+          "status": "approved",
+          "verifiedCount": 8,
+          "failedCount": 0,
+          "matchedComponents": 4,
+          "updatedAt": "2026-12-20 13:34:16.416000",
+          "error": null
+        }
+      ]
+    },
+    "capturedAt": "2026-12-20T13:34:14.015Z"
+  }
+}
