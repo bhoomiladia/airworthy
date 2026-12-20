@@ -34,7 +34,7 @@ describe('checkDispatch', () => {
   });
 
   it('allows an aircraft with nothing due, with no reasons', () => {
-    expect(checkDispatch(propellerScenario(), 'n218', 3, ASOF, ASOF, settings)).toEqual({ allowed: true, reasons: [], needsReviewCount: 0, checkedAt: ASOF });
+    expect(checkDispatch(propellerScenario(), 'n218', 3, ASOF, ASOF, settings)).toEqual({ allowed: true, reasons: [], needsReviewCount: 0, maxDispatchHours: 24, checkedAt: ASOF });
   });
 
   it('blocks when the calendar limit falls before the flight date', () => {
@@ -89,5 +89,53 @@ describe('checkDispatch', () => {
     expect(v.allowed).toBe(true);
     expect(v.needsReviewCount).toBe(1);
     expect(v.reasons.find((r) => r.ruleId === 'ovh')!.message).toMatch(/^Propeller CH9401: Needs review — AD 2099-07-02 \(g\)\(4\): .*Airworthy cannot date "next engine overhaul"/);
+  });
+
+  describe('maxDispatchHours', () => {
+    it('is the hours left on the tightest limit, and agrees with allowed on either side of it', () => {
+      const f = fleet(); // 6.0 h left
+      const v = checkDispatch(f, 'n218', 1, ASOF, ASOF, settings);
+      expect(v.maxDispatchHours).toBe(6);
+      expect(checkDispatch(f, 'n218', 6, ASOF, ASOF, settings).allowed).toBe(true);
+      expect(checkDispatch(f, 'n218', 6.1, ASOF, ASOF, settings).allowed).toBe(false);
+      // Same value whatever hours were planned, including when the planned flight itself is blocked.
+      expect(checkDispatch(f, 'n218', 7.2, ASOF, ASOF, settings).maxDispatchHours).toBe(6);
+    });
+    it('for every planned hour from 0 to 10 h, allowed ⇔ planned ≤ maxDispatchHours', () => {
+      const f = fleet();
+      const max = checkDispatch(f, 'n218', 0, ASOF, ASOF, settings).maxDispatchHours!;
+      for (let t = 0; t <= 100; t++) expect(checkDispatch(f, 'n218', t / 10, ASOF, ASOF, settings).allowed).toBe(t / 10 <= max);
+    });
+    it('is capped at 24 h when no hour limit applies', () => {
+      expect(checkDispatch(propellerScenario(), 'n218', 3, ASOF, ASOF, settings).maxDispatchHours).toBe(24);
+    });
+    it('is null when blocked whatever the hours: overdue, records gap, or a calendar limit before the flight date', () => {
+      const bff = fleet();
+      bff.rules.push({ id: 'bff', status: 'approved', rule: rule('2099-05-01', '2026-06-01', [applies('propeller', 'HARTZELL', ['*'])], [action('g', [{ kind: 'beforeFurtherFlight' }])]) });
+      expect(checkDispatch(bff, 'n218', 0, ASOF, ASOF, settings).maxDispatchHours).toBeNull();
+      const gap = simulateInstall(propellerScenario(), 'spare-gap', 'n218', ASOF);
+      expect(checkDispatch(gap, 'n218', 0, ASOF, ASOF, settings).maxDispatchHours).toBeNull();
+      const cal = fleet();
+      cal.rules.push({ id: 'cal', status: 'approved', rule: rule('2099-04-01', '2026-06-01', [applies('propeller', 'HARTZELL', ['*'])], [action('f', [{ kind: 'daysAfterEffective', days: 40 }])]) });
+      expect(checkDispatch(cal, 'n218', 0, '2026-07-15', ASOF, settings).maxDispatchHours).toBeNull();
+      expect(checkDispatch(cal, 'n218', 0, '2026-07-11', ASOF, settings).maxDispatchHours).toBe(6); // on the due date itself: hours still limit
+    });
+    it('"whichever later": no hour limit while the date is ahead; after it, the hours left (or null if already over)', () => {
+      const later = (hours: number) => {
+        const f = propellerScenario(); // Sensenich K1234 on N218AW
+        f.rules.push({ id: 'later', status: 'approved', rule: rule('2099-07-01', '2026-06-01', [applies('propeller', 'SENSENICH', ['*'])], [action('g', [{ kind: 'hoursAfterEffective', hours }, { kind: 'monthsAfterEffective', months: 6 }], 'later')]) });
+        return f;
+      };
+      // 43.5 h flown after the end of 2026-06-01 (06-02 … 06-30: 29 days × 1.5 h), so 50 h leaves 6.5 h.
+      expect(checkDispatch(later(100), 'n218', 0, ASOF, ASOF, settings).maxDispatchHours).toBe(24);
+      expect(checkDispatch(later(50), 'n218', 0, '2026-12-02', ASOF, settings).maxDispatchHours).toBe(6.5);
+      const over = checkDispatch(later(2), 'n218', 0, '2026-12-02', ASOF, settings);
+      expect([over.allowed, over.maxDispatchHours]).toEqual([false, null]);
+    });
+    it('ignores obligations that need review', () => {
+      const f = fleet();
+      f.rules.push({ id: 'cond', status: 'approved', rule: rule('2099-06-02', '2026-06-01', [applies('propeller', 'HARTZELL', ['*'], { conditionsNote: g('Only hubs with lubrication holes.') })], [action('g', [{ kind: 'hoursAfterEffective', hours: 1 }])]) });
+      expect(checkDispatch(f, 'n218', 0, ASOF, ASOF, settings).maxDispatchHours).toBe(6);
+    });
   });
 });

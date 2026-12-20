@@ -13,10 +13,10 @@
 | Deploy + install on dev site | ✅ | `one-atlas-e4o9r.atlassian.net`. App: Apps → Airworthy. |
 | AD fixtures | ✅ 13 | 12 + the demo AD (FR 2010-3113). **Target rules are drafts until a team member sets `verifiedBy`.** |
 | DSL | ✅ frozen | `DSL_VERSION = '1.0.0'`. |
-| Engine (`packages/engine`) | ✅ | 122 tests in the repo (engine, Federal Register filter, labels, demo data). Engine coverage: 98.9% statements, 94.8% branches, 100% functions and lines. |
+| Engine (`packages/engine`) | ✅ | 128 tests in the repo (engine, Federal Register filter, labels, demo data). Engine coverage: 99.0% statements, 95.5% branches, 100% functions and lines. |
 | Forge SQL schema + repository | ✅ | `src/db/`. 10 tables, migrations run on first call. Demo rows carry `is_demo = 1`. |
 | Demo seed / reset | ✅ | `seedDemo` / `resetDemo` (moved from M4 to M2). Idempotent; never touches non-demo rows. |
-| `mocks/*.json` | ✅ | 22 resolvers, 33 scenarios, captured from the live seeded site on 2026-12-20 (dev console → **Capture mocks**; `scripts/split-mocks.ts`). Not hand-written. **Stale since M3's first commit** for records-gap reason strings (N561AW prop) and `createComponent` (the 100 h prop is now `ok`, not grounded); recaptured at the end of M3. |
+| `mocks/*.json` | ✅ | 22 resolvers, 33 scenarios, captured from the live seeded site on 2026-12-20 (dev console → **Capture mocks**; `scripts/split-mocks.ts`). Not hand-written. **Stale since M3's first commit** for records-gap reason strings (N561AW prop) and `createComponent` (the 100 h prop is now `ok`, not grounded); recaptured at the end of M3 (also adds `maxDispatchHours` to every dispatch mock). |
 
 **Resolver status** (every resolver returns `Result<T>`, never throws):
 
@@ -30,7 +30,7 @@
 | `previewInstall`, `installComponent`, `removeComponent` | ✅ | `replaceComponentId` = swap (old part removed the same day). Installing a part that sits on another aircraft moves it. |
 | `recordCompliance`, `setApplicability` | ✅ | `componentHours` defaults to the engine's computed hours on that date. |
 | `checkDispatch` | ✅ | By `aircraftId` or `registration`. `flightDate` defaults to today (UTC). |
-| `dispatchForIssue` | ✅ | Reads the issue's labels `asUser` (`aircraft-N734AW`, `hours-2.5`). Missing labels → `allowed: true` with a warning reason. |
+| `dispatchForIssue` | ✅ | Reads the issue's labels `asUser` (`aw-aircraft-N734AW`, `aw-hours-2.5`). Missing labels → `allowed: true` with a warning reason. |
 | `listRules`, `getRule`, `searchFedReg` | ✅ | `searchFedReg` sets `alreadyImported`. |
 | `importAd`, `updateRule`, `approveRule`, `rejectRule` | ❌ M3 | Return `{ ok: false, code: 'UNAVAILABLE' }`. Demo rules arrive already `approved` via `seedDemo`. |
 | Validator, daily trigger, Jira tasks | ❌ M4 | Validator is a no-op that allows. |
@@ -106,6 +106,7 @@ From BACKEND.md, after checking developer.atlassian.com (2026-12-20):
 
 **Contract additions in M2 (additive)**
 - `DispatchVerdict.needsReviewCount: number`.
+- `DispatchVerdict.maxDispatchHours: number | null` (M3): the largest planned hours still allowed on `flightDate`, computed by the engine using the same rules as `allowed`. Tenths of an hour, rounded down; capped at 24 when no hour limit applies. `null` = blocked whatever the hours (overdue, records gap, calendar limit before `flightDate`, or a "whichever later" limit whose date has passed with hours already over). `dispatchForIssue` returns 24 when it couldn't check (no aircraft label, or unknown aircraft). Demo: N734AW after the swap → `6`; N561AW → `null`. Tested: for every planned value 0–10 h, `allowed ⇔ planned ≤ maxDispatchHours`.
 - `previewInstall` / `installComponent` accept `replaceComponentId?`.
 - Internal, dev console only: `createAircraft` / `createComponent` accept `__devDemo: true` to mark rows as demo data (removed by `resetDemo`). Frontend: don't use it.
 
@@ -192,3 +193,34 @@ Engines and propellers only (airframe candidates dropped per team decision). The
 
 ## 10. Files the frontend agent owns
 `static/app/src/**`, `static/panel/src/**`, and their `package.json` / `vite.config.ts` / `index.html`. Do not edit `src/`, `packages/`, `shared/` or `manifest.yml`, apart from resource paths and UI module titles, without noting it here.
+
+## Frontend status
+
+2026-12-20 · The global page and issue panel replace the Dev Console. Fleet, aircraft, movement preview, dispatch, component records, applicability, AD search and review, and Setup use the typed client. Demo loading is on empty Fleet and in Setup. Reset lives in Setup. Use aw-aircraft-N734AW and aw-hours-6.5 as booking labels. The dispatch checklist step tracks the current session.
+
+- Production uses live calls. For a local sample preview run `VITE_MOCKS=1 npm run dev -w static/app`. Captures are individual snapshots, so writes do not persist across requests. Some aircraft, components and rules lack detail captures. The sample fleet forecast uses only captured summary obligations. Live mode requests all aircraft details.
+- Kept single bundles per §8. Vite uses its built-in TSX transform because the installed React refresh wrapper failed with "Missing field moduleType" during development.
+- Passed both UI TypeScript checks, both builds, 122 repository tests and Forge lint. Local Chrome smoke tests used captured responses and a simulated Forge bridge. Covered empty Fleet, swap preview, install response, 7 h block and 5 h clearance, source highlighting, Components, Setup, labelled and unlabelled panel states. Checked light and dark fallback styling and initial keyboard focus locally. Authenticated Jira theme, keyboard and live workflow checks remain open.
+- TODO(backend) M3 must supply working import, update, approval and rejection before pasted ADs can be saved end to end. Pasted manual drafts are temporary. The editor supports structured deadlines and intervals, with JSON for serial limits and exclusions. M4 validator instructions are provisional and enforcement is pending.
+
+## Frontend requests
+
+- Please return `maxDispatchHours: number | null` on the `checkDispatch` verdict and add it to `DispatchVerdict` in `shared/contract.ts`. It should be the longest flight allowed **today** for this aircraft across all applicable limits, calculated by the backend. Return null when unavailable, and 0 when no positive duration is allowed. Please include it in `dispatchForIssue` where applicable. The blocked view already displays a supplied value as “Longest flight allowed today: 6.0 h” and hides it when absent. It never infers a limit from the planned hours or margins.
+
+- Please provide the final validator steps and an enforcement readiness flag. validatorInstalled currently means the module ships, even while the validator allows every transition.
+- Please include the earliest forecast in getFleet to avoid one additional getAircraft call per aircraft. Include N218AW details and dispatchForIssue examples in the next mock capture.
+- Please confirm how to create a manual rule from pasted text with the LLM disabled and whether updateRule can create the first rule on failed extraction.
+
+### Development deployment
+
+Forge deployed version 2.6.0 to development on 2026-12-20. The deployment succeeded. Forge eligibility reports "App is egressing data" for Runs on Atlassian. The manifest permits backend access to www.federalregister.gov. The UI adds no external fetches.
+
+### Live review follow-up
+
+The local builds include corrected aw-aircraft-N734AW and aw-hours-6.5 examples, calendar formatting, records-gap headlines, unique AD review counts, component filters and explanations, and capability-based validator copy. Setup always offers Load demo fleet. The AD queue is above the import forms. Local Chrome checks confirmed both approved ADs in the captured listRules response, including 2010-04-05. Live Jira state remains unverified. Screenshots in screenshots/ use saved resolver responses and a simulated Forge bridge. The follow-up deployment was blocked by automatic approval review, so these changes are local only.
+
+### Second frontend review
+
+Both production bundles use shared/client.ts. USE_MOCKS requires both Vite development mode and VITE_MOCKS=1. The earlier dark screenshot used a stale captured response injected by a local test bridge. Updated screenshots use the current local demo engine for fleet obligations and captured scenarios for other views, with simulated Jira context. No authenticated Jira checks or deployment in this pass.
+
+The review tile counts distinct ADs across affected aircraft, including grounded aircraft. Card decisions apply to the selected action. Linked bookings collapse manual checks and can open the affected component’s compliance form. Dispatch shows excess hours and consumes maxDispatchHours when available. AD text cleanup maintains an index back to the original text for highlights and selections. Verified all eight captured demo source spans, both UI builds and type checks, 122 repository tests and Chrome flows including both decision choices and panel recording through the simulated bridge.

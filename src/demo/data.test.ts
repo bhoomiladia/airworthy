@@ -43,6 +43,7 @@ describe('demo seed story', () => {
     expect(v.allowed).toBe(false);
     expect(v.reasons[0]).toMatchObject({ severity: 'block', message: 'Propeller 803377: AD 2010-04-05 (n) is overdue (records gap: enter last inspection to clear).' });
     expect(v.needsReviewCount).toBe(3);
+    expect(v.maxDispatchHours).toBeNull();
   });
 
   it('the spare propeller has exactly 6.0 h left on AD 2010-04-05', () => {
@@ -58,6 +59,7 @@ describe('demo seed story', () => {
     expect(v.allowed).toBe(false);
     expect(v.reasons[0]!.message).toBe('Propeller 776120: AD 2010-04-05 (n) interval would be exceeded by 1.0 h on this flight.');
     expect(checkDispatch(f, DEMO.aircraft.N734AW, 5, TODAY, TODAY, settings).allowed).toBe(true);
+    expect(v.maxDispatchHours).toBe(6);
   });
 
   it('flies 0.5–2.5 h/day, deterministically', () => {

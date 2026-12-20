@@ -1,7 +1,7 @@
 /** Dispatch resolvers: in-app check and the Jira issue panel / validator path. */
 import api, { route } from '@forge/api';
 import { z } from 'zod';
-import { checkDispatch as engineCheck } from '../../packages/engine/src';
+import { checkDispatch as engineCheck, MAX_FLIGHT_HOURS_PER_DAY } from '../../packages/engine/src';
 import type { DispatchVerdict } from '../../shared/contract';
 import { parseBookingLabels } from '../jira/labels';
 import { AppError } from '../service/errors';
@@ -19,11 +19,11 @@ export async function dispatchForLabels(labels: string[]): Promise<DispatchVerdi
   const ctx = await loadCtx();
   const note = (message: string): DispatchVerdict['reasons'][number] => ({ severity: 'warn', message, obligationId: null, componentId: null, ruleId: null, marginHoursAfterFlight: null });
   if (!registration) {
-    return { allowed: true, reasons: [note('No aw-aircraft-<REG> label on this issue, so Airworthy did not check it.')], needsReviewCount: 0, checkedAt: ctx.asOf, aircraftRegistration: null, plannedHours };
+    return { allowed: true, reasons: [note('No aw-aircraft-<REG> label on this issue, so Airworthy did not check it.')], needsReviewCount: 0, maxDispatchHours: MAX_FLIGHT_HOURS_PER_DAY, checkedAt: ctx.asOf, aircraftRegistration: null, plannedHours };
   }
   const aircraft = ctx.s.aircraft.find((a) => a.registration === registration);
   if (!aircraft) {
-    return { allowed: true, reasons: [note(`Aircraft ${registration} is not in Airworthy, so it was not checked.`)], needsReviewCount: 0, checkedAt: ctx.asOf, aircraftRegistration: registration, plannedHours };
+    return { allowed: true, reasons: [note(`Aircraft ${registration} is not in Airworthy, so it was not checked.`)], needsReviewCount: 0, maxDispatchHours: MAX_FLIGHT_HOURS_PER_DAY, checkedAt: ctx.asOf, aircraftRegistration: registration, plannedHours };
   }
   const v = verdictFor(ctx, aircraft.id, plannedHours ?? 0, ctx.asOf);
   const reasons = plannedHours === null ? [...v.reasons, note('No aw-hours-<N> label: checked for 0 planned hours (overdue items only).')] : v.reasons;

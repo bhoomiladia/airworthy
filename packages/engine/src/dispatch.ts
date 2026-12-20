@@ -12,6 +12,27 @@ import { EngineInputError } from './model';
 import type { EvaluatedObligation } from './obligations';
 import { evaluateAircraft } from './status';
 
+/** Upper bound for `maxDispatchHours` when no hour limit applies: one flight day. */
+export const MAX_FLIGHT_HOURS_PER_DAY = 24;
+
+/**
+ * Largest planned hours this obligation still allows on `flightDate` (Infinity = no hour limit), or null if it
+ * blocks whatever the hours. Mirrors the blocking rules in `checkDispatch` exactly.
+ */
+function hoursAllowed(e: EvaluatedObligation, flightDate: string): number | null {
+  const o = e.obligation;
+  if (o.status === 'complied' || o.status === 'unknown' || !e.due) return Infinity;
+  if (o.status === 'overdue') return null;
+  const due = e.due;
+  const hoursLeft = due.hours !== null ? due.hours - e.hoursNow : Infinity;
+  if (hoursLeft < 0 && (due.logic === 'first' || due.date === null || flightDate > due.date)) return null; // even 0 h exceeds it
+  const dateExceeded = due.date !== null && flightDate > due.date;
+  if (due.logic === 'first') return dateExceeded ? null : hoursLeft;
+  // 'later': blocked only when every limit it has is exceeded.
+  if (due.date !== null && !dateExceeded) return Infinity;
+  return due.hours === null ? null : hoursLeft;
+}
+
 function reason(e: EvaluatedObligation, severity: 'block' | 'warn', message: string, margin: number | null): DispatchReason {
   return {
     severity,
@@ -35,10 +56,13 @@ export function checkDispatch(
   const ac = evaluateAircraft(fleet, aircraftId, asOf, settings);
   const reasons: DispatchReason[] = [];
   let needsReview = 0;
+  let maxHours: number | null = MAX_FLIGHT_HOURS_PER_DAY;
 
   for (const comp of ac.components) {
     for (const e of comp.obligations) {
       const o = e.obligation;
+      const allowedHere = hoursAllowed(e, flightDate);
+      maxHours = maxHours === null || allowedHere === null ? null : Math.min(maxHours, allowedHere);
       const who = `${o.componentLabel}: AD ${o.adNumber} ${paragraph(o.actionId)}`;
       if (o.status === 'complied') continue;
       if (o.status === 'unknown' || !e.due) {
@@ -76,5 +100,7 @@ export function checkDispatch(
   }
 
   reasons.sort((a, b) => (a.severity !== b.severity ? (a.severity === 'block' ? -1 : 1) : (a.marginHoursAfterFlight ?? Infinity) - (b.marginHoursAfterFlight ?? Infinity)));
-  return { allowed: !reasons.some((r) => r.severity === 'block'), reasons, needsReviewCount: needsReview, checkedAt: asOf };
+  // Floor to 0.1 h so the value itself always passes (hours are tenths; the epsilon absorbs float error).
+  const maxDispatchHours = maxHours === null ? null : Math.max(0, Math.floor(maxHours * 10 + 1e-6) / 10);
+  return { allowed: !reasons.some((r) => r.severity === 'block'), reasons, needsReviewCount: needsReview, maxDispatchHours, checkedAt: asOf };
 }

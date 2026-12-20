@@ -178,6 +178,12 @@ export interface DispatchVerdict {
   reasons: DispatchReason[];
   /** ADDED: number of installed-part obligations with status 'unknown' (they warn, never block). */
   needsReviewCount: number;
+  /**
+   * ADDED: the largest planned hours that would still be allowed on flightDate, computed by the engine (tenths of an
+   * hour, rounded down). Capped at 24 when no hour limit applies. null = blocked whatever the planned hours
+   * (an overdue obligation, records gap, or a calendar limit before flightDate).
+   */
+  maxDispatchHours: number | null;
   checkedAt: string;
 }
 
