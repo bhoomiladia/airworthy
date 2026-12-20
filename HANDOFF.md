@@ -138,7 +138,8 @@ Errors: `{ ok: false, code: 'NOT_FOUND' | 'VALIDATION' | 'CONFLICT' | 'UNAVAILAB
 
 ## 5. Polling and async notes
 - `importAd` returns `{ adId, ruleId }` immediately with the rule `queued`. The `extract-queue` consumer moves it to `extracting`, then to `needs_review`, `approved` (only when `autoApproveVerified` is on and every field verified with no conditions) or `failed`. Poll `getRule({ id: ruleId })` every 2 s; stop on any status other than `queued`/`extracting`.
-- Expected time: one LLM call on the AD's regulatory text (2–13k characters) plus two worked examples. Live timings will be added after the first extraction on the dev site.
+- Observed on the dev site (2026-12-20): 3.5–28 s per extraction (mean 13.8 s over 13 fixtures; AD 2013-21-02 about 10 s; AD 2009-10-09 about 40 s including one repair call). Poll for up to 2 minutes before showing "still working".
+- When the model's answer is not valid JSON or does not match the schema, the pipeline makes **one** repair call that quotes the problem. Both cases happened live on AD 2009-10-09.
 - **LLM quota:** Forge caps apps that are not paid Marketplace apps at **$1.00 of LLM usage per hour** per site. On a quota or rate-limit error the rule goes back to `queued`, with `error` saying when the next try is ("LLM usage limit reached; retrying in 15 minutes (attempt 2 of 8)"). Show that message instead of a spinner.
 - `failed` (the LLM call itself failed) and `needs_review` with `rule: null` (output not JSON or not matching the schema; `error` says why): the person enters the rule by hand with `updateRule`. Every leaf they enter is `human`.
 - Re-importing an AD that is already imported returns its existing rule. If that rule was rejected, a new extraction is queued.
@@ -163,6 +164,14 @@ Errors: `{ ok: false, code: 'NOT_FOUND' | 'VALIDATION' | 'CONFLICT' | 'UNAVAILAB
 | Spare (stores) | — | **776120**, 3826 h; last (n) at 3082 h (T−300) → due 3832 h → **6.0 h left** | — |
 
 Baselines at T−30; 30 days of deterministic flights (0.5–2.5 h/day) per aircraft. Two approved rules: AD 2010-04-05 and AD 2026-22-13 (Lycoming crankshafts, kept for the Needs-review state; N734AW/N218AW engines are marked "not affected"). Rules come from the DRAFT targets, and the seed runs the quote verifier on them.
+
+**AD review scene (video), live on the dev site:**
+- **AD 2009-10-09** (FR E9-11029, Cessna 150 and 152 series airplanes) is in review with real results: **12 fields verified and 3 failed**.
+  - Two actions say "100 hours TIS or 12 months, whichever first", but their quotes stop at "100 hours time-in-". The 12 months is in an AD table outside the quote, so the verifier fails them: *"12 months does not appear in the quote."*
+  - One action has no quote; the model said the compliance time is not stated for that table row.
+  - It matches no demo parts (the demo fleet has engine and propeller components only), so it doesn't change the fleet.
+  - Fix a quote in the editor (that field becomes Human), then approve. Or approve with `overrideFailed`.
+- **AD 2013-21-02** (FR 2013-25342, Lycoming TIO-540 and Continental TSIO-360 engines with certain Hartzell turbochargers): every field verified (10/10), with a conditions note. It shows the all-green review case and matches no demo parts.
 
 **Walkthrough** (dev console buttons; the frontend reproduces them):
 1. **Seed demo** → fleet: two green, N561AW red (records gap) plus 3 Needs-review obligations on its engine (one per AD 2026-22-13 action; `needsReviewCount` counts obligations, not ADs — group them by `ruleId` in the UI).
