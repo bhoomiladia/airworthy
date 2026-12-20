@@ -29,6 +29,32 @@ Privacy policy: [PRIVACY.md](PRIVACY.md).
 - **Personal-data reporting (follow-up, no code yet):** the distribution form declares "Stores personal data: Yes" (Atlassian account IDs in Forge SQL: rule approvals, applicability decisions, coverage acknowledgements). Atlassian expects apps that store account IDs to handle closed accounts. Small, safe follow-up: a scheduled job that sends the stored account IDs to Atlassian's personal-data reporting API and, for closed accounts, replaces the ID with a "closed account" marker (not null: the review screen shows a null acknowledger as "demo seed"). Not done for the submission.
 - Not eligible for "Runs on Atlassian", because of the Federal Register egress.
 
+## 0a. Fresh-site test of the production release (2026-12-21)
+
+- **Site:** https://airworthy-judge-test.atlassian.net, a new free developer site (Jira, Confluence, Service Collection), separate from one-atlas-e4o9r.
+- **Build:** production app version 3.0.0 (code `61bd876`, tag `v1.0-submission`), installed from the distribution link.
+- **Distribution:** Sharing with anyone. Company: XCoded. Support: bhoomiladia99@gmail.com. Privacy policy: https://github.com/bhoomiladia/airworthy/blob/main/PRIVACY.md. Stores personal data: Yes. Product: Jira.
+- **Installation link:** in [SUBMISSION.md](SUBMISSION.md#installation-link).
+- **Consent screen:** `read:jira-work`, `write:jira-work`, egress to `www.federalregister.gov`. Atlassian's generic wording says the app "shares personal data" with that host. README, PRIVACY.md and SUBMISSION.md now say exactly what is sent (checked in `src/fedreg/client.ts` and `forgeFetch.ts`: a manufacturer name or a document number, a fixed User-Agent, read-only GET, no body).
+
+| README step | Result | README edit |
+|---|---|---|
+| 1. Install from the link | ✅ Pass | none |
+| Before you start | added | New section: on a site with Service Collection, Jira redirects to "Welcome to Service Collection" until a service space exists. Create a throwaway one. |
+| 2. Create the AWD space | ✅ Pass after fix | Exact path: `/jira/projects` → Create → Software development → Kanban (card labelled Jira) → Company-managed. The picker opens on Service management. |
+| 3. Workflow: Dispatched status, Dispatch transition, Airworthy validator | ✅ Pass | none |
+| 4. Setup: AWD, Load demo fleet, Create compliance tasks | ✅ Pass | none |
+| 5.1 Swap prop 776120 onto N734AW (preview 6.0 h) | ✅ Pass | none |
+| 5.2 N734AW + 7 h → Dispatch refused | ✅ Pass | Message exactly as in README (AWD-6). |
+| 5.3 N734AW + 5 h → Dispatched | ✅ Pass | none |
+| 5.4 N561AW → refused by the records gap | ✅ Pass | none ("Propeller 803377: AD 2010-04-05 (n) is overdue (records gap: enter last inspection to clear).") |
+| 5.5 Issue panel shows the same verdict | ✅ Pass after fix | How to open it: the Apps (grid) icon next to the issue title → Airworthy dispatch check. |
+
+- **Preview module (workflow validator) from the distributed app:** works. It appeared in the new workflow editor's rule list. Production logs: `validator AWD-6: block`, `AWD-7: pass`, `AWD-8: block`, no errors.
+- **Code issues found:** none. No code change or redeploy was needed for the walkthrough.
+- **Screenshot:** `screenshots/devpost/04-jira-refused.png` (the refusal toast, 660 × 304; local, gitignored).
+- **README fixes:** `39399b2`, `94e58e5`, `9a7ca4e`. Production code is unchanged at `61bd876`, so `v1.0-submission` remains the deployed code. The logo release, if done, will be `v1.0.1-submission`.
+
 ## 1. Status
 
 | Area | State | Notes |
