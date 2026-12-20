@@ -197,6 +197,12 @@ Engines and propellers only (airframe candidates dropped per team decision). The
 
 ## Frontend status
 
+**Deploy request for backend** — Please build both UIs and deploy the latest frontend to Forge development with the updated dispatch contract. Backend owns deployment.
+
+### Frontend commits
+
+- 2026-12-20 · `Frontend: replace the dev console with Airworthy workflows and issue panel` — Global page, issue panel, shared controls, source highlighting and both review passes. Both UI builds, type checks and local Chrome checks passed.
+
 2026-12-20 · The global page and issue panel replace the Dev Console. Fleet, aircraft, movement preview, dispatch, component records, applicability, AD search and review, and Setup use the typed client. Demo loading is on empty Fleet and in Setup. Reset lives in Setup. Use aw-aircraft-N734AW and aw-hours-6.5 as booking labels. The dispatch checklist step tracks the current session.
 
 - Production uses live calls. For a local sample preview run `VITE_MOCKS=1 npm run dev -w static/app`. Captures are individual snapshots, so writes do not persist across requests. Some aircraft, components and rules lack detail captures. The sample fleet forecast uses only captured summary obligations. Live mode requests all aircraft details.
