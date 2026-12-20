@@ -6,6 +6,8 @@ A Jira workflow validator refuses to dispatch a booking when the aircraft has an
 
 Built on Atlassian Forge for Jira Cloud (Codegeist 2026, Apps for Specialized Industries).
 
+**Release:** tag `v1.0-submission`. Production runs app version **3.0.0**, deployed from commit `61bd876` (the tag adds only these docs). Jira scopes: `read:jira-work`, `write:jira-work`. Privacy policy: [PRIVACY.md](PRIVACY.md).
+
 ## Features
 
 - **Fleet and parts:** aircraft, serialized components, install/remove history, flight logs. Hours and status are computed per part.
@@ -94,14 +96,15 @@ Federal Register API ──► AD text ──► Forge LLM ──► typed rule 
 | `function` | Resolver, validator, daily and queue handlers |
 | Custom UI `resources` | Global page and issue panel bundles |
 
-Runtime: `nodejs22.x`. Scopes: `read:jira-work`, `write:jira-work`, `read:jira-user`. Egress: `www.federalregister.gov` only.
+Runtime: `nodejs22.x`. Scopes: `read:jira-work`, `write:jira-work`. Egress: `www.federalregister.gov` only.
 
 ## Privacy and permissions
 
 - **Only public data is fetched:** the only outbound requests go to `www.federalregister.gov`. They carry a manufacturer name (search) or a Federal Register document number (fetch), plus a generic app User-Agent. No registrations, serials, fleet records or user details are sent.
 - **Fleet data stays in Atlassian:** it is stored in Forge SQL. AD text, which is public, is sent to Forge LLM, which is hosted by Atlassian. Fleet data is not sent to the LLM.
 - **No personal data** beyond Atlassian account IDs, recorded for who approved a rule, decided applicability or acknowledged a warning.
-- **Scopes** asked at install: `read:jira-work` (read issues and their labels; list spaces), `write:jira-work` (create compliance tasks), and `read:jira-user`, which is declared but not used by the current code.
+- **Scopes** asked at install: `read:jira-work` (read issues and their labels; list spaces) and `write:jira-work` (create compliance tasks).
+- **Full policy:** [PRIVACY.md](PRIVACY.md) (data stored, where, LLM use, deletion on uninstall, contact).
 
 ## Tests and evaluation
 

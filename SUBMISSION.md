@@ -2,6 +2,8 @@
 
 **Category:** Apps for Specialized Industries
 
+**Release:** tag `v1.0-submission`; production app version 3.0.0, deployed from commit `61bd876`.
+
 **Tagline:** AD compliance that follows the part, and a Jira workflow that won't dispatch an aircraft that isn't airworthy.
 
 ## The problem
@@ -35,7 +37,7 @@ Small charter operators, flight schools and maintenance shops already running bo
 
 ## Tech: Forge modules
 
-`jira:globalPage` (Custom UI app), `jira:issuePanel` (dispatch check on bookings), `jira:workflowValidator` (blocks the dispatch transition), `scheduledTrigger` (daily AD check), `consumer` with an `@forge/events` queue (background extraction and task creation), `sql` (Forge SQL), `llm` (Forge LLM), `function` handlers, and Custom UI `resources`. Node.js 22 runtime. The only egress is `www.federalregister.gov`, for public AD text.
+`jira:globalPage` (Custom UI app), `jira:issuePanel` (dispatch check on bookings), `jira:workflowValidator` (blocks the dispatch transition), `scheduledTrigger` (daily AD check), `consumer` with an `@forge/events` queue (background extraction and task creation), `sql` (Forge SQL), `llm` (Forge LLM), `function` handlers, and Custom UI `resources`. Node.js 22 runtime. Jira scopes: `read:jira-work` (read booking labels, list projects) and `write:jira-work` (create compliance tasks). The only egress is `www.federalregister.gov`, for public AD text. Fleet data stays in Forge SQL; only public AD text goes to Forge LLM. Privacy policy: `PRIVACY.md`.
 
 ## What's verified by code vs reviewed by a human
 

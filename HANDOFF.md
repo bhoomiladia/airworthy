@@ -4,10 +4,13 @@
 
 ## 0. Final state
 
+Privacy policy: [PRIVACY.md](PRIVACY.md).
+
 **Deployed**
-- **Production:** commit **`01e6898`**, tag **`backend-handoff`**, app version **2.0.0**, deployed 2026-12-20 with UI bundles built from that tree. The final frontend commits under Frontend status postdate that deployment. Manifest, scopes (`read:jira-work`, `write:jira-work`, `read:jira-user`) and egress (`www.federalregister.gov` only) are identical to development; they come from the one `manifest.yml`. Production has no environment variables.
-- **Development** (one-atlas-e4o9r): the same code, demo seeded, compliance project **AWD** with tasks AWD-1…AWD-4.
-- **Production install:** v2.0.0 installed on one-atlas-e4o9r.atlassian.net on 2026-12-20. The production Fleet opened with empty data. The existing AWD validator checks documented below were on development.
+- **Production (final release):** app version **3.0.0**, deployed 2026-12-20 from commit **`61bd876`** with both UI bundles rebuilt from that clean tree. That includes all frontend work through `236147a` (final UI `ee8cf9b`). Tag **`v1.0-submission`** is the docs commit on top; it changes no code. Scopes: `read:jira-work`, `write:jira-work` (`read:jira-user` was removed; removing a scope made this a major version). Egress: `www.federalregister.gov` only. Production has no environment variables. The earlier `backend-handoff` tag (`01e6898`, v2.0.0) is kept for history.
+- **Development** was not redeployed for the release: it still declares `read:jira-user`. Otherwise its code matches production.
+- **Development data** (one-atlas-e4o9r): demo seeded, compliance project **AWD** with tasks AWD-1…AWD-4.
+- **Production install:** installed on one-atlas-e4o9r.atlassian.net on 2026-12-20 at v2.0.0, upgraded to 3.0.0 after the release deploy (up to date). The production Fleet opened with empty data. The existing AWD validator checks documented below were on development.
 
 **Verified**
 - **Real Jira** (dev site, AWD workflow with the validator): AWD-8 (N734AW, 7 h) was blocked with the expected reason, AWD-9 (N734AW, 5 h) dispatched, and an N561AW booking was blocked by the records gap.
@@ -21,9 +24,8 @@
 - **Daily trigger:** at most 5 imports a run (Forge LLM's $1/hour quota for non-paid apps). It imports only ADs whose title names a fleet make; the first run looks back 14 days.
 - **Coverage check:** does not scan dates, single serials, serial tables or propeller-style model names.
 - **Engine:** event-based timing ("at the next oil change") is always "Needs review"; "next annual" is approximated.
-- **Scope `read:jira-user`** is declared but unused. Removing it would change production's scopes (a new deploy, and installers re-consent), so it is left as is.
 - **Mocks:** `getCapabilities.json` predates `complianceTaskKeys`. The `listProjects`, `importAd` and `dispatchForIssue` examples come from earlier captures or the docs. The capture trigger is removed (restore from `b1b3903` to recapture).
-- **Issue panel:** conflicting labels render a red Blocked verdict in the final frontend pass (§11.6), pending backend deployment.
+- **Issue panel:** conflicting labels render a red Blocked verdict (§11.6); deployed in 3.0.0.
 - Not eligible for "Runs on Atlassian", because of the Federal Register egress.
 
 ## 1. Status
