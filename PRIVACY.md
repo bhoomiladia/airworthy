@@ -15,6 +15,8 @@ All app data is stored in **Forge SQL**, Atlassian's hosted database for Forge a
 
 ## What leaves Atlassian
 
+The only outside request is a read-only search of the public Federal Register: a manufacturer name such as 'McCauley' (the name you type, or, for the daily check, the makes in your fleet) or an AD's Federal Register document number. No fleet records, registrations, serial numbers, account IDs or Jira content are ever sent outside Atlassian. The install screen's generic notice that the app "shares personal data" with `www.federalregister.gov` refers to this permission to make outside requests.
+
 The app makes one kind of outside call: **read-only requests to the public Federal Register API** (`www.federalregister.gov`). A request carries either a manufacturer name (to search for ADs) or a Federal Register document number (to fetch an AD), plus a generic app User-Agent. No registrations, serial numbers, fleet records, Jira data or user details are sent.
 
 ## LLM use

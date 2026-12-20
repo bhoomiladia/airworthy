@@ -100,6 +100,8 @@ Runtime: `nodejs22.x`. Scopes: `read:jira-work`, `write:jira-work`. Egress: `www
 
 ## Privacy and permissions
 
+The only outside request is a read-only search of the public Federal Register: a manufacturer name such as 'McCauley' (the name you type, or, for the daily check, the makes in your fleet) or an AD's Federal Register document number. No fleet records, registrations, serial numbers, account IDs or Jira content are ever sent outside Atlassian.
+
 - **Only public data is fetched:** the only outbound requests go to `www.federalregister.gov`. They carry a manufacturer name (search) or a Federal Register document number (fetch), plus a generic app User-Agent. No registrations, serials, fleet records or user details are sent.
 - **Fleet data stays in Atlassian:** it is stored in Forge SQL. AD text, which is public, is sent to Forge LLM, which is hosted by Atlassian. Fleet data is not sent to the LLM.
 - **No personal data** beyond Atlassian account IDs, recorded for who approved a rule, decided applicability or acknowledged a warning.
