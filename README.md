@@ -105,7 +105,7 @@ Runtime: `nodejs22.x`. Scopes: `read:jira-work`, `write:jira-work`, `read:jira-u
 
 ## Tests and evaluation
 
-- **254 tests** (27 files, `npm test`). Engine coverage (`packages/engine/src`): **98.97 % statements, 95.46 % branches, 100 % functions, 100 % lines**.
+- **261 tests** (28 files, `npm test`). Engine coverage (`packages/engine/src`): **98.97 % statements, 95.46 % branches, 100 % functions, 100 % lines**.
 - **Extraction eval** ([EVAL.md](EVAL.md)): 13 real FAA ADs run through the live Forge LLM pipeline.
   - 13/13 outputs were valid rules.
   - 160/165 fields (97 %) passed the quote verifier.

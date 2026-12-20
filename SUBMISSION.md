@@ -41,7 +41,7 @@ Small charter operators, flight schools and maintenance shops already running bo
 
 | By code | By a human |
 |---|---|
-| Every deadline, hour count, forecast and dispatch verdict (the engine; 254 tests, engine coverage 98.97 % statements / 95.46 % branches / 100 % functions and lines) | Approving each AD rule before it affects the fleet |
+| Every deadline, hour count, forecast and dispatch verdict (the engine; 261 tests in the repo, engine coverage 98.97 % statements / 95.46 % branches / 100 % functions and lines) | Approving each AD rule before it affects the fleet |
 | Each rule field's quote exists in the AD and matches its value (quote verifier) | Fixing or overriding fields the verifier fails |
 | Values in the AD that no field uses are flagged (coverage check) | Deciding whether a flagged value is an omission or acknowledging it with a note |
 | Rule shape (strict schema), and serial filters that would match nothing | Applicability the engine can't check (conditions notes, "may apply" matches) |
