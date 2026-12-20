@@ -10,7 +10,8 @@ import { evalKey } from '../eval/trigger';
 import type { ChatFn } from './llm';
 import { RetryableLlmError } from './llm';
 import { extractRule } from './pipeline';
-import { enqueueEval, enqueueExtraction, type EvalEvent, type ExtractEvent } from './queue';
+import { runTaskSync } from '../jira/jiraApi';
+import { enqueueEval, enqueueExtraction, type EvalEvent, type ExtractEvent, type TaskSyncEvent } from './queue';
 
 const RETRY_DELAY_SECONDS = 900;
 const MAX_ATTEMPTS = 8;
@@ -59,8 +60,13 @@ export async function runEvalExtraction(event: EvalEvent, chatFn: ChatFn): Promi
   }
 }
 
-export async function extractConsumer(event: { body: ExtractEvent | EvalEvent }): Promise<void> {
+export async function extractConsumer(event: { body: ExtractEvent | EvalEvent | TaskSyncEvent }): Promise<void> {
   const body = event.body;
+  if ('kind' in body && body.kind === 'tasks') {
+    const r = await runTaskSync(500_000);
+    console.log(`task sync: created ${r.created.length}, failed ${r.failed.length}, remaining ${r.remaining}${r.skippedReason ? `, skipped: ${r.skippedReason}` : ''}`);
+    return;
+  }
   if ('kind' in body && body.kind === 'eval') await runEvalExtraction(body, chat as unknown as ChatFn);
   else await runExtraction(body as ExtractEvent, chat as unknown as ChatFn);
 }

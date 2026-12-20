@@ -6,7 +6,9 @@ import {
   deleteDemoData, getSetting, getSettings, insertAdDocument, insertAircraft, insertCompliance, insertComponent, insertEvent,
   insertFlights, insertRule, putSetting, saveSettings, upsertDecision,
 } from '../db/repo';
+import type { DailyRunSummary } from '../../shared/contract';
 import { buildDemoData } from '../demo/data';
+import { DAILY_RUN_KEY } from '../triggers/daily';
 import { verifyRule } from '../extract/coverage';
 import { FEDREG_HOST } from '../fedreg/client';
 import { fedRegFetch } from '../fedreg/forgeFetch';
@@ -43,7 +45,7 @@ async function fedRegReachable(): Promise<boolean> {
 
 export const adminHandlers: Handlers<'getCapabilities' | 'getSettings' | 'saveSettings' | 'listProjects' | 'seedDemo' | 'resetDemo'> = {
   async getCapabilities() {
-    const [llm, fedReg, settings, seeded] = await Promise.all([llmAvailable(), fedRegReachable(), getSettings(), getSetting<{ at: string }>('demoSeeded')]);
+    const [llm, fedReg, settings, seeded, daily] = await Promise.all([llmAvailable(), fedRegReachable(), getSettings(), getSetting<{ at: string }>('demoSeeded'), getSetting<DailyRunSummary>(DAILY_RUN_KEY)]);
     return {
       llmAvailable: llm,
       fedRegReachable: fedReg,
@@ -51,6 +53,7 @@ export const adminHandlers: Handlers<'getCapabilities' | 'getSettings' | 'saveSe
       validatorInstalled: true,
       demoSeeded: seeded !== null,
       complianceProjectKey: settings.complianceProjectKey,
+      lastDailyRun: daily,
     };
   },
 

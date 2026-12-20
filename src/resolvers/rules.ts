@@ -7,7 +7,7 @@ import type { FieldVerification, RuleDetail, RuleSummary } from '../../shared/co
 import { parseRule } from '../../packages/engine/src';
 import { getAdDocument, insertAdDocument, insertRule, updateRuleRow } from '../db/repo';
 import { markHumanEdits } from '../extract/edits';
-import { enqueueExtraction } from '../extract/queue';
+import { enqueueExtraction, enqueueTaskSync } from '../extract/queue';
 import { coverageReport, readVerification, verifyRule } from '../extract/coverage';
 import { fetchDocument, FedRegError, searchAds } from '../fedreg/client';
 import { fedRegFetch } from '../fedreg/forgeFetch';
@@ -158,6 +158,8 @@ export const ruleHandlers: Handlers<'listRules' | 'getRule' | 'searchFedReg' | '
       throw new AppError('VALIDATION', `${failed.length} field${failed.length === 1 ? '' : 's'} failed verification (${failed.slice(0, 3).map((f) => f.path).join(', ')}${failed.length > 3 ? ', …' : ''}). Fix them, or approve with overrideFailed.`);
     }
     await updateRuleRow(r.id, { status: 'approved', approvedBy: caller.accountId, error: null });
+    // Create the Jira compliance tasks for this AD in the background (no-op without a compliance project).
+    await enqueueTaskSync().catch((e) => console.warn(`could not queue a task sync after approval: ${String(e)}`));
     return detail(r.id);
   },
 

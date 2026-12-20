@@ -10,6 +10,7 @@ import { componentHandlers } from './components';
 import { dispatchHandlers } from './dispatch';
 import { fleetHandlers } from './fleet';
 import { ruleHandlers } from './rules';
+import { taskHandlers } from './tasks';
 import type { Handlers } from './types';
 
 export const handlers: Handlers = {
@@ -18,6 +19,7 @@ export const handlers: Handlers = {
   ...componentHandlers,
   ...dispatchHandlers,
   ...ruleHandlers,
+  ...taskHandlers,
 };
 
 export function buildResolver() {

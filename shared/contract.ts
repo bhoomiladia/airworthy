@@ -29,6 +29,21 @@ export interface Capabilities {
   validatorInstalled: boolean;
   demoSeeded: boolean;
   complianceProjectKey: string | null;
+  /** ADDED (M4): the last daily job, or null if it has not run yet. */
+  lastDailyRun: DailyRunSummary | null;
+}
+
+/** ADDED (M4): what the daily trigger did. */
+export interface DailyRunSummary {
+  at: string;
+  /** Distinct component makes searched. */
+  makes: string[];
+  /** Federal Register documents imported (queued for extraction). */
+  imported: string[];
+  /** New ADs found but left for the next run (at most 5 imports a day, for the LLM quota). */
+  deferred: number;
+  tasks: TaskSyncResult | null;
+  errors: string[];
 }
 
 export interface Obligation {
@@ -252,6 +267,21 @@ export interface RuleDetail extends RuleSummary {
   matches: { componentId: string; componentLabel: string; result: 'yes' | 'unknown' }[];
 }
 
+/** ADDED (M4): result of creating Jira compliance tasks. */
+export interface TaskSyncResult {
+  /** Settings.complianceProjectKey at the time of the run. */
+  projectKey: string | null;
+  created: { issueKey: string; obligationId: string; summary: string }[];
+  /** Obligations that already have a task (never duplicated). */
+  alreadyTracked: number;
+  /** Create calls Jira refused; retried on the next run. */
+  failed: { obligationId: string; error: string }[];
+  /** Tasks still to create when the run stopped (time-boxed); a background run continues them. */
+  remaining: number;
+  /** Why nothing was created, e.g. no compliance project set or the app cannot create issues there. */
+  skippedReason: string | null;
+}
+
 export interface Settings {
   complianceProjectKey: string | null;
   autoApproveVerified: boolean;
@@ -328,6 +358,8 @@ export interface Contract {
   getSettings: [void, Settings];
   saveSettings: [Partial<Settings>, Settings];
   listProjects: [void, { key: string; name: string; companyManaged: boolean }[]];
+  /** ADDED (M4): create any missing Jira compliance tasks now (also runs after approveRule and daily). */
+  syncComplianceTasks: [void, TaskSyncResult];
   seedDemo: [void, { aircraft: number; components: number; rules: number }];
   resetDemo: [void, { removed: boolean }];
 }

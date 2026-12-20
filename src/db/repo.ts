@@ -309,3 +309,29 @@ export async function updateRuleRow(id: string, p: RulePatch): Promise<void> {
 export async function fillAdDocumentMeta(id: string, adNumber: string | null, effectiveDate: string | null): Promise<void> {
   await exec('UPDATE ad_document SET ad_number = COALESCE(ad_number, ?), effective_date = COALESCE(effective_date, ?) WHERE id = ?', adNumber, effectiveDate, id);
 }
+
+// ---------- compliance_task (idempotent Jira task creation) ----------
+export type TaskClaim = { componentId: string; ruleId: string; actionId: string; jiraIssueKey: string | null };
+
+export async function listTaskClaims(): Promise<TaskClaim[]> {
+  const rows = await query('SELECT component_id, rule_id, action_id, jira_issue_key FROM compliance_task');
+  return rows.map((r) => ({ componentId: str(r.component_id), ruleId: str(r.rule_id), actionId: str(r.action_id), jiraIssueKey: strOrNull(r.jira_issue_key) }));
+}
+
+/**
+ * Claim a (component, rule, action) before creating its Jira issue. INSERT IGNORE makes the claim atomic: false means
+ * another run already holds it, so no second issue is created. Claims survive resetDemo on purpose (demo ids are
+ * fixed, so a reseed would otherwise create duplicate issues).
+ */
+export async function claimTask(componentId: string, ruleId: string, actionId: string): Promise<boolean> {
+  return (await exec('INSERT IGNORE INTO compliance_task (component_id, rule_id, action_id, jira_issue_key) VALUES (?,?,?,NULL)', componentId, ruleId, actionId)) > 0;
+}
+
+export async function setTaskIssueKey(componentId: string, ruleId: string, actionId: string, key: string): Promise<void> {
+  await exec('UPDATE compliance_task SET jira_issue_key = ? WHERE component_id = ? AND rule_id = ? AND action_id = ?', key, componentId, ruleId, actionId);
+}
+
+/** Give a claim back when the Jira issue could not be created, so the next run retries. */
+export async function releaseTask(componentId: string, ruleId: string, actionId: string): Promise<void> {
+  await exec('DELETE FROM compliance_task WHERE component_id = ? AND rule_id = ? AND action_id = ? AND jira_issue_key IS NULL', componentId, ruleId, actionId);
+}

@@ -20,6 +20,9 @@ modules:
       description: Blocks the transition if the linked aircraft has overdue or
         expiring AD obligations.
       function: validator
+      projectTypes:
+        - company-managed
+        - team-managed
   scheduledTrigger:
     - key: airworthy-daily
       function: daily
