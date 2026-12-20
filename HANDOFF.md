@@ -1,7 +1,7 @@
 # HANDOFF.md — backend → frontend
 
-> Living document. **Current milestone: M3 complete (Federal Register search/import, LLM extraction queue, quote verifier, review resolvers, EVAL.md); M4 next (compliance tasks, workflow validator, daily trigger).** Last updated 2026-12-20.
-> The demo data is seeded on the dev site. Sections marked _(pending)_ are filled in at M4.
+> Living document. **Current milestone: M4 (compliance tasks, workflow validator, daily trigger) deployed; live task run pending a dedicated Jira project.** Last updated 2026-12-20.
+> The demo data is seeded on the dev site (state before the swap).
 
 ## 1. Status
 
@@ -33,7 +33,9 @@
 | `dispatchForIssue` | ✅ | Reads the issue's labels `asUser` (`aw-aircraft-N734AW`, `aw-hours-2.5`). Missing labels → `allowed: true` with a warning reason. |
 | `listRules`, `getRule`, `searchFedReg` | ✅ | `searchFedReg` sets `alreadyImported`. |
 | `importAd`, `updateRule`, `approveRule`, `rejectRule` | ✅ deployed; `importAd` + `rejectRule` live-verified, `updateRule` / `approveRule` unit-tested only | M3. `importAd` takes `{ frDocumentNumber }` (fetched from the Federal Register, cached by number) or `{ pastedText, title?, effectiveDate? }`, stores the AD and queues extraction; it returns at once. `updateRule` marks changed leaves `human`. `approveRule` refuses failed fields unless `overrideFailed: true`. `rejectRule` works from any state except queued/extracting. Unit-tested with a fake LLM. Live on the dev site: Federal Register import + extraction of AD 2013-21-02 and AD 2009-10-09 (§7), and rejecting earlier AD 2009-10-09 rules. `updateRule` / `approveRule` need a user (approvedBy = accountId), so their first live run is through the UI. |
-| Validator, daily trigger, Jira tasks | ❌ M4 | Validator is a no-op that allows. |
+| `syncComplianceTasks` (ADDED) | ✅ deployed, ⚠️ live run pending a project | Creates missing Jira compliance tasks now (15 s budget; the queue finishes the rest). Returns `TaskSyncResult`. Also runs in the background after `approveRule` and in the daily trigger. Without `complianceProjectKey` it creates nothing and says why (`skippedReason`). Unit-tested (idempotency, concurrent claims, refused creates, fields missing from the create screen, time budget). |
+| Workflow validator | ✅ deployed, handler live-verified | Live on the dev site with the real handler and database: N734AW after the swap, 7 h → blocked ("…interval would be exceeded by 1.0 h…"); 5 h → pass; N561AW → blocked (records gap); no `aw-aircraft-` label → pass; unreadable issue → blocked ("could not read the labels"). Not yet attached to a real Jira workflow (an admin step, §9). |
+| Daily trigger | ✅ deployed, live-verified | Run on the dev site: searched Lycoming and McCauley, nothing new in the last 14 days (newest Lycoming AD 2026-11-09), tasks skipped (no compliance project). Summary in `getCapabilities().lastDailyRun`. |
 
 ## 2. How to run
 
@@ -117,6 +119,20 @@ From BACKEND.md, after checking developer.atlassian.com (2026-12-20):
   - Demo AD 2010-04-05 (seeded rule) shows 3 paragraph warnings: (f)(1), (g)(1), (g)(2). They are honest: the rule models one combined initial threshold plus the 750 h repeat; (f)(1) gives the same answer but is not quoted, and the 50 h grace for previously inspected propellers in (g) is not modelled (the rule is stricter there, never looser).
 - Quote highlights (`quoteSpan`) now prefer the occurrence in the AD body: FAA preambles often repeat a rule sentence before the AD, and the highlight used to land there.
 - Internal, capture script only: `createAircraft` / `createComponent` accept `__devDemo: true` to mark rows as demo data (removed by `resetDemo`). Frontend: don't use it.
+
+**Contract additions in M4 (additive)**
+- `syncComplianceTasks: [void, TaskSyncResult]`. `TaskSyncResult = { projectKey, created: { issueKey, obligationId, summary }[], alreadyTracked, failed: { obligationId, error }[], remaining, skippedReason }`. Show `skippedReason` when set (e.g. "No compliance project is set…"); `remaining > 0` means a background run is finishing the rest.
+- `Capabilities.lastDailyRun: DailyRunSummary | null`, with `DailyRunSummary = { at, makes, imported, deferred, tasks: TaskSyncResult | null, errors }`.
+
+**Compliance tasks (M4)**
+- One Jira issue per (component × applicable action of an **approved** AD) whose status is ok, due soon or overdue. None for "Needs review" (`unknown`) or complied obligations.
+- Summary `AD 2010-04-05 (n) — Propeller 776120`. The body has the engine's status line, the action, the AD's own words (quoted), where the part is, and the due date. Due date = forecast date, or today when overdue; none for a spare with no calendar limit. Labels `airworthy` + `aw-aircraft-<REG>` (installed parts only). Issue type "Task" when the project has it. Description, due date and labels are sent only if the project's create screen has those fields.
+- Created **as the app**, most urgent first. Idempotent: `compliance_task` is claimed (INSERT IGNORE) before each create, so two runs never create the same issue; a refused create gives the claim back for the next run.
+- One issue per triple, ever: a recurring action keeps its first issue, and Airworthy tracks the cycles. Claims survive `resetDemo` (demo ids are fixed), so a reseed does not duplicate the demo issues.
+- When: after `approveRule` (background queue), daily, and on demand (`syncComplianceTasks`).
+
+**Daily trigger (M4)**
+- For each distinct component make: search the Federal Register, keep ADs published since the last run whose **title names the make**, import them oldest first (queued for extraction), at most **5 a run** (LLM quota). The rest wait for the next run. The first run looks back 14 days. Then it syncs compliance tasks.
 
 **Demo change**
 - The swap scene uses a spare **propeller**, not a spare engine. No engine AD among the fixtures or in the Federal Register search is confirmable by model + serial alone with a repeating hours interval. See §7.
@@ -219,7 +235,23 @@ I checked every fixture's title and applicability for transport-category terms. 
 
 Engines and propellers only (airframe candidates dropped per team decision). The team picks the final fixture set.
 
-## 9. Validator setup steps _(pending — M4)_
+## 9. Validator setup steps
+
+For the README and the Setup screen copy. The validator is a Forge **preview** module.
+
+1. **Choose a compliance project** (Airworthy → Settings → Compliance project). Compliance tasks are created there. The app must be able to create issues in it: in company-managed projects apps get this through the *atlassian-addons-project-access* role by default.
+2. **Open the booking workflow:** Jira settings → Work items → Workflows (company-managed), or Project settings → Workflow (team-managed). Use the **new workflow editor**: Forge function validators can only be added and edited there.
+3. **Select the dispatch transition** (e.g. "Scheduled → Dispatched"), open **Rules → Add rule → Validate details**, and choose **"Airworthy — aircraft must be airworthy"**. Save and publish the workflow.
+4. **Label bookings:** `aw-aircraft-<REG>` (e.g. `aw-aircraft-N734AW`) and `aw-hours-<N>` (e.g. `aw-hours-6.5`). Labels changed on the transition screen are used; otherwise the issue's stored labels.
+5. **Try it:** with the demo seeded and the swap done, transition a booking labelled `aw-aircraft-N734AW` `aw-hours-7` → blocked with the reason; `aw-hours-5` → allowed.
+
+Behaviour:
+- No `aw-aircraft-` label, or an aircraft that is not in Airworthy → **allowed** (unrelated issues in the same workflow never break).
+- Labelled and not airworthy → **blocked**, with the first one or two reasons ("+N more in Airworthy").
+- Labelled but Airworthy cannot check (cannot read the issue, database unavailable) → **blocked** with "could not check … Try again". An admin put the validator on this workflow on purpose, so an unchecked flight does not go through silently. If the app cannot read issues in the project, every labelled booking is blocked with that message.
+- No `aw-hours-` label → checked for 0 planned hours: only overdue items (and records gaps) block.
+- The manifest enables company-managed **and** team-managed projects (`projectTypes`).
+
 
 ## 10. Files the frontend agent owns
 `static/app/src/**`, `static/panel/src/**`, and their `package.json` / `vite.config.ts` / `index.html`. Do not edit `src/`, `packages/`, `shared/` or `manifest.yml`, apart from resource paths and UI module titles, without noting it here.
