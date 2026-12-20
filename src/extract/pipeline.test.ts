@@ -49,8 +49,18 @@ describe('extractRule', () => {
     expect(r.verification.every((v) => v.state === 'verified')).toBe(true);
     expect(r.usage).toEqual({ inputTokens: 9000, outputTokens: 1200 });
   });
-  it('auto-approves a fully verified rule with no conditions when the setting is on', async () => {
-    expect((await extractRule(input('2010-3113', { autoApproveVerified: true }), fakeChat(target('2010-3113')))).status).toBe('approved');
+  it('auto-approves a fully verified rule with no conditions and no coverage warnings when the setting is on', async () => {
+    const t = target('2013-17664');
+    for (const a of t.applicability) delete a.conditionsNote;
+    const r = await extractRule(input('2013-17664', { autoApproveVerified: true }), fakeChat(t));
+    expect(r.coverage).toEqual([]);
+    expect(r.status).toBe('approved');
+  });
+  it('coverage warnings stop auto-approval (demo AD: (f)(1), (g)(1), (g)(2) have no action of their own)', async () => {
+    const r = await extractRule(input('2010-3113', { autoApproveVerified: true }), fakeChat(target('2010-3113')));
+    expect(r.verification.every((v) => v.state === 'verified')).toBe(true);
+    expect(r.coverage.map((c) => c.value)).toEqual(['(f)(1)', '(g)(1)', '(g)(2)']);
+    expect(r.status).toBe('needs_review');
   });
   it('never auto-approves a rule with a conditionsNote', async () => {
     expect((await extractRule(input('2026-22785', { autoApproveVerified: true }), fakeChat(target('2026-22785')))).status).toBe('needs_review');

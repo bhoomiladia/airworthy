@@ -208,6 +208,26 @@ export interface FieldVerification {
   reason: string | null;
 }
 
+/**
+ * A value the AD states in its applicability or compliance paragraphs that no rule field uses: a likely omission
+ * (e.g. a serial range the extraction dropped). A review warning only: it never blocks approval, but it stops
+ * auto-approval.
+ */
+export interface CoverageWarning {
+  kind: 'number' | 'serialRange' | 'model' | 'paragraph';
+  /** As written in the AD: "50 hours", "170061 through 180501", "IO-470-D", or a paragraph that requires an
+   *  action no rule action covers: "(g)(2)". */
+  value: string;
+  /** Paragraph heading, e.g. "(c) Applicability". */
+  paragraph: string;
+  /** The AD line(s) around the value, whitespace collapsed. */
+  context: string;
+  /** Char offsets in adText (end exclusive), for highlighting. */
+  span: { start: number; end: number } | null;
+  /** "Value in AD not used by any field: …" */
+  reason: string;
+}
+
 export interface RuleSummary {
   id: string;
   adId: string;
@@ -216,6 +236,8 @@ export interface RuleSummary {
   status: RuleStatus;
   verifiedCount: number;
   failedCount: number;
+  /** Number of CoverageWarning entries (likely omissions). */
+  coverageWarningCount: number;
   matchedComponents: number;
   updatedAt: string;
   error: string | null;
@@ -224,6 +246,8 @@ export interface RuleSummary {
 export interface RuleDetail extends RuleSummary {
   rule: Rule | null;
   verification: FieldVerification[];
+  /** Values in the AD that no field uses; shown with the verification as review warnings. */
+  coverageWarnings: CoverageWarning[];
   adText: string;
   matches: { componentId: string; componentLabel: string; result: 'yes' | 'unknown' }[];
 }

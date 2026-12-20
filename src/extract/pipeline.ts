@@ -8,9 +8,10 @@
  * Quota and rate-limit errors throw RetryableLlmError so the queue can try again later.
  */
 import { parseRule, type Rule } from '../../packages/engine/src';
-import type { FieldVerification, RuleStatus } from '../../shared/contract';
+import type { CoverageWarning, FieldVerification, RuleStatus } from '../../shared/contract';
 import { isRetryable, markAsLlm, parseJsonObject, responseText, RetryableLlmError, type ChatFn } from './llm';
 import { buildMessages, LLM_MODEL } from './prompt';
+import { coverageReport } from './coverage';
 import { groundingReport } from './verify';
 
 export type ExtractionInput = {
@@ -27,6 +28,8 @@ export type ExtractionResult = {
   ruleJson: unknown | null;
   rule: Rule | null;
   verification: FieldVerification[];
+  /** Values in the AD that no field uses (likely omissions). Empty when there is no valid rule. */
+  coverage: CoverageWarning[];
   error: string | null;
   usage: { inputTokens: number | null; outputTokens: number | null };
   ms: number;
@@ -54,7 +57,7 @@ export async function extractRule(input: ExtractionInput, chat: ChatFn, now: () 
   };
   const llmError = (e: unknown) => {
     if (isRetryable(e)) throw new RetryableLlmError(e instanceof Error ? e.message : String(e));
-    return done({ status: 'failed', ruleJson: null, rule: null, verification: [], error: `The LLM call failed: ${e instanceof Error ? e.message : String(e)}`.slice(0, 500) }, usage);
+    return done({ status: 'failed', ruleJson: null, rule: null, verification: [], coverage: [], error: `The LLM call failed: ${e instanceof Error ? e.message : String(e)}`.slice(0, 500) }, usage);
   };
 
   let answer;
@@ -65,7 +68,7 @@ export async function extractRule(input: ExtractionInput, chat: ChatFn, now: () 
     return llmError(e);
   }
   if (answer.finish === 'length') {
-    return done({ status: 'needs_review', ruleJson: null, rule: null, verification: [], error: 'The model ran out of output space before finishing. Enter the rule by hand or retry.' }, usage);
+    return done({ status: 'needs_review', ruleJson: null, rule: null, verification: [], coverage: [], error: 'The model ran out of output space before finishing. Enter the rule by hand or retry.' }, usage);
   }
 
   // Parse and validate; on a JSON syntax error or a schema mismatch, make ONE repair call that quotes the problem.
@@ -92,7 +95,7 @@ export async function extractRule(input: ExtractionInput, chat: ChatFn, now: () 
     }
   }
   if (!result.ok) {
-    return done({ status: 'needs_review', ruleJson: result.json, rule: null, verification: [], error: `${result.problem} (after one repair attempt) Enter or fix the rule by hand.`.slice(0, 500) }, usage);
+    return done({ status: 'needs_review', ruleJson: result.json, rule: null, verification: [], coverage: [], error: `${result.problem} (after one repair attempt) Enter or fix the rule by hand.`.slice(0, 500) }, usage);
   }
 
   const rule = result.rule;
@@ -101,7 +104,9 @@ export async function extractRule(input: ExtractionInput, chat: ChatFn, now: () 
       ? { ...v, state: 'failed' as const, reason: `The Federal Register lists the effective date as ${input.knownEffectiveDate}.` }
       : v,
   );
+  const coverage = coverageReport(rule, input.adText);
   const allVerified = verification.every((v) => v.state === 'verified');
-  const status: RuleStatus = allVerified && !needsHuman(rule) && input.autoApproveVerified ? 'approved' : 'needs_review';
-  return done({ status, ruleJson: rule, rule, verification, error: null }, usage);
+  // Coverage warnings never block a human approval, but they do stop auto-approval: that is where an omission slips by.
+  const status: RuleStatus = allVerified && !coverage.length && !needsHuman(rule) && input.autoApproveVerified ? 'approved' : 'needs_review';
+  return done({ status, ruleJson: rule, rule, verification, coverage, error: null }, usage);
 }

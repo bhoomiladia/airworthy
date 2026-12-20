@@ -7,6 +7,7 @@
  */
 import { locateQuote, normalizeText, type Rule } from '../../packages/engine/src';
 import type { FieldVerification } from '../../shared/contract';
+import { adSections } from './sections';
 
 type Leaf = { path: string; value: unknown; quote: string | null; source: 'llm' | 'human' };
 
@@ -151,9 +152,23 @@ export function valueProblem(path: string, value: unknown, quote: string, adText
   return null; // free-text fields (description, notes, conditions): finding the quote is enough
 }
 
+/**
+ * Where a quote is in the AD, preferring the regulatory text over the preamble: FAA preambles often repeat the
+ * rule's sentences ("Within every 100 operating hours TIS…") in their discussion before the AD itself.
+ */
+export function locateInAd(adText: string, quote: string): { start: number; end: number } | null {
+  const body = adSections(adText);
+  if (body.foundBody) {
+    const part = body.parts[body.parts.length - 1]!;
+    const inBody = locateQuote(adText.slice(part.start), quote);
+    if (inBody) return { start: inBody.start + part.start, end: inBody.end + part.start };
+  }
+  return locateQuote(adText, quote);
+}
+
 export function groundingReport(rule: Rule, adText: string): FieldVerification[] {
   return groundedLeaves(rule).map(({ path, value, quote, source }) => {
-    const span = quote ? locateQuote(adText, quote) : null;
+    const span = quote ? locateInAd(adText, quote) : null;
     if (source === 'human') return { path, state: 'human', quote, quoteSpan: span, reason: null };
     if (!quote) return { path, state: 'failed', quote, quoteSpan: null, reason: 'No quote from the AD text.' };
     if (!span) return { path, state: 'failed', quote, quoteSpan: null, reason: 'Quote not found in the AD text.' };

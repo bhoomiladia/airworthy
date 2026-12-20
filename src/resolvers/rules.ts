@@ -8,7 +8,7 @@ import { parseRule } from '../../packages/engine/src';
 import { getAdDocument, insertAdDocument, insertRule, updateRuleRow } from '../db/repo';
 import { markHumanEdits } from '../extract/edits';
 import { enqueueExtraction } from '../extract/queue';
-import { groundingReport } from '../extract/verify';
+import { coverageReport, readVerification, verifyRule } from '../extract/coverage';
 import { fetchDocument, FedRegError, searchAds } from '../fedreg/client';
 import { fedRegFetch } from '../fedreg/forgeFetch';
 import { AppError } from '../service/errors';
@@ -19,7 +19,7 @@ import type { Handlers } from './types';
 const ruleStatus = z.enum(['queued', 'extracting', 'needs_review', 'approved', 'rejected', 'failed']);
 
 function verification(v: unknown): FieldVerification[] {
-  return Array.isArray(v) ? (v as FieldVerification[]) : [];
+  return readVerification(v).fields;
 }
 
 function summary(ctx: Ctx, ruleId: string): RuleSummary {
@@ -34,6 +34,7 @@ function summary(ctx: Ctx, ruleId: string): RuleSummary {
     status: r.status,
     verifiedCount: v.filter((x) => x.state === 'verified' || x.state === 'human').length,
     failedCount: v.filter((x) => x.state === 'failed').length,
+    coverageWarningCount: readVerification(r.verificationJson).coverage?.length ?? 0,
     matchedComponents: ruleMatches(ctx, r.id).length,
     updatedAt: r.updatedAt,
     error: r.error,
@@ -44,7 +45,11 @@ async function detail(ruleId: string): Promise<RuleDetail> {
   const ctx = await loadCtx();
   const r = ruleRec(ctx, ruleId);
   const doc = await getAdDocument(r.adId);
-  return { ...summary(ctx, r.id), rule: r.rule, verification: verification(r.verificationJson), adText: doc?.rawText ?? '', matches: ruleMatches(ctx, r.id) };
+  const stored = readVerification(r.verificationJson);
+  const adText = doc?.rawText ?? '';
+  // Rows stored before the coverage check: compute it now (pure, from the rule and the AD text).
+  const coverageWarnings = stored.coverage ?? (r.rule && adText ? coverageReport(r.rule, adText) : []);
+  return { ...summary(ctx, r.id), coverageWarningCount: coverageWarnings.length, rule: r.rule, verification: stored.fields, coverageWarnings, adText, matches: ruleMatches(ctx, r.id) };
 }
 
 /** Create a queued rule for an AD document and start extraction. */
@@ -132,7 +137,7 @@ export const ruleHandlers: Handlers<'listRules' | 'getRule' | 'searchFedReg' | '
     if (!parsed.ok) throw new AppError('VALIDATION', `The rule does not match the schema: ${parsed.issues.slice(0, 5).join('; ')}`);
     const rule = markHumanEdits(r.rule, parsed.rule);
     const doc = await getAdDocument(r.adId);
-    await updateRuleRow(r.id, { status: 'needs_review', ruleJson: rule, verificationJson: groundingReport(rule, doc?.rawText ?? ''), error: null });
+    await updateRuleRow(r.id, { status: 'needs_review', ruleJson: rule, verificationJson: verifyRule(rule, doc?.rawText ?? ''), error: null });
     return detail(r.id);
   },
 

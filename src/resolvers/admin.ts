@@ -7,7 +7,7 @@ import {
   insertFlights, insertRule, putSetting, saveSettings, upsertDecision,
 } from '../db/repo';
 import { buildDemoData } from '../demo/data';
-import { groundingReport } from '../extract/verify';
+import { verifyRule } from '../extract/coverage';
 import { FEDREG_HOST } from '../fedreg/client';
 import { fedRegFetch } from '../fedreg/forgeFetch';
 import { today } from '../service/clock';
@@ -101,7 +101,7 @@ export const adminHandlers: Handlers<'getCapabilities' | 'getSettings' | 'saveSe
     }
     for (const r of d.rules) {
       const adText = d.docs.find((x) => x.id === r.adId)!.rawText;
-      await insertRule({ id: r.id, adId: r.adId, status: 'approved', ruleJson: r.rule, verificationJson: groundingReport(r.rule, adText), approvedBy: caller.accountId, isDemo: true });
+      await insertRule({ id: r.id, adId: r.adId, status: 'approved', ruleJson: r.rule, verificationJson: verifyRule(r.rule, adText), approvedBy: caller.accountId, isDemo: true });
     }
     for (const c of d.compliance) await insertCompliance(c);
     for (const x of d.decisions) await upsertDecision({ ...x, decidedAt: '' });

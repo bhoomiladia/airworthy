@@ -27,10 +27,10 @@ export async function runExtraction(event: ExtractEvent, chatFn: ChatFn): Promis
   const settings = await getSettings();
   try {
     const r = await extractRule({ adText: doc.rawText, title: doc.title, frDocumentNumber: doc.frDocumentNumber, knownEffectiveDate: doc.effectiveDate, autoApproveVerified: settings.autoApproveVerified }, chatFn);
-    await updateRuleRow(rule.id, { status: r.status, ruleJson: r.ruleJson, verificationJson: r.verification, error: r.error, ...(r.status === 'approved' ? { approvedBy: 'auto-approved (all fields verified)' } : {}) });
+    await updateRuleRow(rule.id, { status: r.status, ruleJson: r.ruleJson, verificationJson: { fields: r.verification, coverage: r.coverage }, error: r.error, ...(r.status === 'approved' ? { approvedBy: 'auto-approved (all fields verified)' } : {}) });
     if (r.rule) await fillAdDocumentMeta(doc.id, r.rule.adNumber.value, r.rule.effectiveDate.value);
     const failed = r.verification.filter((v) => v.state === 'failed').length;
-    console.log(`extraction ${rule.id}: ${r.status} in ${r.ms} ms, ${r.verification.length - failed}/${r.verification.length} verified, tokens in ${r.usage.inputTokens} out ${r.usage.outputTokens}`);
+    console.log(`extraction ${rule.id}: ${r.status} in ${r.ms} ms, ${r.verification.length - failed}/${r.verification.length} verified, ${r.coverage.length} coverage warnings, tokens in ${r.usage.inputTokens} out ${r.usage.outputTokens}`);
   } catch (e) {
     if (e instanceof RetryableLlmError && event.attempt + 1 < MAX_ATTEMPTS) {
       await updateRuleRow(rule.id, { status: 'queued', error: `LLM usage limit reached; retrying in ${RETRY_DELAY_SECONDS / 60} minutes (attempt ${event.attempt + 2} of ${MAX_ATTEMPTS}).` });
@@ -48,7 +48,7 @@ export async function runEvalExtraction(event: EvalEvent, chatFn: ChatFn): Promi
   if (!input) return;
   try {
     const r = await extractRule({ adText: input.text, title: input.title, frDocumentNumber: input.frDocumentNumber, knownEffectiveDate: input.effectiveDate, autoApproveVerified: false }, chatFn);
-    await putSetting(evalKey('out', event.evalId), { status: r.status, rule: r.ruleJson, verification: r.verification.map(({ path, state, reason }) => ({ path, state, reason })), error: r.error, usage: r.usage, ms: r.ms, attempts: event.attempt + 1 });
+    await putSetting(evalKey('out', event.evalId), { status: r.status, rule: r.ruleJson, verification: r.verification.map(({ path, state, reason }) => ({ path, state, reason })), coverage: r.coverage.map(({ kind, value, paragraph }) => ({ kind, value, paragraph })), error: r.error, usage: r.usage, ms: r.ms, attempts: event.attempt + 1 });
     console.log(`eval ${event.evalId}: ${r.status} in ${r.ms} ms, tokens in ${r.usage.inputTokens} out ${r.usage.outputTokens}`);
   } catch (e) {
     if (e instanceof RetryableLlmError && event.attempt + 1 < MAX_ATTEMPTS) {
