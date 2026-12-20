@@ -1,0 +1,93 @@
+{
+  "frDocumentNumber": "E8-14312",
+  "notes": "Demo anchor: recurring 50 h / 12 months, whichever first. Propeller hub suffix filter.",
+  "author": "draft by backend agent from the AD text",
+  "verifiedBy": null,
+  "rule": {
+    "adNumber": {
+      "value": "2008-13-28",
+      "quote": "2008-13-28 Hartzell Propeller Inc.: Amendment 39-15591",
+      "source": "human"
+    },
+    "effectiveDate": {
+      "value": "2008-07-17",
+      "quote": "This airworthiness directive (AD) becomes effective July 17, 2008.",
+      "source": "human"
+    },
+    "applicability": [
+      {
+        "componentKind": "propeller",
+        "make": {
+          "value": "HARTZELL",
+          "quote": "This AD applies to Hartzell Propeller Inc.",
+          "source": "human"
+        },
+        "models": {
+          "value": [
+            "()HC-()(2,3)Y(K,R)-2"
+          ],
+          "quote": "left-hand rotating ( )HC-( )(2,3)Y(K,R)-2 two- and three-bladed, aluminum hub, ``compact'' series propellers",
+          "source": "human"
+        },
+        "serials": {
+          "value": {
+            "ranges": [],
+            "list": [],
+            "allSerials": true,
+            "suffixIn": [
+              ""
+            ]
+          },
+          "quote": "with hubs having a non-suffix serial number (SN)",
+          "source": "human"
+        },
+        "conditionsNote": {
+          "value": "Only hubs with lubrication holes located on the shoulder of the hub blade socket; left-hand rotating only.",
+          "quote": "lubrication holes located on the shoulder of the hub blade socket",
+          "source": "human"
+        }
+      }
+    ],
+    "actions": [
+      {
+        "id": "g",
+        "description": {
+          "value": "Initial eddy current inspection (ECI) of the area around the lubrication holes of the hub blade sockets.",
+          "quote": "perform an initial ECI of the area around the lubrication holes of the hub blade sockets",
+          "source": "human"
+        },
+        "initial": {
+          "value": {
+            "thresholds": [
+              {
+                "kind": "hoursAfterEffective",
+                "hours": 50
+              },
+              {
+                "kind": "monthsAfterEffective",
+                "months": 12
+              }
+            ],
+            "logic": "first"
+          },
+          "quote": "Within 50 hours time-in-service (TIS) or 12 months after the effective date of this AD, whichever occurs first",
+          "source": "human"
+        },
+        "repeat": {
+          "value": {
+            "hours": 50,
+            "months": 12,
+            "logic": "first"
+          },
+          "quote": "At repetitive intervals not to exceed 50 hours TIS or 12 months from the previous ECI, whichever occurs first",
+          "source": "human"
+        },
+        "terminatingActionNote": {
+          "value": "Optional: replace the non-suffix SN hub with a hub identified by an \"A\" or \"B\" suffix letter.",
+          "quote": "As optional terminating action to the repetitive ECIs required by this AD, replace the non-suffix SN propeller hub with a propeller hub identified by an ``A'' or ``B'' suffix letter in the propeller hub SN.",
+          "source": "human"
+        }
+      }
+    ]
+  }
+}

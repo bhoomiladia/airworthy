@@ -1,0 +1,38 @@
+{
+  "name": "airworthy",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Airworthy: part-level FAA Airworthiness Directive tracking for Jira (Forge)",
+  "license": "MIT",
+  "workspaces": [
+    "packages/engine",
+    "static/app",
+    "static/panel"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "test:cov": "vitest run --coverage",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build:ui": "npm run build -w static/app && npm run build -w static/panel",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "forge": "forge"
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.1",
+    "@forge/events": "^3.0.13",
+    "@forge/llm": "^1.1.2",
+    "@forge/resolver": "^2.0.2",
+    "@forge/sql": "^4.0.13",
+    "date-fns": "^4.4.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@forge/cli": "^14.2.0",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

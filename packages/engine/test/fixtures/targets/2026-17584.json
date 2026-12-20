@@ -1,0 +1,255 @@
+{
+  "frDocumentNumber": "2026-17584",
+  "notes": "Superseded by AD 2026-22-13. Complex conditional compliance times.",
+  "author": "draft by backend agent from the AD text",
+  "verifiedBy": null,
+  "rule": {
+    "adNumber": {
+      "value": "2026-17-10",
+      "quote": "AD 2026-17-10",
+      "source": "human"
+    },
+    "effectiveDate": {
+      "value": "2026-09-14",
+      "quote": "This airworthiness directive (AD) is effective September 14, 2026.",
+      "source": "human"
+    },
+    "applicability": [
+      {
+        "componentKind": "engine",
+        "make": {
+          "value": "LYCOMING",
+          "quote": "This AD applies to Lycoming Engines Model",
+          "source": "human"
+        },
+        "models": {
+          "value": [
+            "O-235",
+            "O-235-A",
+            "O-235-AP",
+            "O-235-B",
+            "O-235-BP",
+            "O-235-C",
+            "O-235-C1",
+            "O-235-C1A",
+            "O-235-C1B",
+            "O-235-C1C",
+            "O-235-C2A",
+            "O-235-C2B",
+            "O-235-C2C",
+            "O-235-E1",
+            "O-235-E1B",
+            "O-235-E2A",
+            "O-235-E2B",
+            "O-235-F1",
+            "O-235-F1B",
+            "O-235-F2A",
+            "O-235-F2B",
+            "O-235-G1",
+            "O-235-G1B",
+            "O-235-G2A",
+            "O-235-G2B",
+            "O-235-H2C",
+            "O-235-J2A",
+            "O-235-J2B",
+            "O-235-K2A",
+            "O-235-K2B",
+            "O-235-K2C",
+            "O-235-L2A",
+            "O-235-L2C",
+            "O-235-M1",
+            "O-235-M2C",
+            "O-235-M3C",
+            "O-235-N2A",
+            "O-235-N2C",
+            "O-235-P1",
+            "O-235-P2A",
+            "O-235-P2C",
+            "O-235-P3C",
+            "O-540-A1A",
+            "O-540-A1A5",
+            "O-540-A1B5",
+            "O-540-A1C5",
+            "O-540-A1D",
+            "O-540-A1D5",
+            "O-540-A2B",
+            "O-540-A3D5",
+            "O-540-A4A5",
+            "O-540-A4B5",
+            "O-540-A4C5",
+            "O-540-A4D5",
+            "O-540-A4E5",
+            "O-540-B1A5",
+            "O-540-B1B5",
+            "O-540-B1D5",
+            "O-540-B2A5",
+            "O-540-B2B5",
+            "O-540-B2C5",
+            "O-540-B4A5",
+            "O-540-B4B5",
+            "O-540-D1A5",
+            "O-540-E4A5",
+            "O-540-E4B5",
+            "O-540-E4C5",
+            "O-540-F1A5",
+            "O-540-F1B5",
+            "O-540-G1A5",
+            "O-540-G2A5",
+            "O-540-H1A5",
+            "O-540-H1A5D",
+            "O-540-H1B5D",
+            "O-540-H2A5",
+            "O-540-H2A5D",
+            "O-540-H2B5D",
+            "O-540-J1A5D",
+            "O-540-J1B5D",
+            "O-540-J1C5D",
+            "O-540-J1D5D",
+            "O-540-J2A5D",
+            "O-540-J2B5D",
+            "O-540-J2C5D",
+            "O-540-J2D5D",
+            "O-540-J3A5",
+            "O-540-J3A5D",
+            "O-540-J3C5D",
+            "O-540-L3C5D",
+            "IO-540-A1A5",
+            "IO-540-AA1A5",
+            "IO-540-AA1B5",
+            "IO-540-AB1A5",
+            "IO-540-AE1A5",
+            "IO-540-AC1A5",
+            "IO-540-AF1A5",
+            "IO-540-B1B5",
+            "IO-540-AG1A5",
+            "IO-540-B1A5",
+            "IO-540-B1C5",
+            "IO-540-C1B5",
+            "IO-540-C1C5",
+            "IO-540-C2C",
+            "IO-540-C4B5",
+            "IO-540-C4B5D",
+            "IO-540-C4C5",
+            "IO-540-C4D5",
+            "IO-540-C4D5D",
+            "IO-540-D4A5",
+            "IO-540-D4B5",
+            "IO-540-D4C5",
+            "IO-540-E1A5",
+            "IO-540-E1B5",
+            "IO-540-E1C5",
+            "IO-540-G1A5",
+            "IO-540-G1B5",
+            "IO-540-G1C5",
+            "IO-540-G1D5",
+            "IO-540-G1E5",
+            "IO-540-G1F5",
+            "IO-540-J4A5",
+            "IO-540-K1A5",
+            "IO-540-K1A5D",
+            "IO-540-K1B5",
+            "IO-540-K1B5D",
+            "IO-540-K1C5",
+            "IO-540-K1D5",
+            "IO-540-K1E5",
+            "IO-540-K1E5D",
+            "IO-540-K1F5",
+            "IO-540-K1F5D",
+            "IO-540-K1G5",
+            "IO-540-K1G5D",
+            "IO-540-K1H5",
+            "IO-540-K1J5",
+            "IO-540-K1J5D",
+            "IO-540-K1K5",
+            "IO-540-K2A5",
+            "IO-540-L1A5",
+            "IO-540-L1A5D",
+            "IO-540-L1B5D",
+            "IO-540-L1C5",
+            "IO-540-M1A5",
+            "IO-540-M1A5D",
+            "IO-540-M1B5D",
+            "IO-540-M1C5",
+            "IO-540-M2A5D",
+            "IO-540-N1A5",
+            "IO-540-P1A5",
+            "IO-540-R1A5",
+            "IO-540-S1A5",
+            "IO-540-T4A5D",
+            "IO-540-T4B5",
+            "IO-540-T4B5D",
+            "IO-540-T4C5D",
+            "IO-540-U1A5D",
+            "IO-540-U1B5D",
+            "IO-540-V4A5",
+            "IO-540-V4A5D",
+            "IO-540-W1A5",
+            "IO-540-W1A5D",
+            "IO-540-W3A5D"
+          ],
+          "quote": "Lycoming Engines Model O-235, -A, -AP, -B, - BP, -C, -C1, -C1A, -C1B, -C1C, -C2A, -C2B, -C2C, -E1, -E1B, -E2A, - E2B, -F1, -F1B, -F2A, -F2B, -G1, -G1B, O-235-G2A, O-235-G2B, O-235- H2C, O-235-J2A, O-235-J2B, O-235-K2A, O-235-K2B, -K2C, -L2A, -L2C, - M1, -M2C, -M3C, -N2A, -N2C, -P1, -P2A, -P2C, and -P3C; O-540-A1A, - A1A5, -A1B5, -A1C5, -A1D, -A1D5, -A2B, -A3D5, -A4A5, -A4B5, -A4C5, - A4D5, -A4E5, -B1A5, -B1B5, -B1D5, -B2A5, -B2B5, -B2C5, -B4A5, -B4B5, -D1A5, -E4A5, -E4B5, -E4C5, -F1A5, -F1B5, -G1A5, -G2A5, -H1A5, - H1A5D, -H1B5D, -H2A5, -H2A5D, -H2B5D, -J1A5D, -J1B5D, -J1C5D, - J1D5D, -J2A5D, -J2B5D, -J2C5D, -J2D5D, -J3A5, -J3A5D, -J3C5D, and - L3C5D; IO-540-A1A5, -AA1A5, -AA1B5, -AB1A5, -AE1A5, -AC1A5, -AF1A5, -B1B5, -AG1A5, -B1A5, -B1C5, -C1B5, -C1C5, -C2C, -C4B5, -C4B5D, - C4C5, -C4D5, -C4D5D, -D4A5, -D4B5, -D4C5, -E1A5, -E1B5, -E1C5, - G1A5, -G1B5, -G1C5, -G1D5, -G1E5, -G1F5, -J4A5, -K1A5, -K1A5D, - K1B5, -K1B5D, -K1C5, -K1D5, -K1E5, -K1E5D, -K1F5, -K1F5D, -K1G5, - K1G5D, -K1H5, -K1J5, -K1J5D, -K1K5, -K2A5, -L1A5, -L1A5D, -L1B5D, - L1C5, -M1A5, -M1A5D, -M1B5D, -M1C5, -M2A5D, -N1A5, -P1A5, -R1A5, - S1A5, -T4A5D, -T4B5, -T4B5D, -T4C5D, -U1A5D, -U1B5D, -V4A5, -V4A5D, -W1A5, -W1A5D, and -W3A5D engines",
+          "source": "human"
+        },
+        "conditionsNote": {
+          "value": "Only engines with a serial number in Table 2 or Table 3 of Lycoming MSB 667A and an installed piston pin P/N LW-13445 produced between January 7, 2021 and December 15, 2025 (or production date unknown).",
+          "quote": "with a serial number listed in Table 2 or Table 3 of Lycoming Mandatory Service Bulletin No. (MSB) 667A",
+          "source": "human"
+        }
+      }
+    ],
+    "actions": [
+      {
+        "id": "h1",
+        "description": {
+          "value": "Oil change and visual inspection of the oil filter, oil pressure screen and oil suction screen for metal particulates.",
+          "quote": "perform an oil change and visual inspection of the engine oil filter, oil pressure screen, and oil suction screen for metal particulates",
+          "source": "human"
+        },
+        "initial": {
+          "value": {
+            "thresholds": [
+              {
+                "kind": "hoursAfterEffective",
+                "hours": 5
+              }
+            ],
+            "logic": "first"
+          },
+          "quote": "within 5 hours TIS after the effective date of this AD",
+          "source": "human"
+        },
+        "condition": {
+          "value": "Table 3 engines with more than 150 h TIS since pin installation: before further flight. Others: within 5 h TIS only if no oil change in the last 10 h TIS.",
+          "quote": "if an oil change has not been performed within the last 10 hours TIS, then within 5 hours TIS after the effective date of this AD.",
+          "source": "human"
+        }
+      },
+      {
+        "id": "h2",
+        "description": {
+          "value": "Replace any affected piston pin with a part eligible for installation.",
+          "quote": "replace any affected piston pin with a part eligible for installation in accordance with the Required Action of Lycoming MSB 667A",
+          "source": "human"
+        },
+        "initial": {
+          "value": {
+            "thresholds": [
+              {
+                "kind": "hoursAfterEffective",
+                "hours": 25
+              }
+            ],
+            "logic": "first"
+          },
+          "quote": "within 25 hours TIS after the effective date of this AD",
+          "source": "human"
+        },
+        "condition": {
+          "value": "Compliance time depends on the (h)(1) inspection result and MSB 667A table: before further flight if particulates found; 25 h TIS / 150 h since pin installation for Table 3; next cylinder removal or overhaul for Table 2.",
+          "quote": "At the applicable compliance time required in paragraph (h)(2)(i), (ii), or (iii) of this AD",
+          "source": "human"
+        }
+      }
+    ]
+  }
+}

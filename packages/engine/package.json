@@ -1,0 +1,8 @@
+{
+  "name": "@airworthy/engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "dependencies": { "zod": "^3.25.0", "date-fns": "^4.1.0" }
+}

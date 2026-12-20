@@ -1,0 +1,65 @@
+{
+  "frDocumentNumber": "2013-17664",
+  "notes": "One-time, 12 months. Part-number condition.",
+  "author": "draft by backend agent from the AD text",
+  "verifiedBy": null,
+  "rule": {
+    "adNumber": {
+      "value": "2013-15-04",
+      "quote": "AD 2013-15-04",
+      "source": "human"
+    },
+    "effectiveDate": {
+      "value": "2013-08-30",
+      "quote": "This AD is effective August 30, 2013.",
+      "source": "human"
+    },
+    "applicability": [
+      {
+        "componentKind": "propeller",
+        "make": {
+          "value": "HARTZELL",
+          "quote": "This AD applies to Hartzell Propeller, Inc.",
+          "source": "human"
+        },
+        "models": {
+          "value": [
+            "HC-(1,D)2(X,V,MV)20-7",
+            "HC-(1,D)2(X,V,MV)20-8",
+            "HC-(1,D)3(X,V,MV)20-8"
+          ],
+          "quote": "propeller models HC- (1,D)2(X,V,MV)20-7, HC-(1,D)2(X,V,MV)20-8, and HC-(1,D)3(X,V,MV)20-8",
+          "source": "human"
+        },
+        "conditionsNote": {
+          "value": "Only propellers with hydraulic bladder diaphragm P/N B-119-2, without tab, installed.",
+          "quote": "with a propeller hydraulic bladder diaphragm, part number (P/N) B- 119-2, without tab, installed.",
+          "source": "human"
+        }
+      }
+    ],
+    "actions": [
+      {
+        "id": "f",
+        "description": {
+          "value": "Remove the bladder diaphragm P/N B-119-2 without tab from service and install the redesigned diaphragm with tab.",
+          "quote": "remove from service the propeller hydraulic bladder diaphragm, P/N B-119-2, without tab.",
+          "source": "human"
+        },
+        "initial": {
+          "value": {
+            "thresholds": [
+              {
+                "kind": "monthsAfterEffective",
+                "months": 12
+              }
+            ],
+            "logic": "first"
+          },
+          "quote": "Within 12 months after the effective date of this AD",
+          "source": "human"
+        }
+      }
+    ]
+  }
+}

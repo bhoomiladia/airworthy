@@ -1,0 +1,89 @@
+{
+  "frDocumentNumber": "E9-25290",
+  "notes": "Demo anchor for the part-swap scene: recurring every 100 h after the last ECI.",
+  "author": "draft by backend agent from the AD text",
+  "verifiedBy": null,
+  "rule": {
+    "adNumber": {
+      "value": "2009-22-03",
+      "quote": "2009-22-03 Hartzell Propeller Inc.: Amendment 39-16054",
+      "source": "human"
+    },
+    "effectiveDate": {
+      "value": "2009-11-12",
+      "quote": "This airworthiness directive (AD) becomes effective November 12, 2009.",
+      "source": "human"
+    },
+    "applicability": [
+      {
+        "componentKind": "propeller",
+        "make": {
+          "value": "HARTZELL",
+          "quote": "This AD applies to Hartzell Propeller Inc.",
+          "source": "human"
+        },
+        "models": {
+          "value": [
+            "()HC-()2Y(K,R)-()"
+          ],
+          "quote": "()HC-()2Y(K,R)-() series propellers",
+          "source": "human"
+        },
+        "serials": {
+          "value": {
+            "ranges": [],
+            "list": [],
+            "allSerials": true,
+            "suffixIn": [
+              "",
+              "E"
+            ]
+          },
+          "quote": "non-suffix serial number (SN) propeller hubs and propeller hubs suffix SN letter ``E''",
+          "source": "human"
+        },
+        "conditionsNote": {
+          "value": "Only when installed on Lycoming O-, IO-, LO-, LIO-, TO-, LTO-, AIO-, AEIO-, and TIO-360 series engines; not aerobatic or agricultural aircraft, PA-32 with 300 hp+ Lycoming 540, or BN-2 with Lycoming 540 (paragraph (f)).",
+          "quote": "installed on Lycoming O-, IO-, LO-, LIO-, TO-, LTO-, AIO-, AEIO-, and TIO-360 series reciprocating engines",
+          "source": "human"
+        }
+      }
+    ],
+    "actions": [
+      {
+        "id": "i",
+        "description": {
+          "value": "Initial eddy current inspection (ECI) of the front cylinder half of the propeller hub for cracks.",
+          "quote": "perform an initial ECI of the front cylinder half of the propeller hub for cracks",
+          "source": "human"
+        },
+        "initial": {
+          "value": {
+            "thresholds": [
+              {
+                "kind": "hoursAfterEffective",
+                "hours": 50
+              }
+            ],
+            "logic": "first"
+          },
+          "quote": "Within 50 operating hours time-in-service (TIS) after the effective date of this AD",
+          "source": "human"
+        },
+        "repeat": {
+          "value": {
+            "hours": 100,
+            "logic": "first"
+          },
+          "quote": "Within every 100 operating hours TIS after the last propeller hub ECI",
+          "source": "human"
+        },
+        "terminatingActionNote": {
+          "value": "Optional: replace the non-suffix SN hub with an \"A\" or \"B\" suffix hub (with exceptions in (p)(2)).",
+          "quote": "As optional terminating action to the repetitive ECIs required by this AD",
+          "source": "human"
+        }
+      }
+    ]
+  }
+}

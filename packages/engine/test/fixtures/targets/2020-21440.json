@@ -1,0 +1,118 @@
+{
+  "frDocumentNumber": "2020-21440",
+  "notes": "Explicit serial range 170061-180501 with SB-table excludes.",
+  "author": "draft by backend agent from the AD text",
+  "verifiedBy": null,
+  "rule": {
+    "adNumber": {
+      "value": "2020-19-06",
+      "quote": "AD 2020-19-06",
+      "source": "human"
+    },
+    "effectiveDate": {
+      "value": "2020-11-03",
+      "quote": "This AD is effective November 3, 2020.",
+      "source": "human"
+    },
+    "applicability": [
+      {
+        "componentKind": "appliance",
+        "make": {
+          "value": "MCCAULEY",
+          "quote": "This AD applies to the McCauley Propeller Systems (McCauley) governors",
+          "source": "human"
+        },
+        "models": {
+          "value": [
+            "*"
+          ],
+          "quote": "Models listed in table 2 of McCauley Alert Service Bulletin No. ASB273C",
+          "source": "human"
+        },
+        "serials": {
+          "value": {
+            "ranges": [
+              {
+                "from": "170061",
+                "to": "180501"
+              }
+            ],
+            "list": [],
+            "allSerials": false
+          },
+          "quote": "with a serial number from 170061 through 180501",
+          "source": "human"
+        },
+        "excludes": {
+          "value": {
+            "ranges": [],
+            "list": []
+          },
+          "quote": "excluding the serial numbers listed in table 1 of McCauley ASB273C",
+          "source": "human"
+        },
+        "conditionsNote": {
+          "value": "Models are those in table 2 of McCauley ASB273C; serial numbers in table 1 of ASB273C are excluded.",
+          "quote": "excluding the serial numbers listed in table 1 of McCauley ASB273C",
+          "source": "human"
+        }
+      },
+      {
+        "componentKind": "appliance",
+        "make": {
+          "value": "MCCAULEY",
+          "quote": "This AD applies to the McCauley Propeller Systems (McCauley) governors",
+          "source": "human"
+        },
+        "models": {
+          "value": [
+            "*"
+          ],
+          "quote": "Models listed in table 2 of McCauley ASB273C, with any serial number",
+          "source": "human"
+        },
+        "serials": {
+          "value": {
+            "ranges": [],
+            "list": [],
+            "allSerials": true
+          },
+          "quote": "with any serial number",
+          "source": "human"
+        },
+        "conditionsNote": {
+          "value": "Any serial number with an installation date after January 31, 2017, or an installation date that cannot be determined.",
+          "quote": "that have an installation date after January 31, 2017, or an installation date that cannot be determined.",
+          "source": "human"
+        }
+      }
+    ],
+    "actions": [
+      {
+        "id": "f",
+        "description": {
+          "value": "Replace the governor with a governor eligible for installation (no idler gear bearing marked \"BA 59\").",
+          "quote": "replace the governor with a governor eligible for installation.",
+          "source": "human"
+        },
+        "initial": {
+          "value": {
+            "thresholds": [
+              {
+                "kind": "hoursAfterEffective",
+                "hours": 50
+              },
+              {
+                "kind": "monthsAfterEffective",
+                "months": 24
+              }
+            ],
+            "logic": "first"
+          },
+          "quote": "within 50 hours time-in-service after the effective date of this AD or within 24 months after the effective date of this AD, whichever occurs first",
+          "source": "human"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "frDocumentNumber": "2023-20445",
+  "notes": "50 h or next oil change (event threshold).",
+  "author": "draft by backend agent from the AD text",
+  "verifiedBy": null,
+  "rule": {
+    "adNumber": {
+      "value": "2023-17-04",
+      "quote": "AD 2023-17-04",
+      "source": "human"
+    },
+    "effectiveDate": {
+      "value": "2023-10-26",
+      "quote": "This airworthiness directive (AD) is effective October 26, 2023.",
+      "source": "human"
+    },
+    "applicability": [
+      {
+        "componentKind": "engine",
+        "make": {
+          "value": "CONTINENTAL",
+          "quote": "This AD applies to Continental Aerospace Technologies, Inc. (Continental) model engines",
+          "source": "human"
+        },
+        "models": {
+          "value": [
+            "*"
+          ],
+          "quote": "This AD applies to Continental Aerospace Technologies, Inc. (Continental) model engines",
+          "source": "human"
+        },
+        "conditionsNote": {
+          "value": "Only engines equipped with an F&M or Stratus oil filter adapter installed per STC SE8409SW, SE09356SC, or SE10348SC.",
+          "quote": "equipped with an F&M Enterprises, Inc. (F&M) or a Stratus Tool Technologies, LLC (Stratus) oil filter adapter installed per Supplemental Type Certificate SE8409SW, SE09356SC, or SE10348SC.",
+          "source": "human"
+        }
+      }
+    ],
+    "actions": [
+      {
+        "id": "g",
+        "description": {
+          "value": "Replace the F&M or Stratus oil filter adapter fiber gasket with a copper or stainless steel PTFE gasket.",
+          "quote": "remove any F&M or Stratus oil filter adapter fiber gasket from service",
+          "source": "human"
+        },
+        "initial": {
+          "value": {
+            "thresholds": [
+              {
+                "kind": "hoursAfterEffective",
+                "hours": 50
+              },
+              {
+                "kind": "event",
+                "event": "next scheduled oil change"
+              }
+            ],
+            "logic": "first"
+          },
+          "quote": "Before accumulating 50 flight hours after the effective date of this AD or at the next scheduled oil change after the effective date of this AD, whichever occurs first",
+          "source": "human"
+        }
+      }
+    ]
+  }
+}

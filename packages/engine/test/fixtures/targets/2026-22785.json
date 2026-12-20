@@ -1,0 +1,143 @@
+{
+  "frDocumentNumber": "2026-22785",
+  "notes": "Supersedes AD 2026-17-10. Group 1/2 conditions.",
+  "author": "draft by backend agent from the AD text",
+  "verifiedBy": null,
+  "rule": {
+    "adNumber": {
+      "value": "2026-22-13",
+      "quote": "AD 2026-22-13",
+      "source": "human"
+    },
+    "effectiveDate": {
+      "value": "2026-11-24",
+      "quote": "This airworthiness directive (AD) is effective November 24, 2026.",
+      "source": "human"
+    },
+    "applicability": [
+      {
+        "componentKind": "engine",
+        "make": {
+          "value": "LYCOMING",
+          "quote": "This AD applies to Lycoming Engines (Lycoming) Model engines",
+          "source": "human"
+        },
+        "models": {
+          "value": [
+            "O-235*",
+            "O-320*",
+            "IO-320*",
+            "AIO-320*",
+            "LIO-320*",
+            "AEIO-320*",
+            "VO-435*",
+            "TVO-435*",
+            "O-540-J1A5D",
+            "O-540-J1B5D",
+            "O-540-J1C5D",
+            "O-540-J1D5D",
+            "O-540-J2A5D",
+            "O-540-J2B5D",
+            "O-540-J2C5D",
+            "O-540-J2D5D",
+            "O-540-J3A5",
+            "O-540-J3A5D",
+            "O-540-J3C5D",
+            "O-540-L3C5D",
+            "IO-540-AB1A5",
+            "IO-540-J4A5",
+            "IO-540-W1A5",
+            "IO-540-W1A5D",
+            "IO-540-W3A5D"
+          ],
+          "quote": "Model engines identified in table 1 to paragraph (c) of this AD",
+          "source": "human"
+        },
+        "conditionsNote": {
+          "value": "Only engines with an installed piston pin P/N LW-13445 manufactured between January 7, 2021 and December 15, 2025 (or date unknown); not applicable if installed before January 7, 2021. O-235/O-320/IO-320/AIO-320/LIO-320/AEIO-320/VO-435/TVO-435 entries are limited to the dash models listed in table 1.",
+          "quote": "with an installed piston pin having part number (P/N) LW-13445 that was manufactured between January 7, 2021 to December 15, 2025.",
+          "source": "human"
+        }
+      }
+    ],
+    "actions": [
+      {
+        "id": "h1",
+        "description": {
+          "value": "Oil change and visual inspection of the oil filter, oil pressure screen and oil suction screen for metal particulates.",
+          "quote": "perform an oil change and visual inspection of the engine oil filter, oil pressure screen, and oil suction screen for metal particulates.",
+          "source": "human"
+        },
+        "initial": {
+          "value": {
+            "thresholds": [
+              {
+                "kind": "hoursAfterEffective",
+                "hours": 5
+              }
+            ],
+            "logic": "first"
+          },
+          "quote": "within 5 hours TIS after the effective date of this AD",
+          "source": "human"
+        },
+        "condition": {
+          "value": "Group 1 and Group 2 engines, except Group 2 engines with 150 h TIS or more as of the effective date.",
+          "quote": "For Group 1 and Group 2 engines, except for Group 2 engines with greater than or equal to 150 hours time in service (TIS) as of the effective date of this AD",
+          "source": "human"
+        }
+      },
+      {
+        "id": "h4",
+        "description": {
+          "value": "Replace any affected piston pin (Group 2 engines with 150 h TIS or more).",
+          "quote": "before further flight, replace any affected piston pin with a part eligible for installation",
+          "source": "human"
+        },
+        "initial": {
+          "value": {
+            "thresholds": [
+              {
+                "kind": "beforeFurtherFlight"
+              }
+            ],
+            "logic": "first"
+          },
+          "quote": "before further flight",
+          "source": "human"
+        },
+        "condition": {
+          "value": "Group 2 engines with greater than or equal to 150 hours TIS as of the effective date.",
+          "quote": "For Group 2 engines with greater than or equal to 150 hours TIS as of the effective date of this AD",
+          "source": "human"
+        }
+      },
+      {
+        "id": "h5",
+        "description": {
+          "value": "Replace any affected piston pin (Group 2 engines with less than 150 h TIS).",
+          "quote": "replace any affected piston pin with a part eligible for installation in accordance with the Required Action of Lycoming MSB 667A, as applicable to engine model.",
+          "source": "human"
+        },
+        "initial": {
+          "value": {
+            "thresholds": [
+              {
+                "kind": "hoursAfterEffective",
+                "hours": 25
+              }
+            ],
+            "logic": "first"
+          },
+          "quote": "within 25 hours TIS after the effective date of this AD",
+          "source": "human"
+        },
+        "condition": {
+          "value": "Group 2 engines with less than 150 h TIS; also no later than 150 total hours TIS since installation of the affected piston pins.",
+          "quote": "For Group 2 engines with less than 150 hours TIS as of the effective date of this AD",
+          "source": "human"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "frDocumentNumber": "2023-02152",
+  "notes": "Three conditional actions, 30 days.",
+  "author": "draft by backend agent from the AD text",
+  "verifiedBy": null,
+  "rule": {
+    "adNumber": {
+      "value": "2023-02-12",
+      "quote": "AD 2023-02-12",
+      "source": "human"
+    },
+    "effectiveDate": {
+      "value": "2023-02-17",
+      "quote": "This airworthiness directive (AD) is effective February 17, 2023.",
+      "source": "human"
+    },
+    "applicability": [
+      {
+        "componentKind": "engine",
+        "make": {
+          "value": "CONTINENTAL",
+          "quote": "This AD applies to Continental Aerospace Technologies, Inc. (Continental)",
+          "source": "human"
+        },
+        "models": {
+          "value": [
+            "GTSIO-520*",
+            "IO-470*",
+            "IO-520*",
+            "IO-550*",
+            "IOF-550*",
+            "LIO-470*",
+            "LIO-520*",
+            "LTSIO-520*",
+            "O-470*",
+            "TSIO-470*",
+            "TSIO-520*",
+            "TSIO-550*",
+            "TSIOF-550*",
+            "TSIOL-550*"
+          ],
+          "quote": "(Continental) GTSIO-520, IO-470, IO-520, IO-550, IOF-550, LIO-470, LIO-520, LTSIO-520, O-470, TSIO-470, TSIO-520, TSIO-550, TSIOF-550, and TSIOL-550 model reciprocating engines",
+          "source": "human"
+        },
+        "conditionsNote": {
+          "value": "Only engines listed in the Application Table of SAP MSB22-01 A with an affected SAP cylinder assembly or SAP intake valve P/N SA539988 lot 19077 O (paragraphs (c)(1)-(3)).",
+          "quote": "listed in the Application Table, page 1, of Superior Air Parts, Inc. (SAP) Mandatory Service Bulletin MSB22-01 A",
+          "source": "human"
+        }
+      }
+    ],
+    "actions": [
+      {
+        "id": "g1",
+        "description": {
+          "value": "Remove the affected SAP cylinder assembly and replace any affected intake valve.",
+          "quote": "remove the affected cylinder assembly and replace any affected intake valve with an intake valve that is eligible for installation.",
+          "source": "human"
+        },
+        "initial": {
+          "value": {
+            "thresholds": [
+              {
+                "kind": "daysAfterEffective",
+                "days": 30
+              }
+            ],
+            "logic": "first"
+          },
+          "quote": "within 30 days from the effective date of this AD, remove the affected cylinder assembly",
+          "source": "human"
+        },
+        "condition": {
+          "value": "Engines with an affected SAP cylinder assembly installed (paragraph (c)(1)).",
+          "quote": "For engines with an affected SAP cylinder assembly installed, as identified in paragraph (c)(1) of this AD",
+          "source": "human"
+        }
+      },
+      {
+        "id": "g2",
+        "description": {
+          "value": "Inspect the repaired cylinder assembly for any intake valve marked lot number 19077 O.",
+          "quote": "inspect the affected cylinder assembly for installation of any intake valve marked with lot number 19077 O.",
+          "source": "human"
+        },
+        "initial": {
+          "value": {
+            "thresholds": [
+              {
+                "kind": "daysAfterEffective",
+                "days": 30
+              }
+            ],
+            "logic": "first"
+          },
+          "quote": "within 30 days from the effective date of this AD, inspect the affected cylinder assembly",
+          "source": "human"
+        },
+        "condition": {
+          "value": "Engines with an affected repaired cylinder assembly installed (paragraph (c)(2)).",
+          "quote": "For engines with an affected repaired cylinder assembly installed, as identified in paragraph (c)(2) of this AD",
+          "source": "human"
+        }
+      },
+      {
+        "id": "g3",
+        "description": {
+          "value": "Remove the affected SAP intake valve and replace it with an eligible intake valve.",
+          "quote": "remove the affected intake valve and replace with an intake valve that is eligible for installation.",
+          "source": "human"
+        },
+        "initial": {
+          "value": {
+            "thresholds": [
+              {
+                "kind": "daysAfterEffective",
+                "days": 30
+              }
+            ],
+            "logic": "first"
+          },
+          "quote": "within 30 days from the effective date of this AD, remove the affected intake valve",
+          "source": "human"
+        },
+        "condition": {
+          "value": "Engines with an affected SAP intake valve installed (paragraph (c)(3)).",
+          "quote": "For engines with an affected SAP intake valve installed, as identified in paragraph (c)(3) of this AD",
+          "source": "human"
+        }
+      }
+    ]
+  }
+}

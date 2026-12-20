@@ -1,0 +1,101 @@
+{
+  "frDocumentNumber": "2026-04281",
+  "notes": "Supersedes AD 2024-21-02.",
+  "author": "draft by backend agent from the AD text",
+  "verifiedBy": null,
+  "rule": {
+    "adNumber": {
+      "value": "2026-04-11",
+      "quote": "AD 2026-04-11",
+      "source": "human"
+    },
+    "effectiveDate": {
+      "value": "2026-04-08",
+      "quote": "This airworthiness directive (AD) is effective April 8, 2026.",
+      "source": "human"
+    },
+    "applicability": [
+      {
+        "componentKind": "engine",
+        "make": {
+          "value": "LYCOMING",
+          "quote": "This AD applies to Lycoming Engines (Lycoming) model engines",
+          "source": "human"
+        },
+        "models": {
+          "value": [
+            "*"
+          ],
+          "quote": "This AD applies to Lycoming Engines (Lycoming) model engines",
+          "source": "human"
+        },
+        "conditionsNote": {
+          "value": "Only engines with an affected connecting rod bushing or assembly P/N, assembled within the ship date range in Table 1 to paragraph (c).",
+          "quote": "that have an affected part and part number (P/N) installed and are assembled within the ship date range, as specified in Table 1 to paragraph (c) of this AD.",
+          "source": "human"
+        }
+      }
+    ],
+    "actions": [
+      {
+        "id": "g1",
+        "description": {
+          "value": "Visual inspection of the oil filter, oil pressure screen and oil suction screen for bronze metal particulates.",
+          "quote": "perform a visual inspection of the engine oil filter, oil pressure screen, and oil suction screen (depending on the engine configuration) for bronze metal particulates.",
+          "source": "human"
+        },
+        "initial": {
+          "value": {
+            "thresholds": [
+              {
+                "kind": "event",
+                "event": "next oil change"
+              },
+              {
+                "kind": "monthsAfterEffective",
+                "months": 4
+              }
+            ],
+            "logic": "first"
+          },
+          "quote": "At the next oil change or within 4 months after the effective date of this AD, whichever occurs first",
+          "source": "human"
+        },
+        "repeat": {
+          "value": {
+            "event": "every oil change",
+            "logic": "first"
+          },
+          "quote": "thereafter at every oil change until the bushing replacement required by either paragraph (g)(3) or (4) of this AD is done",
+          "source": "human"
+        },
+        "terminatingActionNote": {
+          "value": "Replacing the connecting rod bushings per (g)(3) or (g)(4) terminates the repetitive inspection.",
+          "quote": "This terminates the repetitive inspection required by paragraph (g)(1) of this AD.",
+          "source": "human"
+        }
+      },
+      {
+        "id": "g4",
+        "description": {
+          "value": "Replace the connecting rod bushings with parts eligible for installation.",
+          "quote": "replace the connecting rod bushings with parts eligible for installation.",
+          "source": "human"
+        },
+        "initial": {
+          "value": {
+            "thresholds": [
+              {
+                "kind": "event",
+                "event": "next engine overhaul"
+              }
+            ],
+            "logic": "first"
+          },
+          "quote": "At the next engine overhaul",
+          "source": "human"
+        }
+      }
+    ]
+  }
+}
