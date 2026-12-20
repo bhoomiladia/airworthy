@@ -5,6 +5,10 @@
  *   EVAL_URL=<web trigger URL> EVAL_TOKEN=<token> npx tsx scripts/eval.ts start     # queue all fixtures
  *   EVAL_URL=... EVAL_TOKEN=... npx tsx scripts/eval.ts collect                       # poll; saves eval/results.json
  *   npx tsx scripts/eval.ts report                                                    # writes EVAL.md
+ *
+ * `report` works offline on eval/results.json. `start` and `collect` need the dev-only eval web trigger, which was
+ * removed at the backend-handoff tag: restore src/eval/trigger.ts and its manifest entries from commit b1b3903, deploy
+ * to development, set the encrypted EVAL_TOKEN variable, and remove them again afterwards.
  */
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

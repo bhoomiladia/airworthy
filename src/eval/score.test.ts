@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { Rule } from '../../packages/engine/src';
-import { authorized } from './trigger';
 import { scoreRule } from './score';
 
 const target = (doc: string) => JSON.parse(readFileSync(join(__dirname, '../../packages/engine/test/fixtures/targets', `${doc}.json`), 'utf8')).rule as Rule;
@@ -31,15 +30,5 @@ describe('scoreRule', () => {
     const g = structuredClone(t);
     g.actions.push({ ...g.actions[0]!, id: 'x' });
     expect(scoreRule(t, g).extraActions).toBe(1);
-  });
-});
-
-describe('eval trigger auth', () => {
-  it('needs the exact bearer token', () => {
-    expect(authorized('Bearer abc', 'abc')).toBe(true);
-    expect(authorized('Bearer abd', 'abc')).toBe(false);
-    expect(authorized('abc', 'abc')).toBe(false);
-    expect(authorized(undefined, 'abc')).toBe(false);
-    expect(authorized('Bearer abc', undefined)).toBe(false);
   });
 });

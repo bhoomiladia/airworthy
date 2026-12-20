@@ -6,12 +6,11 @@
  */
 import { chat } from '@forge/llm';
 import { fillAdDocumentMeta, getAdDocument, getRuleRow, getSetting, getSettings, putSetting, updateRuleRow } from '../db/repo';
-import { evalKey } from '../eval/trigger';
 import type { ChatFn } from './llm';
 import { RetryableLlmError } from './llm';
 import { extractRule } from './pipeline';
 import { runTaskSync } from '../jira/jiraApi';
-import { enqueueEval, enqueueExtraction, type EvalEvent, type ExtractEvent, type TaskSyncEvent } from './queue';
+import { enqueueExtraction, type ExtractEvent, type TaskSyncEvent } from './queue';
 
 const RETRY_DELAY_SECONDS = 900;
 const MAX_ATTEMPTS = 8;
@@ -43,30 +42,12 @@ export async function runExtraction(event: ExtractEvent, chatFn: ChatFn): Promis
   }
 }
 
-/** TEMPORARY: eval extraction. Same pipeline; the result goes to the settings table for scripts/eval.ts. */
-export async function runEvalExtraction(event: EvalEvent, chatFn: ChatFn): Promise<void> {
-  const input = await getSetting<{ id: string; text: string; title: string | null; frDocumentNumber: string | null; effectiveDate: string | null }>(evalKey('in', event.evalId));
-  if (!input) return;
-  try {
-    const r = await extractRule({ adText: input.text, title: input.title, frDocumentNumber: input.frDocumentNumber, knownEffectiveDate: input.effectiveDate, autoApproveVerified: false }, chatFn);
-    await putSetting(evalKey('out', event.evalId), { status: r.status, rule: r.ruleJson, verification: r.verification.map(({ path, state, reason }) => ({ path, state, reason })), coverage: r.coverage.map(({ kind, value, paragraph }) => ({ kind, value, paragraph })), error: r.error, usage: r.usage, ms: r.ms, attempts: event.attempt + 1 });
-    console.log(`eval ${event.evalId}: ${r.status} in ${r.ms} ms, tokens in ${r.usage.inputTokens} out ${r.usage.outputTokens}`);
-  } catch (e) {
-    if (e instanceof RetryableLlmError && event.attempt + 1 < MAX_ATTEMPTS) {
-      await enqueueEval(event.evalId, event.attempt + 1, RETRY_DELAY_SECONDS);
-      return;
-    }
-    await putSetting(evalKey('out', event.evalId), { status: 'failed', rule: null, verification: [], error: String(e), usage: null, ms: null, attempts: event.attempt + 1 });
-  }
-}
-
-export async function extractConsumer(event: { body: ExtractEvent | EvalEvent | TaskSyncEvent }): Promise<void> {
+export async function extractConsumer(event: { body: ExtractEvent | TaskSyncEvent }): Promise<void> {
   const body = event.body;
   if ('kind' in body && body.kind === 'tasks') {
     const r = await runTaskSync(500_000);
     console.log(`task sync: created ${r.created.length}, failed ${r.failed.length}, remaining ${r.remaining}${r.skippedReason ? `, skipped: ${r.skippedReason}` : ''}`);
     return;
   }
-  if ('kind' in body && body.kind === 'eval') await runEvalExtraction(body, chat as unknown as ChatFn);
-  else await runExtraction(body as ExtractEvent, chat as unknown as ChatFn);
+  await runExtraction(body as ExtractEvent, chat as unknown as ChatFn);
 }

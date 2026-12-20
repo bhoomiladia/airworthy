@@ -5,6 +5,7 @@
  * Then: npx tsx scripts/split-mocks.ts <printed path>
  * The flow resets and reseeds the demo data, walks the demo, and reseeds at the end so the site is left seeded.
  * Not recaptured (no user context, or costs LLM quota): listProjects, dispatchForIssue, importAd.
+ * The trigger was removed at the backend-handoff tag; to recapture, restore it from commit b1b3903 (see scripts/eval.ts).
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
