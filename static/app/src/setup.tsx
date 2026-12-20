@@ -176,30 +176,49 @@ export function Setup({
                 </p>
                 <ol>
                   <li>
-                    Save your compliance project and check that Airworthy can
-                    create issues there.
+                    In {c.complianceProjectKey ?? "your space"}:{" "}
+                    <b>Space settings</b> (bottom of the left sidebar; "Project
+                    settings" on some sites) <b>→ Workflows</b>.
                   </li>
                   <li>
-                    Open Jira settings → Work items → Workflows for a
-                    company-managed project, or Project settings → Workflow for
-                    a team-managed project. Use the new workflow editor.
+                    Click the <b>pencil (Edit)</b> icon on the workflow used by{" "}
+                    <b>Task</b>. It must open the <b>new workflow editor</b> (a
+                    diagram with a side panel). If you get the old editor, use
+                    its "new editor" toggle: Forge validators can only be added
+                    in the new editor. If Jira offers to convert a simplified
+                    workflow, accept.
                   </li>
                   <li>
-                    Select the dispatch transition and choose Rules → Add rule →
-                    Validate details → Airworthy — aircraft must be airworthy.
-                    Save and publish.
+                    <b>
+                      Add status → <code>Dispatched</code>
+                    </b>{" "}
+                    (a new status; category "In progress" is fine).
                   </li>
                   <li>
-                    Label the booking with the aircraft and hours, for example{" "}
-                    <code>aw-aircraft-N734AW</code> and{" "}
-                    <code>aw-hours-6.5</code>.
+                    <b>Add transition</b>: From <b>Any status</b>, To{" "}
+                    <b>Dispatched</b>, Name{" "}
+                    <b>
+                      <code>Dispatch</code>
+                    </b>
+                    .
                   </li>
                   <li>
-                    After the demo swap, test the transition with{" "}
-                    <code>aw-hours-7</code> for a block and{" "}
-                    <code>aw-hours-5</code> for a clearance.
+                    Select the <b>Dispatch</b> transition →{" "}
+                    <b>
+                      Rules → Add rule → Validate details → "Airworthy —
+                      aircraft must be airworthy" → Add
+                    </b>
+                    . It has no settings.
+                  </li>
+                  <li>
+                    <b>Update workflow</b> (top right) and accept the default
+                    status mapping if asked.
                   </li>
                 </ol>
+                <p>
+                  Example booking labels · <code>aw-aircraft-N734AW</code> and{" "}
+                  <code>aw-hours-6.5</code>
+                </p>
               </>
             ) : (
               <p className="box warn">
