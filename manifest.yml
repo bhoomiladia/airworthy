@@ -28,6 +28,13 @@ modules:
     - key: extract-consumer
       queue: extract-queue
       function: extractConsumer
+  # TEMPORARY: dev-only eval trigger for scripts/eval.ts, token-guarded. Removed before the backend-handoff tag.
+  webtrigger:
+    - key: eval-trigger
+      function: evalTrigger
+      urlFormat: v2
+      response:
+        type: dynamic
   sql:
     - key: main
       engine: mysql
@@ -46,6 +53,8 @@ modules:
     - key: extractConsumer
       handler: index.extractConsumer
       timeoutSeconds: 600
+    - key: evalTrigger
+      handler: index.evalTrigger
 resources:
   - key: main
     path: static/app/dist

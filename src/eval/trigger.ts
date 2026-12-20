@@ -1,0 +1,66 @@
+/**
+ * TEMPORARY dev-only web trigger for scripts/eval.ts (removed before the backend-handoff tag; see HANDOFF.md).
+ * Forge does not authenticate web trigger URLs, so every request must carry `Authorization: Bearer <EVAL_TOKEN>`,
+ * where EVAL_TOKEN is an encrypted Forge variable. Without the variable the trigger answers 404.
+ *
+ * Actions (POST, JSON body):
+ *  - { action: 'start', docs: [{ id, text, title?, frDocumentNumber?, effectiveDate? }] } → queues eval extractions.
+ *    Inputs and results live in the settings table, never in ad_rule, so they do not reach the rule list or fleet.
+ *  - { action: 'results', ids: string[] } → { [id]: EvalResult | null }
+ *  - { action: 'importFr', frDocumentNumber } → the real importAd path (for a fresh AD on the review screen).
+ *  - { action: 'getRule', id } → RuleDetail, to inspect that import.
+ */
+import { createHash, timingSafeEqual } from 'node:crypto';
+import { getSetting, putSetting } from '../db/repo';
+import { enqueueEval } from '../extract/queue';
+import { ruleHandlers } from '../resolvers/rules';
+import { toResult } from '../service/errors';
+
+type Req = { method: string; body?: string; headers?: Record<string, string[] | undefined> };
+type Res = { statusCode: number; headers: Record<string, string[]>; body: string };
+
+const reply = (statusCode: number, body: unknown): Res => ({ statusCode, headers: { 'Content-Type': ['application/json'] }, body: JSON.stringify(body) });
+const digest = (s: string) => createHash('sha256').update(s).digest();
+
+export function authorized(header: string | undefined, token: string | undefined): boolean {
+  if (!token || !header?.startsWith('Bearer ')) return false;
+  return timingSafeEqual(digest(header.slice(7)), digest(token));
+}
+
+export const evalKey = (kind: 'in' | 'out', id: string) => `eval:${kind}:${id}`.slice(0, 64);
+
+export async function evalTrigger(req: Req): Promise<Res> {
+  const token = process.env.EVAL_TOKEN;
+  if (!token) return reply(404, { error: 'not found' });
+  const auth = req.headers?.authorization?.[0] ?? req.headers?.Authorization?.[0];
+  if (!authorized(auth, token)) return reply(401, { error: 'unauthorized' });
+  if (req.method !== 'POST') return reply(405, { error: 'POST only' });
+  let body: { action?: string; docs?: { id: string; text: string; title?: string; frDocumentNumber?: string; effectiveDate?: string }[]; ids?: string[]; frDocumentNumber?: string; id?: string };
+  try {
+    body = JSON.parse(req.body ?? '{}');
+  } catch {
+    return reply(400, { error: 'body must be JSON' });
+  }
+
+  if (body.action === 'start' && Array.isArray(body.docs)) {
+    let i = 0;
+    for (const d of body.docs) {
+      await putSetting(evalKey('in', d.id), { id: d.id, text: d.text, title: d.title ?? null, frDocumentNumber: d.frDocumentNumber ?? null, effectiveDate: d.effectiveDate ?? null });
+      await putSetting(evalKey('out', d.id), null);
+      await enqueueEval(d.id, 0, Math.min(900, i++ * 20)); // spread the calls; the LLM quota is per hour
+    }
+    return reply(202, { queued: body.docs.length });
+  }
+  if (body.action === 'results' && Array.isArray(body.ids)) {
+    const out: Record<string, unknown> = {};
+    for (const id of body.ids) out[id] = await getSetting(evalKey('out', id));
+    return reply(200, out);
+  }
+  if (body.action === 'importFr' && body.frDocumentNumber) {
+    return reply(200, await toResult(() => ruleHandlers.importAd({ frDocumentNumber: body.frDocumentNumber! }, { accountId: null })));
+  }
+  if (body.action === 'getRule' && body.id) {
+    return reply(200, await toResult(() => ruleHandlers.getRule({ id: body.id! }, { accountId: null })));
+  }
+  return reply(400, { error: 'unknown action' });
+}

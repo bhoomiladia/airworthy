@@ -19,7 +19,8 @@
     "forge": "forge",
     "fixtures:check": "tsx scripts/fixtures-check.ts",
     "demo:assets": "tsx scripts/build-demo-assets.ts",
-    "prompt:examples": "tsx scripts/build-prompt-examples.ts"
+    "prompt:examples": "tsx scripts/build-prompt-examples.ts",
+    "eval": "tsx scripts/eval.ts"
   },
   "dependencies": {
     "@forge/api": "^8.6.1",
