@@ -119,24 +119,43 @@ describe('other thresholds and unknowns', () => {
     expect(o!.dueDate).toBe('2027-01-01');
     expect(o!.reason).toContain('approximated as 12 months');
   });
-  it('an event alongside a number is conservative (number counts) and noted', () => {
-    const f = setup(action('g', [{ kind: 'hoursAfterEffective', hours: 50 }, { kind: 'event', event: 'next oil change' }]), { hoursPerDay: 1, days: 10 });
-    const [o] = evaluateComponent(f, 'p', '2026-01-11', settings);
-    expect(o).toMatchObject({ dueHours: 250, status: 'ok', eventNote: 'next oil change' });
-    expect(o!.reason).toContain('May be due earlier: next oil change');
+  it('an event threshold ("at the next overhaul") is always unknown, with a reason and no computed date', () => {
+    const a = action('g4', [{ kind: 'event', event: 'next engine overhaul' }]);
+    a.initial.quote = 'At the next engine overhaul';
+    const f = setup(a, { hoursPerDay: 1, days: 10 });
+    expect(evaluateComponent(f, 'p', '2026-01-11', settings)[0]).toEqual(expect.objectContaining({
+      status: 'unknown', dueHours: null, dueDate: null, forecastDate: null, remainingHours: null, remainingDays: null,
+      eventNote: 'next engine overhaul',
+      reason: 'AD 2099-02-01 (g)(4): the AD says "At the next engine overhaul". Airworthy cannot date "next engine overhaul" — confirm manually.',
+    }));
   });
-  it('an event-only threshold is unknown', () => {
-    const f = setup(action('g4', [{ kind: 'event', event: 'next engine overhaul' }]));
-    expect(evaluateComponent(f, 'p', EFF, settings)[0]).toMatchObject({ status: 'unknown', forecastDate: null });
+  it('an event next to a number is still unknown (no computed date)', () => {
+    const f = setup(action('g', [{ kind: 'hoursAfterEffective', hours: 50 }, { kind: 'event', event: 'next oil change' }]), { hoursPerDay: 1, days: 10 });
+    expect(evaluateComponent(f, 'p', '2026-01-11', settings)[0]).toMatchObject({ status: 'unknown', dueHours: null, dueDate: null, forecastDate: null, eventNote: 'next oil change' });
   });
   it('"later" with an event is unknown', () => {
     const f = setup(action('g', [{ kind: 'hoursAfterEffective', hours: 50 }, { kind: 'event', event: 'next oil change' }], 'later'));
     expect(evaluateComponent(f, 'p', EFF, settings)[0]!.status).toBe('unknown');
   });
-  it('an event-driven repeat after compliance is ok and says how it recurs', () => {
+  it('an event-driven repeat after compliance is unknown and says when it was last done', () => {
     const f = setup(action('g1', [{ kind: 'monthsAfterEffective', months: 4 }], 'first', { repeat: g({ event: 'at every oil change', logic: 'first' as const }) }));
     f.compliance.push({ id: 'c', componentId: 'p', ruleId: 'r', actionId: 'g1', date: '2026-02-01', componentHours: 200, aircraftId: 'ac' });
-    expect(evaluateComponent(f, 'p', '2026-03-01', settings)[0]).toMatchObject({ status: 'ok', eventNote: 'at every oil change' });
+    const [o] = evaluateComponent(f, 'p', '2026-03-01', settings);
+    expect(o).toMatchObject({ status: 'unknown', eventNote: 'at every oil change', dueDate: null });
+    expect(o!.reason).toBe('AD 2099-02-01 (g)(1): last done 2026-02-01; due at every oil change. Airworthy cannot date "at every oil change" — confirm manually.');
+  });
+  it('records gap: recurring, confirmed, no record, part history starts after the AD → overdue', () => {
+    const recurring = action('i', [{ kind: 'hoursAfterEffective', hours: 50 }], 'first', { repeat: g({ hours: 100, logic: 'first' as const }) });
+    const f = setup(recurring);
+    f.components[0]!.baselineDate = '2026-03-01';
+    f.events[0]!.date = '2026-03-01';
+    const [o] = evaluateComponent(f, 'p', '2026-03-05', settings);
+    expect(o).toMatchObject({ status: 'overdue', dueHours: null, dueDate: null });
+    expect(o!.reason).toBe("AD 2099-02-01 (i): records gap — no compliance record for this recurring AD, and this part's hours on the effective date (2026-01-01) are unknown. Treated as overdue until the last compliance is recorded.");
+  });
+  it('no records gap when the part\'s history covers the effective date: the initial compliance time runs', () => {
+    const recurring = action('i', [{ kind: 'hoursAfterEffective', hours: 50 }], 'first', { repeat: g({ hours: 100, logic: 'first' as const }) });
+    expect(evaluateComponent(setup(recurring), 'p', '2026-01-05', settings)[0]).toMatchObject({ status: 'ok', remainingHours: 50 });
   });
   it('rules awaiting review produce unknown obligations', () => {
     const f = setup(action('g', hundredOrTwelve), { status: 'needs_review' });

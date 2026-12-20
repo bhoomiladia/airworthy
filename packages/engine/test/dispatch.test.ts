@@ -34,7 +34,7 @@ describe('checkDispatch', () => {
   });
 
   it('allows an aircraft with nothing due, with no reasons', () => {
-    expect(checkDispatch(propellerScenario(), 'n218', 3, ASOF, ASOF, settings)).toEqual({ allowed: true, reasons: [], checkedAt: ASOF });
+    expect(checkDispatch(propellerScenario(), 'n218', 3, ASOF, ASOF, settings)).toEqual({ allowed: true, reasons: [], needsReviewCount: 0, checkedAt: ASOF });
   });
 
   it('blocks when the calendar limit falls before the flight date', () => {
@@ -53,12 +53,13 @@ describe('checkDispatch', () => {
     expect(v.reasons[0]!.message).toBe('Propeller CH9401: AD 2099-05-01 (g) is overdue (required before further flight).');
   });
 
-  it('warns, without blocking, for obligations that are not confirmed', () => {
+  it('lists obligations that need review as warnings with a count, and still allows the flight', () => {
     const f = fleet();
     f.rules.push({ id: 'cond', status: 'approved', rule: rule('2099-06-02', '2026-06-01', [applies('propeller', 'HARTZELL', ['*'], { conditionsNote: g('Only hubs with lubrication holes.') })], [action('g', [{ kind: 'hoursAfterEffective', hours: 1 }])]) });
     const v = checkDispatch(f, 'n218', 1, ASOF, ASOF, settings);
     expect(v.allowed).toBe(true);
-    expect(v.reasons.map((r) => r.message)).toContain('Propeller CH9401: AD 2099-06-02 (g): may apply — Only hubs with lubrication holes. Confirm applicability.');
+    expect(v.needsReviewCount).toBe(1);
+    expect(v.reasons.map((r) => r.message)).toContain('Propeller CH9401: Needs review — AD 2099-06-02 (g): may apply — Only hubs with lubrication holes. Confirm applicability.');
   });
 
   it('honours "whichever occurs later": hours exceeded alone does not block', () => {
@@ -72,5 +73,21 @@ describe('checkDispatch', () => {
   it('rejects invalid planned hours', () => {
     expect(() => checkDispatch(fleet(), 'n218', -1, ASOF, ASOF, settings)).toThrow(/plannedHours/);
     expect(() => checkDispatch(fleet(), 'n218', Number.NaN, ASOF, ASOF, settings)).toThrow(/plannedHours/);
+  });
+
+  it('blocks a records gap: confirmed applicability, recurring AD, no compliance record', () => {
+    const f = simulateInstall(propellerScenario(), 'spare-gap', 'n218', ASOF);
+    const v = checkDispatch(f, 'n218', 0.5, ASOF, ASOF, settings);
+    expect(v.allowed).toBe(false);
+    expect(v.reasons[0]).toMatchObject({ severity: 'block', message: 'Propeller CH9402: AD 2099-03-01 (i) is overdue (records gap: no compliance record).', ruleId: 'prop-ad' });
+  });
+
+  it('never blocks on an event deadline: it needs review', () => {
+    const f = fleet();
+    f.rules.push({ id: 'ovh', status: 'approved', rule: rule('2099-07-02', '2026-06-01', [applies('propeller', 'HARTZELL', ['*'])], [action('g4', [{ kind: 'event', event: 'next engine overhaul' }])]) });
+    const v = checkDispatch(f, 'n218', 1, ASOF, ASOF, settings);
+    expect(v.allowed).toBe(true);
+    expect(v.needsReviewCount).toBe(1);
+    expect(v.reasons.find((r) => r.ruleId === 'ovh')!.message).toMatch(/^Propeller CH9401: Needs review — AD 2099-07-02 \(g\)\(4\): .*Airworthy cannot date "next engine overhaul"/);
   });
 });

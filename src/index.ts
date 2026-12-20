@@ -1,18 +1,11 @@
 /**
  * Forge entry point. Exports one handler per `function` module in manifest.yml.
- * M0: spike resolvers only. Real resolvers are registered from src/resolvers/ in M2.
  */
-import Resolver from '@forge/resolver';
-import { spikeFedReg, spikeLlm } from './spike/m0';
+import { buildResolver } from './resolvers';
 
-const r = new Resolver();
+export const resolver = buildResolver();
 
-r.define('spikeLlm', async () => ({ ok: true, data: await spikeLlm() }));
-r.define('spikeFedReg', async () => ({ ok: true, data: await spikeFedReg() }));
-
-export const resolver = r.getDefinitions();
-
-// Placeholders so every manifest function resolves at deploy time (implemented in M4/M3).
+// Implemented in M4 (validator, daily) and M3 (extraction consumer). Safe no-ops until then.
 export const validator = async () => ({ result: true });
 export const daily = async () => undefined;
 export const extractConsumer = async () => undefined;

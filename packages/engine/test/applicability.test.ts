@@ -23,7 +23,9 @@ describe('make and model normalization', () => {
     expect(modelMatches('O-320*', 'O-320-E2D')).toBe(true);
     expect(modelMatches('O-320*', 'O-320')).toBe(true);
     expect(modelMatches('O-320*', 'IO-320-B1A')).toBe(false);
-    expect(modelMatches('O-320*', 'O-3205')).toBe(false);
+    expect(modelMatches('O-320*', 'O-3205')).toBe(true); // a trailing * is a plain series prefix
+    expect(modelMatches('1A103/TCM*', '1A103/TCM6958')).toBe(true);
+    expect(modelMatches('1A103/TCM*', '1A170E/JHA7660')).toBe(false);
     expect(modelMatches('()HC-()2Y(K,R)-()', 'HC-C2YK-1BF')).toBe(true);
     expect(modelMatches('()HC-()2Y(K,R)-()', 'HC-C2YR-1BF/F7666A')).toBe(true);
     expect(modelMatches('()HC-()2Y(K,R)-()', 'HC-C2YL-1BF')).toBe(false);

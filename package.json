@@ -14,10 +14,11 @@
     "test:cov": "vitest run --coverage",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "build:ui": "npm run build -w static/app && npm run build -w static/panel",
-    "lint": "eslint .",
+    "lint": "forge lint",
     "format": "prettier --write .",
     "forge": "forge",
-    "fixtures:check": "tsx scripts/fixtures-check.ts"
+    "fixtures:check": "tsx scripts/fixtures-check.ts",
+    "demo:assets": "tsx scripts/build-demo-assets.ts"
   },
   "dependencies": {
     "@forge/api": "^8.6.1",

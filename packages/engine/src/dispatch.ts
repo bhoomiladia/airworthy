@@ -1,7 +1,8 @@
 /**
  * Dispatch check: may this aircraft fly `plannedHours` on `flightDate`?
  * Blocks if any installed part's obligation is overdue, or would be exceeded by the flight.
- * Unconfirmed obligations (`unknown`) warn but do not block. Messages appear verbatim in Jira.
+ * Obligations that need review (`unknown`) warn but never block, and are counted in `needsReviewCount`.
+ * A flight that leaves no more than the due-soon margin also warns. Messages appear verbatim in Jira.
  */
 import type { DispatchReason, DispatchVerdict } from '../../../shared/contract';
 import { diffDays } from './dates';
@@ -33,6 +34,7 @@ export function checkDispatch(
   if (!(plannedHours >= 0)) throw new EngineInputError('plannedHours must be a number ≥ 0');
   const ac = evaluateAircraft(fleet, aircraftId, asOf, settings);
   const reasons: DispatchReason[] = [];
+  let needsReview = 0;
 
   for (const comp of ac.components) {
     for (const e of comp.obligations) {
@@ -40,12 +42,13 @@ export function checkDispatch(
       const who = `${o.componentLabel}: AD ${o.adNumber} ${paragraph(o.actionId)}`;
       if (o.status === 'complied') continue;
       if (o.status === 'unknown' || !e.due) {
-        reasons.push(reason(e, 'warn', `${o.componentLabel}: ${o.reason}`, null));
+        needsReview++;
+        reasons.push(reason(e, 'warn', `${o.componentLabel}: Needs review — ${o.reason}`, null));
         continue;
       }
       const due = e.due;
       if (o.status === 'overdue') {
-        const detail = due.immediate ? 'required before further flight' : o.reason.replace(/^AD \S+ \S+: /, '').replace(/\.$/, '');
+        const detail = due.recordsGap ? 'records gap: no compliance record' : due.immediate ? 'required before further flight' : o.reason.replace(/^AD \S+ \S+: /, '').replace(/\.$/, '');
         reasons.push(reason(e, 'block', `${who} is overdue (${detail}).`, due.hours !== null ? due.hours - e.hoursNow - plannedHours : null));
         continue;
       }
@@ -73,5 +76,5 @@ export function checkDispatch(
   }
 
   reasons.sort((a, b) => (a.severity !== b.severity ? (a.severity === 'block' ? -1 : 1) : (a.marginHoursAfterFlight ?? Infinity) - (b.marginHoursAfterFlight ?? Infinity)));
-  return { allowed: !reasons.some((r) => r.severity === 'block'), reasons, checkedAt: asOf };
+  return { allowed: !reasons.some((r) => r.severity === 'block'), reasons, needsReviewCount: needsReview, checkedAt: asOf };
 }

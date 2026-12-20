@@ -23,8 +23,10 @@ export type Due = {
   logic: Logic;
   hours: number | null;
   date: string | null;
-  /** Due immediately ("before further flight"): overdue until complied. */
+  /** Due immediately ("before further flight", or a records gap): overdue until complied. */
   immediate: boolean;
+  /** Recurring AD, no compliance record, and the part's hours at the effective date are unknown. */
+  recordsGap: boolean;
   /** Undatable event that may make it due ("next oil change"). */
   event: string | null;
   /** Approximation a human should confirm. */
@@ -88,6 +90,7 @@ export function initialDue(rule: Rule, action: Action, hoursAtEffective: number,
     hours: hours.length ? pickHours(...hours) : null,
     date: logic === 'first' ? minDate(dates) : maxDate(dates),
     immediate,
+    recordsGap: false,
     event: events.length ? events.join(' or ') : null,
     review,
   };
@@ -101,6 +104,7 @@ export function repeatDue(action: Action, last: EngineCompliance): Due {
     hours: r.hours !== undefined ? last.componentHours + r.hours : null,
     date: r.months !== undefined ? addMonths(last.date, r.months) : null,
     immediate: false,
+    recordsGap: false,
     event: r.event ?? null,
     review: null,
   };
@@ -119,8 +123,7 @@ export function evaluateDue(due: Due, hoursNow: number, asOf: string, settings: 
     }
     return { status: 'overdue', remainingHours, remainingDays };
   }
-  if (remainingHours === null && remainingDays === null) return { status: 'unknown', remainingHours, remainingDays };
-  if (due.logic === 'later' && due.event) return { status: 'unknown', remainingHours, remainingDays };
+  if (due.event || (remainingHours === null && remainingDays === null)) return { status: 'unknown', remainingHours, remainingDays };
 
   const hOver = remainingHours !== null && remainingHours < 0;
   const dOver = remainingDays !== null && remainingDays < 0;
@@ -248,16 +251,41 @@ export function evaluateAction(
     };
   }
 
-  const due = last ? repeatDue(action, last) : initialDue(rule, action, componentHoursAt(fleet, component.id, rule.effectiveDate.value), settings);
-
-  // Event-driven recurrence with nothing to count: tracked at each event, not by the engine.
-  if (last && due.hours === null && due.date === null) {
+  // Records gap: a recurring AD with no compliance record, where the part's history starts after the AD took
+  // effect, so its hours at the effective date are unknown. Overdue (blocks dispatch) until compliance is recorded.
+  const eff = rule.effectiveDate.value;
+  if (!last && recurring && component.baselineDate > eff) {
+    const due: Due = { logic: 'first', hours: null, date: null, immediate: true, recordsGap: true, event: null, review: null };
     return {
-      obligation: { ...base, status: 'ok', eventNote: due.event, reason: `${ad}: last done ${last.date}; recurs ${due.event} — check at each one.` },
+      obligation: {
+        ...base,
+        status: 'overdue',
+        reason: `${ad}: records gap — no compliance record for this recurring AD, and this part's hours on the effective date (${eff}) are unknown. Treated as overdue until the last compliance is recorded.`,
+      },
       due,
       hoursNow,
       applicable: true,
-      hasCompliance: true,
+      hasCompliance: false,
+    };
+  }
+
+  const due = last ? repeatDue(action, last) : initialDue(rule, action, componentHoursAt(fleet, component.id, eff), settings);
+
+  // Event deadlines ("at the next overhaul", "at every oil change"): the engine never dates an event.
+  if (due.event) {
+    const quote = last ? action.repeat?.quote : action.initial.quote;
+    const says = quote ? `the AD says "${quote}"` : `due ${due.event}`;
+    return {
+      obligation: {
+        ...base,
+        status: 'unknown',
+        eventNote: due.event,
+        reason: `${ad}: ${last ? `last done ${last.date}; ` : ''}${says}. Airworthy cannot date "${due.event}" — confirm manually.`,
+      },
+      due,
+      hoursNow,
+      applicable: true,
+      hasCompliance: last !== null,
     };
   }
 
@@ -270,15 +298,12 @@ export function evaluateAction(
     dueHours: due.hours !== null ? round1(due.hours) : null,
     dueDate: due.date,
     forecastDate: e.status === 'unknown' ? null : forecastDate(due, e.remainingHours, util.hoursPerDay, asOf),
-    eventNote: due.event,
   };
 
   let reason: string;
   if (due.immediate) reason = `${ad}: required before further flight.`;
-  else if (e.status === 'unknown') reason = `${ad}: due ${due.event ?? 'at an event the engine cannot date'} — confirm manually.`;
   else {
     reason = `${ad}: ${describeRemaining(e, due)}.`;
-    if (due.event) reason += ` May be due earlier: ${due.event}.`;
     if (obligation.forecastDate && e.status !== 'overdue' && at) {
       reason += ` Forecast ${obligation.forecastDate} at ${util.hoursPerDay.toFixed(1)} h/day${util.isFallback ? ' (assumed)' : ''}.`;
     }

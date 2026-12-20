@@ -1,22 +1,39 @@
 # HANDOFF.md — backend → frontend
 
-> Living document. **Current milestone: M1 complete (engine + contract; DSL frozen at 1.0.0). Next: M2 (data layer + core resolvers).** Last updated 2026-12-20.
-> Sections marked _(pending)_ are filled in at M2–M4.
+> Living document. **Current milestone: M2 complete (Forge SQL data layer, core resolvers, demo seed/reset, dev console). Next: M3 (import + LLM extraction + review).** Last updated 2026-12-20.
+> The frontend agent can start now against live data: Apps → Airworthy → **1. Seed demo**. Sections marked _(pending)_ are filled in at M3–M4.
 
 ## 1. Status
 
 | Area | State | Notes |
 |---|---|---|
-| Repo scaffold, workspaces, typecheck | ✅ | `npm test`, `npm run typecheck`, `npm run build:ui` |
-| Federal Register API reachable | ✅ | Verified from Forge on the dev site: 200 in ~220 ms (resolver round trip ~1.5 s). |
-| Forge LLM call | ✅ | `claude-sonnet-5-5` on the dev site: ~1 s for a 96-token prompt, returned a grounded quote. |
-| Deploy + install on dev site | ✅ | Dev site: `one-atlas-e4o9r.atlassian.net` (Forge demo site). App: Apps → Airworthy. |
-| AD fixtures (≥10) | ✅ 12 | `packages/engine/test/fixtures/` — **target rules are drafts; a team member must verify each one** (`verifiedBy`). |
-| DSL (`packages/engine/src/dsl.ts`) | ✅ frozen | `DSL_VERSION = '1.0.0'`. Types + zod. No shape changes after M1. |
-| `shared/contract.ts`, `shared/client.ts` | ✅ | §7 plus additive fields and `setApplicability` (see §3). Resolvers implement it from M2. |
-| Engine (`packages/engine`) | ✅ | 103 tests (98 engine + 5 Federal Register filter). Engine coverage: 99.3% statements, 100% lines and functions, 94.7% branches. Purity is enforced by a test. |
-| Federal Register client + filter | ✅ (pure parts) | `src/fedreg/`. Drops non-AD rules, proposed rules, corrections and withdrawals/rescissions. Live check: Lycoming 45/50 kept, Piper 43/50, Hartzell 43/50. Full-text import is M3. |
-| Resolvers (contract §7) | ❌ | M2–M4. |
+| Repo scaffold, workspaces, typecheck | ✅ | `npm test`, `npm run typecheck`, `npm run build:ui`, `npm run lint` (forge lint) |
+| Federal Register API reachable | ✅ | Verified from Forge on the dev site: 200 in ~220 ms. |
+| Forge LLM call | ✅ | `claude-sonnet-5-5` on the dev site: ~1 s for a short prompt. |
+| Deploy + install on dev site | ✅ | `one-atlas-e4o9r.atlassian.net`. App: Apps → Airworthy. |
+| AD fixtures | ✅ 13 | 12 + the demo AD (FR 2010-3113). **Target rules are drafts until a team member sets `verifiedBy`.** |
+| DSL | ✅ frozen | `DSL_VERSION = '1.0.0'`. |
+| Engine (`packages/engine`) | ✅ | 115 tests in the repo (engine, Federal Register filter, labels, demo data). Engine coverage: 99.1% statements, 94.9% branches, 100% functions and lines. |
+| Forge SQL schema + repository | ✅ | `src/db/`. 10 tables, migrations run on first call. Demo rows carry `is_demo = 1`. |
+| Demo seed / reset | ✅ | `seedDemo` / `resetDemo` (moved from M4 to M2). Idempotent; never touches non-demo rows. |
+| `mocks/*.json` | ⏳ | Captured from the live seeded site with the dev console's **Capture mocks** button (not hand-written). Committed once captured. |
+
+**Resolver status** (every resolver returns `Result<T>`, never throws):
+
+| Resolver | State | Notes |
+|---|---|---|
+| `getCapabilities` | ✅ | LLM via `@forge/llm list()` and Federal Register ping, each with a 4 s timeout. `validatorInstalled` is always `true` (the module ships with the app). |
+| `getSettings`, `saveSettings` | ✅ | `saveSettings` validates: project key `^[A-Z][A-Z0-9_]{1,9}$`, `dueSoonHours` 0–200, `dueSoonDays` 0–365, `nextAnnualMonths` 1–24. Unknown keys → `VALIDATION`. |
+| `listProjects` | ✅ | `asUser`. `companyManaged` = Jira `style === 'classic'`. |
+| `getFleet`, `getAircraft`, `createAircraft`, `logFlight` | ✅ | |
+| `listComponents`, `getComponent`, `createComponent` | ✅ | `createComponent` with `installOnAircraftId` also writes the install event at `asOfDate`. |
+| `previewInstall`, `installComponent`, `removeComponent` | ✅ | `replaceComponentId` = swap (old part removed the same day). Installing a part that sits on another aircraft moves it. |
+| `recordCompliance`, `setApplicability` | ✅ | `componentHours` defaults to the engine's computed hours on that date. |
+| `checkDispatch` | ✅ | By `aircraftId` or `registration`. `flightDate` defaults to today (UTC). |
+| `dispatchForIssue` | ✅ | Reads the issue's labels `asUser` (`aircraft-N734AW`, `hours-2.5`). Missing labels → `allowed: true` with a warning reason. |
+| `listRules`, `getRule`, `searchFedReg` | ✅ | `searchFedReg` sets `alreadyImported`. |
+| `importAd`, `updateRule`, `approveRule`, `rejectRule` | ❌ M3 | Return `{ ok: false, code: 'UNAVAILABLE' }`. Demo rules arrive already `approved` via `seedDemo`. |
+| Validator, daily trigger, Jira tasks | ❌ M4 | Validator is a no-op that allows. |
 
 ## 2. How to run
 
@@ -56,7 +73,7 @@ From BACKEND.md, after checking developer.atlassian.com (2026-12-20):
 - `Repeat` adds `event?: string` ("thereafter at every oil change").
 - `serials` adds `suffixIn?: string[]`, where `''` means "no suffix" (e.g. Hartzell "non-suffix serial number hubs").
 - `Action` adds `condition?: Grounded<string>`. The action applies only to some configurations, so the obligation is `unknown` until confirmed.
-- Model strings may use a trailing `*` as a prefix wildcard (`O-320*`). Hartzell-style model patterns are matched literally by convention: `( )` means optional letters, and `(K,R)` means one of K/R.
+- Model strings may use a trailing `*` as a prefix wildcard: `O-320*` matches anything starting `O-320`, and `1A103/TCM*` matches `1A103/TCM6958`. Hartzell-style model patterns are matched literally by convention: `( )` means optional letters, and `(K,R)` means one of K/R.
 
 **Contract additions in `shared/contract.ts` (all additive)**
 - `Obligation.paragraph`: AD paragraph for display, e.g. `"(g)(1)"`.
@@ -72,26 +89,72 @@ From BACKEND.md, after checking developer.atlassian.com (2026-12-20):
 - **Status roll-up order:** grounded > attention > unknown > ok.
 - **Overdue:** hours used past the limit (`remainingHours < 0`) or the date passed (`remainingDays < 0`). Reaching the limit exactly is `due_soon`, and dispatch still allows a flight that ends exactly at the limit.
 - **Before further flight:** overdue from the AD's effective date until complied. Dispatch blocks even 0 planned hours.
-- **Unknown obligations** (applicability unconfirmed, conditional action, rule awaiting review, event-only deadline) **warn but never block** dispatch.
-- **Event thresholds:** with `first`, an event next to a number is ignored for the deadline (conservative) and shown in `eventNote` and the reason. Event-only, or `later` with an event, gives `unknown`. A recurrence that is event-only ("every oil change") is `ok` after compliance, with a reason saying to check at each event.
+- **Unknown = "Needs review".** Status `unknown` (applicability unconfirmed, conditional action, rule awaiting review, event deadline). Show it as **Needs review**. In `checkDispatch` each one adds a warn reason `"<part>: Needs review — <reason>"`, `needsReviewCount` counts them, and `allowed` stays `true`.
+- **Event thresholds always give `unknown`** ("at the next overhaul", "at every oil change"), whether the event stands alone, sits next to a number, or is the repeat. `dueHours`, `dueDate`, `remainingHours`, `remainingDays` and `forecastDate` are all `null`; `eventNote` holds the event, and the reason quotes the AD: `AD …: [last done D; ]the AD says "…". Airworthy cannot date "…" — confirm manually.` The engine never computes a date from an event.
+- **Records gap:** a part with confirmed applicability, a **recurring** AD and **no compliance record**, whose history in Airworthy starts **after** the AD's effective date, is `overdue` → status grounded → **dispatch blocks** (`"…: AD … records gap: no compliance record"`). The reason says to record the last compliance from the logbook. Nuance: if the part's history starts **on or before** the effective date, Airworthy knows its hours on that date, so the AD's initial compliance time runs normally instead (otherwise every new recurring AD would ground the fleet on day one). `previewInstall` lists these parts in `recordsGaps`.
+- **Due-soon margin warning:** `checkDispatch` adds a warn reason when the hours left after the planned flight are ≤ `dueSoonHours` (default 10): `"… X h left after this flight"`. Same for a date within `dueSoonDays`.
 - **Utilization:** mean daily hours over the last 30 days. Only an aircraft with **no flight logs at all** falls back to 0.5 h/day (`utilizationIsFallback: true`). One that has logs but didn't fly recently has 0 h/day, so hour-based `forecastDate` is null.
 - **Dates:** the engine takes `asOf` as an ISO date string (not a `Date`) and does all calendar math on day numbers, so there are no time-zone effects.
 
 **DSL changes during M1:** none to the shape. The M0 additions below were final, and the DSL is frozen at `1.0.0`.
 
-**Demo change**
-- The swap scene uses a spare **propeller** (AD 2009-22-03, every 100 h), not a spare engine. None of the fixture engine ADs has a pure hourly recurring interval.
+**Contract additions in M2 (additive)**
+- `DispatchVerdict.needsReviewCount: number`.
+- `previewInstall` / `installComponent` accept `replaceComponentId?`.
+- Internal, dev console only: `createAircraft` / `createComponent` accept `__devDemo: true` to mark rows as demo data (removed by `resetDemo`). Frontend: don't use it.
 
-## 4. Example payloads and responses _(pending — M2; see `mocks/`)_
+**Demo change**
+- The swap scene uses a spare **propeller**, not a spare engine. No engine AD among the fixtures or in the Federal Register search is confirmable by model + serial alone with a repeating hours interval. See §7.
+
+## 4. Example payloads and responses
+Full real responses are in `mocks/<resolver>.json`, captured from the seeded dev site (dev console → **Capture mocks**). Requests used by the demo:
+
+```ts
+await call('seedDemo');                       // → { aircraft: 3, components: 7, rules: 2 }
+await call('getFleet');                       // → AircraftSummary[] (N734AW ok, N218AW ok, N561AW grounded)
+await call('previewInstall', { componentId: 'demo-prop-spare', aircraftId: 'demo-ac-n734aw', date: today, replaceComponentId: 'demo-prop-n734aw' });
+// → InheritancePreview: AD 2010-04-05 (n) has 6.0 h left on the spare; aircraft goes ok → attention
+await call('installComponent', { componentId: 'demo-prop-spare', aircraftId: 'demo-ac-n734aw', date: today, replaceComponentId: 'demo-prop-n734aw' });
+await call('checkDispatch', { aircraftId: 'demo-ac-n734aw', plannedHours: 7, flightDate: today });
+// → { allowed: false, reasons: [{ severity: 'block', message: 'Propeller 776120: AD 2010-04-05 (n) interval would be exceeded by 1.0 h on this flight.', … }, …], needsReviewCount: 0, checkedAt }
+await call('checkDispatch', { aircraftId: 'demo-ac-n734aw', plannedHours: 5, flightDate: today });
+// → allowed: true, warn "… 1.0 h left after this flight"
+await call('checkDispatch', { aircraftId: 'demo-ac-n561aw', plannedHours: 1 });
+// → allowed: false (records gap on prop 803377) + 1 warn "Needs review" (engine vs AD 2026-22-13), needsReviewCount: 1
+```
+
+Errors: `{ ok: false, code: 'NOT_FOUND' | 'VALIDATION' | 'CONFLICT' | 'UNAVAILABLE' | 'INTERNAL', error: '<human message>' }`.
 
 ## 5. Polling and async notes _(pending — M3)_
 
-## 6. Capability flags _(pending — M2)_
+## 6. Capability flags
+`getCapabilities` → `{ llmAvailable, fedRegReachable, validatorInstalled, demoSeeded, complianceProjectKey }`. Hide "Import from Federal Register" when `fedRegReachable` is false; show paste-text import instead (M3). Every core feature works with `llmAvailable: false`: rules can be entered by hand. `demoSeeded` → show "Reset demo" in settings.
 
-## 7. Demo walkthrough data _(draft)_
-- **Blocked dispatch:** Hartzell compact propeller (AD 2008-13-28, 50 h / 12 months, whichever occurs first).
-- **Part swap:** spare Hartzell `HC-C2YK-1BF` propeller whose last ECI under AD 2009-22-03 was ~94 h ago. Installing it on a busy aircraft leaves ~6 h, so a 6.5 h booking is blocked.
-- **Supersedence (stretch):** AD 2023-05-16 replaces AD 2023-04-08 and adds six models. Both are in the fixtures.
+## 7. Demo walkthrough data
+
+**Demo AD: AD 2010-04-05 (FR 2010-3113)**, McCauley 1A103/TCM series propellers (fitted to Cessna 152). **Team: verify this target first** (`packages/engine/test/fixtures/targets/2010-3113.json` against `raw/2010-3113.txt`). Why this AD:
+- applicability is model-only and **all serial numbers**, with no part-number or service-bulletin dependency, so the engine confirms it (`match: yes`) and the obligation is never `unknown`;
+- repeat inspection **every 750 hours TIS** (paragraph (n)); initial = later of 1,500 h TSN or 50 h after the effective date;
+- open simplification to confirm: the (g) branch (props previously inspected under ASB 221C/221D) is not modelled; record that inspection as a compliance record.
+
+**Seed (`seedDemo`; dates are relative to the seed day T, UTC).** Registrations and serials are fictional.
+
+| Aircraft | Engine (Lycoming O-235-L2C) | Propeller (McCauley 1A103/TCM6958) | State after seed |
+|---|---|---|---|
+| N734AW (Cessna 152) | L-23017-15, 1240.5 h | 781042, 3950 h; last (n) at 3610 h (T−120) → due 4360 h | ok |
+| N218AW | L-24589-15, 2105.0 h | 792315, 5212 h; last (n) at 4650 h (T−200) → due 5400 h | ok |
+| N561AW | L-26114-15, 860.2 h; **Needs review** for AD 2026-22-13 | 803377, 2480 h; **no compliance record** | **grounded** (records gap) |
+| Spare (stores) | — | **776120**, 3826 h; last (n) at 3082 h (T−300) → due 3832 h → **6.0 h left** | — |
+
+Baselines at T−30; 30 days of deterministic flights (0.5–2.5 h/day) per aircraft. Two approved rules: AD 2010-04-05 and AD 2026-22-13 (Lycoming crankshafts, kept for the Needs-review state; N734AW/N218AW engines are marked "not affected"). Rules come from the DRAFT targets, and the seed runs the quote verifier on them.
+
+**Walkthrough** (dev console buttons; the frontend reproduces them):
+1. **Seed demo** → fleet: two green, N561AW red (records gap) with one Needs-review item.
+2. **Preview install** spare prop 776120 → N734AW, replacing 781042 → "AD 2010-04-05 (n): 6.0 h left"; N734AW goes ok → attention.
+3. **Install** → N734AW now carries 776120; 781042 goes to stores.
+4. **Check dispatch N734AW 7 h** → **blocked**: "Propeller 776120: AD 2010-04-05 (n) interval would be exceeded by 1.0 h on this flight." A 5 h flight is allowed with a "1.0 h left" warning.
+
+Reset any time with **Reset demo** (deletes only `is_demo` rows), then **Seed demo** again.
 
 ## 8. Known issues and TODOs
 - **Forge LLM response shape:** `choices[0].message.content` came back as an **array** of `{ type: 'text', text }` parts, not a string. The LLM client must accept both.
@@ -108,23 +171,16 @@ From BACKEND.md, after checking developer.atlassian.com (2026-12-20):
 - Older ADs (pre-2010) put the heading before the paragraph letter ("Applicability\n(c) …"). The section splitter must handle both orders.
 
 ## 8a. Fixture set review (2026-12-20)
-I checked every fixture's title and applicability for transport-category terms (Boeing, Airbus, Embraer, Bombardier, turbofan/turbine, GE, Pratt, Rolls-Royce, CFM). **None found.**
+I checked every fixture's title and applicability for transport-category terms. **None found.**
 
 | Make | Fixtures | Kind |
 |---|---|---|
 | Lycoming | 2024-25365, 2026-04281, 2026-17584, 2026-22785 | piston engines |
 | Continental | 2023-02152, 2023-03796, 2023-05339, 2023-20445 | piston engines |
 | Hartzell | E8-14312, E9-25290, 2013-17664 | GA propellers |
-| McCauley | 2020-21440 | propeller governors |
+| McCauley | 2020-21440 (governors), **2010-3113 (demo AD, propellers)** | propellers |
 
-**Gap:** there are no Cessna or Piper **airframe** ADs, so `componentKind: 'airframe'` is untested against real text. If the team wants one, candidates from the same Federal Register search are below. I haven't read these yet, so check applicability and compliance times before choosing.
-- FR 2024-11143 — Piper Aircraft, Inc. Airplanes (effective 2024-06-06)
-- FR 2023-27494 — Piper Aircraft, Inc. Airplanes (effective 2023-12-19)
-- FR 2022-10863 — Piper Aircraft, Inc. Airplanes (effective 2022-06-27)
-- FR 2026-04331 / 2026-02415 — Textron Aviation (TC previously held by Cessna) (effective 2026-03-13)
-- FR 2014-02636 — Cessna Aircraft Company Airplanes (effective 2014-04-07)
-
-The team picks the final fixture set; the demo fleet is built around it.
+Engines and propellers only (airframe candidates dropped per team decision). The team picks the final fixture set.
 
 ## 9. Validator setup steps _(pending — M4)_
 

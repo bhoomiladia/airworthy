@@ -33,8 +33,10 @@ describe('previewInstall', () => {
   it('reports a records gap for an applicable recurring AD with no compliance record', () => {
     const p = previewInstall(propellerScenario(), 'spare-gap', 'n218', ASOF, ASOF, settings);
     expect(p.recordsGaps).toEqual([
-      { ruleId: 'prop-ad', adNumber: '2099-03-01', actionId: 'i', message: 'No compliance record for recurring AD 2099-03-01 (i). Find the last one in the logbook before installing.' },
+      { ruleId: 'prop-ad', adNumber: '2099-03-01', actionId: 'i', message: 'No compliance record for recurring AD 2099-03-01 (i). It counts as overdue and will block dispatch until the last compliance is recorded from the logbook.' },
     ]);
+    expect(p.broughtObligations[0]!.status).toBe('overdue');
+    expect(p.statusAfter).toBe('grounded');
     expect(p.summary).toContain('1 records gap');
   });
 
@@ -84,5 +86,17 @@ describe('previewInstall summary variants', () => {
   it('evaluates at a future install date', () => {
     const p = previewInstall(propellerScenario(), 'spare-94', 'n218', '2026-07-10', ASOF, settings);
     expect(p.broughtObligations[0]!.remainingHours).toBe(6);
+  });
+
+  it('previews a swap: the replaced part comes off the target', async () => {
+    const { action, applies, rule } = await import('./helpers');
+    const f = propellerScenario();
+    // Make the installed Sensenich prop carry an overdue one-time AD, so taking it off matters.
+    f.rules.push({ id: 'sens', status: 'approved', rule: rule('2099-09-05', '2026-01-01', [applies('propeller', 'SENSENICH', ['*'])], [action('f', [{ kind: 'daysAfterEffective', days: 10 }])]) });
+    expect(previewInstall(f, 'spare-94', 'n218', ASOF, ASOF, settings).statusAfter).toBe('grounded');
+    const swap = previewInstall(f, 'spare-94', 'n218', ASOF, ASOF, settings, 'prop-installed');
+    expect(swap.statusBefore).toBe('grounded');
+    expect(swap.statusAfter).toBe('attention');
+    expect(() => previewInstall(f, 'spare-94', 'n218', ASOF, ASOF, settings, 'spare-gap')).toThrow(/not installed on that aircraft/);
   });
 });

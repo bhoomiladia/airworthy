@@ -8,8 +8,9 @@ Real FAA Airworthiness Directives, fetched from the Federal Register API (US pub
 
 | FR doc | AD | Make / kind | What it exercises |
 |---|---|---|---|
-| E8-14312 | 2008-13-28 | Hartzell propeller | Recurring 50 h / 12 mo whichever first; non-suffix serial filter (**demo: blocked dispatch**) |
-| E9-25290 | 2009-22-03 | Hartzell propeller | Initial 50 h, then every 100 h after last ECI (**demo: part swap**) |
+| **2010-3113** | **2010-04-05** | McCauley propeller | **DEMO AD.** Model only (all serials); later of 1,500 h TSN or 50 h, then every 750 h. Supersedes 2003-12-05 |
+| E8-14312 | 2008-13-28 | Hartzell propeller | Recurring 50 h / 12 mo whichever first; non-suffix serial filter  |
+| E9-25290 | 2009-22-03 | Hartzell propeller | Initial 50 h, then every 100 h after last ECI  |
 | 2013-17664 | 2013-15-04 | Hartzell propeller | One-time, 12 months; part-number condition |
 | 2020-21440 | 2020-19-06 | McCauley governor | Explicit serial range 170061–180501 + SB-table excludes; 50 h / 24 mo |
 | 2023-02152 | 2023-02-12 | Continental engine | Three conditional actions, 30 days |

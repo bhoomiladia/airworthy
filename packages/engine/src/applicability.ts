@@ -55,10 +55,8 @@ export function modelMatches(pattern: string, model: string): boolean {
   const m = normalizeModel(model);
   if (p === '*') return true;
   if (p.includes('(')) return patternToRegex(p).test(m.split('/')[0]!);
-  if (p.endsWith('*')) {
-    const base = p.slice(0, -1);
-    return m === base.replace(/-$/, '') || m.startsWith(base.endsWith('-') ? base : `${base}-`);
-  }
+  // Trailing "*" = series prefix: "O-320*" matches O-320, O-320-E2D; "1A103/TCM*" matches 1A103/TCM6958.
+  if (p.endsWith('*')) return m.startsWith(p.slice(0, -1));
   return m === p || m.split('/')[0] === p;
 }
 

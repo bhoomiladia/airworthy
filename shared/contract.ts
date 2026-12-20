@@ -19,6 +19,7 @@ export type ErrorCode = 'NOT_FOUND' | 'VALIDATION' | 'CONFLICT' | 'UNAVAILABLE' 
 
 /** Roll-up status of an aircraft or component. Worst-of order: grounded > attention > unknown > ok. */
 export type Status = 'ok' | 'attention' | 'grounded' | 'unknown';
+/** 'unknown' = "Needs review": applicability unconfirmed, conditional action, rule awaiting review, or an event deadline. */
 export type ObligationStatus = 'ok' | 'due_soon' | 'overdue' | 'complied' | 'unknown';
 export type RuleStatus = 'queued' | 'extracting' | 'needs_review' | 'approved' | 'rejected' | 'failed';
 
@@ -173,7 +174,10 @@ export interface DispatchReason {
 }
 export interface DispatchVerdict {
   allowed: boolean;
+  /** Blocks first, then warnings. Obligations that need review are warnings prefixed "Needs review —". */
   reasons: DispatchReason[];
+  /** ADDED: number of installed-part obligations with status 'unknown' (they warn, never block). */
+  needsReviewCount: number;
   checkedAt: string;
 }
 
@@ -245,8 +249,12 @@ export interface Contract {
     },
     ComponentSummary,
   ];
-  previewInstall: [{ componentId: string; aircraftId: string; date?: string }, InheritancePreview];
-  installComponent: [{ componentId: string; aircraftId: string; date: string; componentHours?: number }, AircraftDetail];
+  /** ADDED `replaceComponentId`: a part on the target aircraft that comes off as this one goes on (a swap). */
+  previewInstall: [{ componentId: string; aircraftId: string; date?: string; replaceComponentId?: string }, InheritancePreview];
+  installComponent: [
+    { componentId: string; aircraftId: string; date: string; componentHours?: number; replaceComponentId?: string },
+    AircraftDetail,
+  ];
   removeComponent: [{ componentId: string; date: string; componentHours?: number }, ComponentDetail];
   logFlight: [{ aircraftId: string; date: string; hours: number }, AircraftSummary];
   checkDispatch: [

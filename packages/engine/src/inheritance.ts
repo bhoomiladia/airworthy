@@ -14,10 +14,17 @@ import { evaluateAircraft, isOpen, worstObligation } from './status';
 export type InstallPreview = Omit<InheritancePreview, 'component'> & { componentId: string };
 
 /** The fleet as it would be after installing `componentId` on `aircraftId` on `date`. */
-export function simulateInstall(fleet: FleetState, componentId: string, aircraftId: string, date: string): FleetState {
+export function simulateInstall(fleet: FleetState, componentId: string, aircraftId: string, date: string, replaceComponentId?: string): FleetState {
   const hours = componentHoursAt(fleet, componentId, date);
   const from = installationAt(fleet, componentId, date);
   const events = [...fleet.events];
+  if (replaceComponentId) {
+    if (installationAt(fleet, replaceComponentId, date)?.aircraftId !== aircraftId) {
+      throw new EngineInputError(`Component ${replaceComponentId} is not installed on that aircraft`);
+    }
+    const replacedHours = componentHoursAt(fleet, replaceComponentId, date);
+    events.push({ id: `preview-remove-${replaceComponentId}`, componentId: replaceComponentId, aircraftId, type: 'remove', date, componentHours: replacedHours });
+  }
   if (from) events.push({ id: `preview-remove-${componentId}`, componentId, aircraftId: from.aircraftId, type: 'remove', date, componentHours: hours });
   events.push({ id: `preview-install-${componentId}`, componentId, aircraftId, type: 'install', date, componentHours: hours });
   return { ...fleet, events };
@@ -30,6 +37,7 @@ export function previewInstall(
   date: string,
   asOf: string,
   settings: EngineSettings,
+  replaceComponentId?: string,
 ): InstallPreview {
   const component = findComponent(fleet, componentId);
   const target = findAircraft(fleet, aircraftId);
@@ -38,17 +46,17 @@ export function previewInstall(
 
   const evalDate = date > asOf ? date : asOf;
   const before = evaluateAircraft(fleet, aircraftId, evalDate, settings);
-  const after = simulateInstall(fleet, componentId, aircraftId, date);
+  const after = simulateInstall(fleet, componentId, aircraftId, date, replaceComponentId);
   const brought = evaluateComponentDetailed(after, componentId, evalDate, settings);
   const afterStatus = evaluateAircraft(after, aircraftId, evalDate, settings);
 
   const recordsGaps = brought
-    .filter((e) => e.applicable && e.obligation.recurring && !e.hasCompliance)
+    .filter((e) => e.due?.recordsGap)
     .map((e) => ({
       ruleId: e.obligation.ruleId,
       adNumber: e.obligation.adNumber,
       actionId: e.obligation.actionId,
-      message: `No compliance record for recurring AD ${e.obligation.adNumber} ${paragraph(e.obligation.actionId)}. Find the last one in the logbook before installing.`,
+      message: `No compliance record for recurring AD ${e.obligation.adNumber} ${paragraph(e.obligation.actionId)}. It counts as overdue and will block dispatch until the last compliance is recorded from the logbook.`,
     }));
 
   const fromAircraft = fromAt ? fleet.aircraft.find((a) => a.id === fromAt.aircraftId) : undefined;

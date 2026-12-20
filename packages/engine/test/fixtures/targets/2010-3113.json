@@ -1,0 +1,79 @@
+{
+  "frDocumentNumber": "2010-3113",
+  "notes": "DEMO AD. Applicability confirmable by model alone (all serial numbers). Initial: later of 1,500 h TSN or 50 h after the effective date, which covers (f)(1) and (f)(2). Repeat every 750 h (n). Simplification for the team to confirm: the (g) branch for props previously inspected under ASB 221C/221D is not modelled separately. Record that inspection as a compliance record instead. Supersedes AD 2003-12-05.",
+  "author": "draft by backend agent from the AD text",
+  "verifiedBy": null,
+  "rule": {
+    "adNumber": {
+      "value": "2010-04-05",
+      "quote": "2010-04-05 McCauley Propeller Systems: Amendment 39-16198",
+      "source": "human"
+    },
+    "effectiveDate": {
+      "value": "2010-03-10",
+      "quote": "This airworthiness directive (AD) becomes effective March 10, 2010.",
+      "source": "human"
+    },
+    "applicability": [
+      {
+        "componentKind": "propeller",
+        "make": {
+          "value": "MCCAULEY",
+          "quote": "This AD applies to McCauley Propeller Systems 1A103/TCM series propellers",
+          "source": "human"
+        },
+        "models": {
+          "value": [
+            "1A103/TCM*"
+          ],
+          "quote": "McCauley Propeller Systems 1A103/TCM series propellers, all serial numbers",
+          "source": "human"
+        },
+        "serials": {
+          "value": {
+            "ranges": [],
+            "list": [],
+            "allSerials": true
+          },
+          "quote": "all serial numbers",
+          "source": "human"
+        }
+      }
+    ],
+    "actions": [
+      {
+        "id": "n",
+        "description": {
+          "value": "Visual and dye-penetrant inspection of the propeller hub for cracks, with bolt-hole and reinforcement-plate inspections (paragraphs (h) through (m)).",
+          "quote": "Visual- and dye-penetrant-inspect for cracks in the propeller hub.",
+          "source": "human"
+        },
+        "initial": {
+          "value": {
+            "thresholds": [
+              {
+                "kind": "componentTotalHours",
+                "hours": 1500
+              },
+              {
+                "kind": "hoursAfterEffective",
+                "hours": 50
+              }
+            ],
+            "logic": "later"
+          },
+          "quote": "upon reaching 1,500 operating hours TSN or within the next 50 operating hours TIS, whichever is later",
+          "source": "human"
+        },
+        "repeat": {
+          "value": {
+            "hours": 750,
+            "logic": "first"
+          },
+          "quote": "Thereafter, for all propellers, within every additional 750 operating hours TIS",
+          "source": "human"
+        }
+      }
+    ]
+  }
+}
