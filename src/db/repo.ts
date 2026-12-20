@@ -284,12 +284,14 @@ export type RulePatch = {
   error?: string | null;
   /** Set on approval; cleared otherwise. */
   approvedBy?: string | null;
+  /** false: leave updated_at alone (a backfill, not a change the user made). Default true. */
+  touch?: boolean;
 };
 
 /** Update an ad_rule row. Approval time is set when status becomes 'approved' and cleared when it leaves it. */
 export async function updateRuleRow(id: string, p: RulePatch): Promise<void> {
-  const sets: string[] = ['updated_at = ?'];
-  const params: unknown[] = [nowTimestamp()];
+  const sets: string[] = p.touch === false ? [] : ['updated_at = ?'];
+  const params: unknown[] = p.touch === false ? [] : [nowTimestamp()];
   if (p.status !== undefined) {
     sets.push('status = ?', 'approved_at = ?');
     params.push(p.status, p.status === 'approved' ? nowTimestamp() : null);
@@ -299,6 +301,7 @@ export async function updateRuleRow(id: string, p: RulePatch): Promise<void> {
   if (p.ruleJson !== undefined) { sets.push('rule_json = ?'); params.push(p.ruleJson === null ? null : JSON.stringify(p.ruleJson)); }
   if (p.verificationJson !== undefined) { sets.push('verification_json = ?'); params.push(p.verificationJson === null ? null : JSON.stringify(p.verificationJson)); }
   if (p.error !== undefined) { sets.push('error = ?'); params.push(p.error === null ? null : p.error.slice(0, 500)); }
+  if (!sets.length) return;
   await exec(`UPDATE ad_rule SET ${sets.join(', ')} WHERE id = ?`, ...params, id);
 }
 

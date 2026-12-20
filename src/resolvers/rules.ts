@@ -47,8 +47,13 @@ async function detail(ruleId: string): Promise<RuleDetail> {
   const doc = await getAdDocument(r.adId);
   const stored = readVerification(r.verificationJson);
   const adText = doc?.rawText ?? '';
-  // Rows stored before the coverage check: compute it now (pure, from the rule and the AD text).
-  const coverageWarnings = stored.coverage ?? (r.rule && adText ? coverageReport(r.rule, adText) : []);
+  // Rows stored before the coverage check: compute it now (pure, from the rule and the AD text) and store it, so
+  // listRules (which does not load AD text) shows the same count from then on.
+  let coverageWarnings = stored.coverage;
+  if (!coverageWarnings) {
+    coverageWarnings = r.rule && adText ? coverageReport(r.rule, adText) : [];
+    if (r.rule && adText) await updateRuleRow(r.id, { verificationJson: { fields: stored.fields, coverage: coverageWarnings }, touch: false });
+  }
   return { ...summary(ctx, r.id), coverageWarningCount: coverageWarnings.length, rule: r.rule, verification: stored.fields, coverageWarnings, adText, matches: ruleMatches(ctx, r.id) };
 }
 
