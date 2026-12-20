@@ -37,7 +37,7 @@
         ],
         "compliance": [
           {
-            "id": "2348c569-d78c-4d75-b504-88e042b54f50",
+            "id": "d0fb9e54-2d16-4b83-8892-c179ffaff86b",
             "ruleId": "demo-rule-2010-04-05",
             "adNumber": "2010-04-05",
             "actionId": "n",
@@ -81,6 +81,6 @@
         "applicability": []
       }
     },
-    "capturedAt": "2026-12-20T13:34:14.015Z"
+    "capturedAt": "2026-12-20"
   }
 }

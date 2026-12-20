@@ -1,7 +1,7 @@
 # HANDOFF.md — backend → frontend
 
-> Living document. **Current milestone: M2 complete (Forge SQL data layer, core resolvers, demo seed/reset, dev console); M3 in progress (first commit: records-gap refinement, §3).** Last updated 2026-12-20.
-> The frontend agent can start now against live data: Apps → Airworthy → **1. Seed demo**. Sections marked _(pending)_ are filled in at M3–M4.
+> Living document. **Current milestone: M3 complete (Federal Register search/import, LLM extraction queue, quote verifier, review resolvers, EVAL.md); M4 next (compliance tasks, workflow validator, daily trigger).** Last updated 2026-12-20.
+> The demo data is seeded on the dev site. Sections marked _(pending)_ are filled in at M4.
 
 ## 1. Status
 
@@ -16,7 +16,7 @@
 | Engine (`packages/engine`) | ✅ | 128 tests in the repo (engine, Federal Register filter, labels, demo data). Engine coverage: 99.0% statements, 95.5% branches, 100% functions and lines. |
 | Forge SQL schema + repository | ✅ | `src/db/`. 10 tables, migrations run on first call. Demo rows carry `is_demo = 1`. |
 | Demo seed / reset | ✅ | `seedDemo` / `resetDemo` (moved from M4 to M2). Idempotent; never touches non-demo rows. |
-| `mocks/*.json` | ✅ | 22 resolvers, 33 scenarios, captured from the live seeded site on 2026-12-20 (dev console → **Capture mocks**; `scripts/split-mocks.ts`). Not hand-written. **Stale since M3's first commit** for records-gap reason strings (N561AW prop) and `createComponent` (the 100 h prop is now `ok`, not grounded); recaptured at the end of M3 (also adds `maxDispatchHours` to every dispatch mock). |
+| `mocks/*.json` | ✅ | 22 resolvers, captured from the live seeded site. Recaptured 2026-12-20 at the end of M3 (`npm run mocks:capture` through the temporary eval trigger, then `scripts/split-mocks.ts`): current records-gap strings, the 100 h prop `ok`, `maxDispatchHours` / `blockedAtAnyHours` on every dispatch mock. `listProjects` and `importAd` are from the earlier dev-console capture. Not hand-written. |
 
 **Resolver status** (every resolver returns `Result<T>`, never throws):
 
@@ -32,7 +32,7 @@
 | `checkDispatch` | ✅ | By `aircraftId` or `registration`. `flightDate` defaults to today (UTC). |
 | `dispatchForIssue` | ✅ | Reads the issue's labels `asUser` (`aw-aircraft-N734AW`, `aw-hours-2.5`). Missing labels → `allowed: true` with a warning reason. |
 | `listRules`, `getRule`, `searchFedReg` | ✅ | `searchFedReg` sets `alreadyImported`. |
-| `importAd`, `updateRule`, `approveRule`, `rejectRule` | ✅ deployed, ⚠️ live run pending | M3. `importAd` takes `{ frDocumentNumber }` (fetched from the Federal Register, cached by number) or `{ pastedText, title?, effectiveDate? }`, stores the AD and queues extraction; it returns at once. `updateRule` marks changed leaves `human`. `approveRule` refuses failed fields unless `overrideFailed: true`. `rejectRule` works from any state except queued/extracting. Unit-tested with a fake LLM (201 tests); first live extraction still to run. |
+| `importAd`, `updateRule`, `approveRule`, `rejectRule` | ✅ deployed; `importAd` + `rejectRule` live-verified, `updateRule` / `approveRule` unit-tested only | M3. `importAd` takes `{ frDocumentNumber }` (fetched from the Federal Register, cached by number) or `{ pastedText, title?, effectiveDate? }`, stores the AD and queues extraction; it returns at once. `updateRule` marks changed leaves `human`. `approveRule` refuses failed fields unless `overrideFailed: true`. `rejectRule` works from any state except queued/extracting. Unit-tested with a fake LLM. Live on the dev site: Federal Register import + extraction of AD 2013-21-02 and AD 2009-10-09 (§7), and rejecting earlier AD 2009-10-09 rules. `updateRule` / `approveRule` need a user (approvedBy = accountId), so their first live run is through the UI. |
 | Validator, daily trigger, Jira tasks | ❌ M4 | Validator is a no-op that allows. |
 
 ## 2. How to run
@@ -112,13 +112,13 @@ From BACKEND.md, after checking developer.atlassian.com (2026-12-20):
   - `dispatchForIssue` returns `null` + `false` when it couldn't check (no `aw-aircraft-` label, or an aircraft not in Airworthy).
   - Demo: N734AW after the swap → `6` / `false`; N561AW → `null` / `true`. Tested: for every planned value 0–10 h, `allowed ⇔ planned ≤ maxDispatchHours`.
 - `previewInstall` / `installComponent` accept `replaceComponentId?`.
-- Internal, dev console only: `createAircraft` / `createComponent` accept `__devDemo: true` to mark rows as demo data (removed by `resetDemo`). Frontend: don't use it.
+- Internal, capture script only: `createAircraft` / `createComponent` accept `__devDemo: true` to mark rows as demo data (removed by `resetDemo`). Frontend: don't use it.
 
 **Demo change**
 - The swap scene uses a spare **propeller**, not a spare engine. No engine AD among the fixtures or in the Federal Register search is confirmable by model + serial alone with a repeating hours interval. See §7.
 
 ## 4. Example payloads and responses
-Full real responses are in `mocks/<resolver>.json`, captured from the seeded dev site (dev console → **Capture mocks**). Requests used by the demo:
+Full real responses are in `mocks/<resolver>.json`, captured from the seeded dev site (see `mocks/README.md`). Requests used by the demo:
 
 ```ts
 await call('seedDemo');                       // → { aircraft: 3, components: 7, rules: 2 }
@@ -173,7 +173,7 @@ Baselines at T−30; 30 days of deterministic flights (0.5–2.5 h/day) per airc
   - Fix a quote in the editor (that field becomes Human), then approve. Or approve with `overrideFailed`.
 - **AD 2013-21-02** (FR 2013-25342, Lycoming TIO-540 and Continental TSIO-360 engines with certain Hartzell turbochargers): every field verified (10/10), with a conditions note. It shows the all-green review case and matches no demo parts.
 
-**Walkthrough** (dev console buttons; the frontend reproduces them):
+**Walkthrough** (as first run from the dev console; the UI now does the same steps):
 1. **Seed demo** → fleet: two green, N561AW red (records gap) plus 3 Needs-review obligations on its engine (one per AD 2026-22-13 action; `needsReviewCount` counts obligations, not ADs — group them by `ruleId` in the UI).
 2. **Preview install** spare prop 776120 → N734AW, replacing 781042 → "AD 2010-04-05 (n): 6.0 h left"; N734AW goes ok → attention.
 3. **Install** → N734AW now carries 776120; 781042 goes to stores.

@@ -13,7 +13,7 @@
           "verifiedCount": 14,
           "failedCount": 0,
           "matchedComponents": 3,
-          "updatedAt": "2026-12-20 13:34:16.579000",
+          "updatedAt": "2026-12-20 15:32:01.780000",
           "error": null
         },
         {
@@ -25,11 +25,59 @@
           "verifiedCount": 8,
           "failedCount": 0,
           "matchedComponents": 4,
-          "updatedAt": "2026-12-20 13:34:16.416000",
+          "updatedAt": "2026-12-20 15:32:01.597000",
+          "error": null
+        },
+        {
+          "id": "8550185c-cef2-4066-9787-1cd03040e54a",
+          "adId": "d2370d52-56d9-4fae-8a1a-21c73908e915",
+          "adNumber": "2009-10-09",
+          "title": "Airworthiness Directives; Cessna Aircraft Company 150 and 152 Series Airplanes",
+          "status": "needs_review",
+          "verifiedCount": 12,
+          "failedCount": 3,
+          "matchedComponents": 0,
+          "updatedAt": "2026-12-20 15:27:17.937000",
+          "error": null
+        },
+        {
+          "id": "6e5bd51e-eb63-4003-b015-da47ccf89129",
+          "adId": "d2370d52-56d9-4fae-8a1a-21c73908e915",
+          "adNumber": "2009-10-09",
+          "title": "Airworthiness Directives; Cessna Aircraft Company 150 and 152 Series Airplanes",
+          "status": "rejected",
+          "verifiedCount": 0,
+          "failedCount": 0,
+          "matchedComponents": 0,
+          "updatedAt": "2026-12-20 15:26:30.087000",
+          "error": "The extracted rule does not match the schema: actions.2.initial.value.thresholds: Array must contain at least 1 element(s)"
+        },
+        {
+          "id": "baa28535-65e5-4457-b405-55867cea3649",
+          "adId": "d2370d52-56d9-4fae-8a1a-21c73908e915",
+          "adNumber": "2009-10-09",
+          "title": "Airworthiness Directives; Cessna Aircraft Company 150 and 152 Series Airplanes",
+          "status": "rejected",
+          "verifiedCount": 0,
+          "failedCount": 0,
+          "matchedComponents": 0,
+          "updatedAt": "2026-12-20 15:24:21.045000",
+          "error": "Expected ',' or '}' after property value in JSON at position 5022 (line 1 column 5023)"
+        },
+        {
+          "id": "653e2d8a-ad53-448f-94dc-81d5ed813e9d",
+          "adId": "ec835bc2-cc31-4005-b39d-a5a7a01e4384",
+          "adNumber": "2013-21-02",
+          "title": "Airworthiness Directives; Lycoming Engines and Continental Motors, Inc. Reciprocating Engines",
+          "status": "needs_review",
+          "verifiedCount": 10,
+          "failedCount": 0,
+          "matchedComponents": 0,
+          "updatedAt": "2026-12-20 15:21:36.930000",
           "error": null
         }
       ]
     },
-    "capturedAt": "2026-12-20T13:34:14.015Z"
+    "capturedAt": "2026-12-20"
   }
 }

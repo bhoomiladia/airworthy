@@ -62,7 +62,7 @@
         "applicability": []
       }
     },
-    "capturedAt": "2026-12-20T13:34:14.015Z"
+    "capturedAt": "2026-12-20"
   },
   "getComponent.N561AW-prop": {
     "payload": {
@@ -119,13 +119,13 @@
             "intervalMonths": null,
             "eventNote": null,
             "sourceQuote": "upon reaching 1,500 operating hours TSN or within the next 50 operating hours TIS, whichever is later",
-            "reason": "AD 2010-04-05 (n): records gap — no compliance record for this recurring AD, and this part's hours on the effective date (2010-03-10) are unknown. Treated as overdue until the last compliance is recorded."
+            "reason": "AD 2010-04-05 (n): records gap: enter last inspection to clear. No compliance record, and the earliest possible first inspection was due at 1,500 h (part has 2,518.7 h)."
           }
         ],
         "applicability": []
       }
     },
-    "capturedAt": "2026-12-20T13:34:14.015Z"
+    "capturedAt": "2026-12-20"
   },
   "getComponent.N561AW-engine": {
     "payload": {
@@ -234,6 +234,6 @@
         "applicability": []
       }
     },
-    "capturedAt": "2026-12-20T13:34:14.015Z"
+    "capturedAt": "2026-12-20"
   }
 }

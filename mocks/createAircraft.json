@@ -10,7 +10,7 @@
     "response": {
       "ok": true,
       "data": {
-        "id": "d48f9796-8fc6-4840-9c9a-ac1e29df5d3b",
+        "id": "abb70c3a-f58e-478e-9e26-db988cd62c30",
         "registration": "N999AW",
         "make": "Cessna",
         "model": "152",
@@ -22,6 +22,6 @@
         "utilizationIsFallback": true
       }
     },
-    "capturedAt": "2026-12-20T13:34:14.015Z"
+    "capturedAt": "2026-12-20"
   }
 }

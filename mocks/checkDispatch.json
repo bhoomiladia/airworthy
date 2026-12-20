@@ -20,10 +20,12 @@
           }
         ],
         "needsReviewCount": 0,
+        "maxDispatchHours": 6,
+        "blockedAtAnyHours": false,
         "checkedAt": "2026-12-20"
       }
     },
-    "capturedAt": "2026-12-20T13:34:14.015Z"
+    "capturedAt": "2026-12-20"
   },
   "checkDispatch.N734AW-7h-before-swap": {
     "payload": {
@@ -37,10 +39,12 @@
         "allowed": true,
         "reasons": [],
         "needsReviewCount": 0,
+        "maxDispatchHours": 367.1,
+        "blockedAtAnyHours": false,
         "checkedAt": "2026-12-20"
       }
     },
-    "capturedAt": "2026-12-20T13:34:14.015Z"
+    "capturedAt": "2026-12-20"
   },
   "checkDispatch.N561AW-1h-records-gap": {
     "payload": {
@@ -55,7 +59,7 @@
         "reasons": [
           {
             "severity": "block",
-            "message": "Propeller 803377: AD 2010-04-05 (n) is overdue (records gap: no compliance record).",
+            "message": "Propeller 803377: AD 2010-04-05 (n) is overdue (records gap: enter last inspection to clear).",
             "obligationId": "demo-prop-n561aw:demo-rule-2010-04-05:n",
             "componentId": "demo-prop-n561aw",
             "ruleId": "demo-rule-2010-04-05",
@@ -87,10 +91,12 @@
           }
         ],
         "needsReviewCount": 3,
+        "maxDispatchHours": null,
+        "blockedAtAnyHours": true,
         "checkedAt": "2026-12-20"
       }
     },
-    "capturedAt": "2026-12-20T13:34:14.015Z"
+    "capturedAt": "2026-12-20"
   },
   "checkDispatch.N734AW-5h-after-swap": {
     "payload": {
@@ -113,10 +119,12 @@
           }
         ],
         "needsReviewCount": 0,
+        "maxDispatchHours": 6,
+        "blockedAtAnyHours": false,
         "checkedAt": "2026-12-20"
       }
     },
-    "capturedAt": "2026-12-20T13:34:14.015Z"
+    "capturedAt": "2026-12-20"
   },
   "error.VALIDATION": {
     "payload": {
@@ -128,6 +136,6 @@
       "error": "plannedHours Number must be greater than or equal to 0",
       "code": "VALIDATION"
     },
-    "capturedAt": "2026-12-20T13:34:14.015Z"
+    "capturedAt": "2026-12-20"
   }
 }

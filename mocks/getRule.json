@@ -14,7 +14,7 @@
         "verifiedCount": 8,
         "failedCount": 0,
         "matchedComponents": 4,
-        "updatedAt": "2026-12-20 13:34:16.416000",
+        "updatedAt": "2026-12-20 15:32:01.597000",
         "error": null,
         "rule": {
           "adNumber": {
@@ -196,6 +196,6 @@
         ]
       }
     },
-    "capturedAt": "2026-12-20T13:34:14.015Z"
+    "capturedAt": "2026-12-20"
   }
 }
