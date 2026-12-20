@@ -1,8 +1,30 @@
 # HANDOFF.md — backend → frontend
 
-> Living document. **Current milestone: M4 complete: backend handoff (tag `backend-handoff`).** Last updated 2026-12-20.
-> **Production:** commit `01e6898` (tag `backend-handoff`) deployed to the production environment on 2026-12-20 as app version 2.0.0, with UI bundles built from that tree. Manifest, scopes (`read:jira-work`, `write:jira-work`, `read:jira-user`) and egress (`www.federalregister.gov` only) are identical to development: they come from the one `manifest.yml`. Production has no environment variables.
-> The demo data is seeded on the dev site (state before the swap).
+> Final backend state, 2026-12-20. Judge-facing docs: [README.md](README.md) (setup guide and walkthrough) and [SUBMISSION.md](SUBMISSION.md) (Devpost draft).
+
+## 0. Final state
+
+**Deployed**
+- **Production:** commit **`01e6898`**, tag **`backend-handoff`**, app version **2.0.0**, deployed 2026-12-20 with UI bundles built from that tree. Commits after it change only documentation and one test file (`src/test/freshSite.test.ts`), so production runs exactly `01e6898`. Manifest, scopes (`read:jira-work`, `write:jira-work`, `read:jira-user`) and egress (`www.federalregister.gov` only) are identical to development; they come from the one `manifest.yml`. Production has no environment variables.
+- **Development** (one-atlas-e4o9r): the same code, demo seeded, compliance project **AWD** with tasks AWD-1…AWD-4.
+- **Not yet done:** production has not been installed on any site. Everything was verified on the development environment. **Install the production link on a fresh test site once before judging** (README → Judge setup guide).
+
+**Verified**
+- **Real Jira** (dev site, AWD workflow with the validator): AWD-8 (N734AW, 7 h) was blocked with the expected reason, AWD-9 (N734AW, 5 h) dispatched, and an N561AW booking was blocked by the records gap.
+- **Live on the dev site:** compliance tasks (created once, idempotent on a second run), the daily trigger, Federal Register import plus LLM extraction (AD 2013-21-02: 10/10 verified; AD 2009-10-09: 12 verified, 3 failed), and acknowledged coverage warnings on the demo AD.
+- **Tests:** 261 tests in 28 files. Engine coverage 98.97 % statements, 95.46 % branches, 100 % functions and lines. Includes empty-site tests.
+
+**Known limitations** (none block the demo)
+- **EVAL is against draft targets.** All 13 fixture targets have `verifiedBy: null`; fixture-based engine tests run only for verified targets, so they are skipped. Prompt improvements found by the eval are not applied (§8).
+- **Workflow validator:** Forge preview module, added only in the **new workflow editor**. A labelled booking that Airworthy cannot check is blocked ("could not check" / "could not read the labels"). No `aw-hours-` label → checked for 0 h, so only overdue items and records gaps block. Forge cannot report whether an admin attached the validator.
+- **Compliance tasks:** one issue per (part, rule, action), ever. The aircraft label is not updated when the part moves, and the task is not closed when compliance is recorded. Claims survive `resetDemo`. The app must be able to create issues in the chosen project.
+- **Daily trigger:** at most 5 imports a run (Forge LLM's $1/hour quota for non-paid apps). It imports only ADs whose title names a fleet make; the first run looks back 14 days.
+- **Coverage check:** does not scan dates, single serials, serial tables or propeller-style model names.
+- **Engine:** event-based timing ("at the next oil change") is always "Needs review"; "next annual" is approximated.
+- **Scope `read:jira-user`** is declared but unused. Removing it would change production's scopes (a new deploy, and installers re-consent), so it is left as is.
+- **Mocks:** `getCapabilities.json` predates `complianceTaskKeys`. The `listProjects`, `importAd` and `dispatchForIssue` examples come from earlier captures or the docs. The capture trigger is removed (restore from `b1b3903` to recapture).
+- **Issue panel:** a booking with conflicting labels is blocked, but the panel shows the message as plain text until the frontend styles it (§11.6).
+- Not eligible for "Runs on Atlassian", because of the Federal Register egress.
 
 ## 1. Status
 
@@ -213,10 +235,10 @@ Reset any time with **Reset demo** (deletes only `is_demo` rows), then **Seed de
   Prompt ideas not yet applied (the eval matches the prompt as shipped): ask for the whole sentence as the effective-date quote; ask for `allSerials: true` plus `suffixIn` for suffix-only filters; ask for exact model lists. Re-run `npm run eval start|collect|report` after changing the prompt; it costs about 120k input and 32k output tokens.
 - **Eval web trigger: removed** at the `backend-handoff` tag. It let `scripts/eval.ts start|collect` and `scripts/capture-mocks.ts` drive the real pipeline on the dev site (token-guarded). `eval.ts report` still works offline. To use it again, restore `src/eval/trigger.ts` and its manifest entries from commit `b1b3903`, deploy to development only, set the encrypted `EVAL_TOKEN` variable, and remove it again afterwards. Leftover `eval:*` rows in the dev site's `settings` table are public Federal Register text and harmless.
 - **Federal Register User-Agent:** the Federal Register answers HTTP 429 to full-text requests without a descriptive User-Agent. Every request goes through `src/fedreg/forgeFetch.ts`, which names the app and sends no site or user details.
-- **End of M3 (for the video):** extract one fresh AD end to end on the dev site, from the Federal Register through the LLM and the quote verifier, so the review screen shows real verified and failed fields. The AD must not be one of the fixtures. Failures shown will be whatever the verifier actually flags; none are staged. The resulting rule stays `needs_review` until a human approves it.
+- **Fresh AD for the video: done.** AD 2009-10-09 (12 verified, 3 failed) and AD 2013-21-02 (all verified), see §7.
 - **Forge LLM response shape:** `choices[0].message.content` came back as an **array** of `{ type: 'text', text }` parts, not a string. The LLM client must accept both.
 - **Custom UI build gotchas (fixed):** each UI needs its own `tsconfig.json` with `"jsx": "react-jsx"`. Without it, the root tsconfig gives the classic JSX runtime and the page fails with "React is not defined". Vite builds a single bundle with no `crossorigin` attribute (see `static/*/vite.config.ts`). Frontend agent: keep both.
-- Target rules in `test/fixtures/targets/` need team verification. **Fixture tests run only for targets with `verifiedBy` set**; today all 12 are skipped. To verify one, check it against `raw/<doc>.txt`, set `"verifiedBy": "<name>"`, and optionally add `"cases": [{ "component": {kind, make, model, serial}, "expected": "yes"|"no"|"unknown" }]`.
+- Target rules in `test/fixtures/targets/` need team verification. **Fixture tests run only for targets with `verifiedBy` set**; today all 13 are skipped. To verify one, check it against `raw/<doc>.txt`, set `"verifiedBy": "<name>"`, and optionally add `"cases": [{ "component": {kind, make, model, serial}, "expected": "yes"|"no"|"unknown" }]`.
 - If a component is created on the same day as its first install with flights logged that day, those flights count once in `totalHours` (the baseline). The resolver should create the install event with the same hours.
 - **Federal Register search filtering** (`src/fedreg/filter.ts`, per team request). `conditions[term]` is noisy (on the dev site, 2 of the 3 Hartzell results weren't ADs). The client drops:
   - titles that don't start with "Airworthiness Directives" (`not_ad`),
