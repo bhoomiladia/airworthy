@@ -89,7 +89,7 @@ export function Ads({ c, go }: { c: Capabilities; go: Go }) {
         }
       </Data>
 
-      <div className="grid">
+      <div className="grid imports">
         {c.fedRegReachable && (
           <section>
             <h2>Federal Register</h2>

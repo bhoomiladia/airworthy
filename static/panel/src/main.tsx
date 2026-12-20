@@ -45,44 +45,46 @@ function Panel() {
             : { ok: false as const, error: "Issue key unavailable." };
         }}
       >
-        {(v) =>
-          !v.allowed || (v.aircraftRegistration && v.plannedHours != null) ? (
-            <>
-              {v.aircraftRegistration && (
-                <h2>
-                  {v.aircraftRegistration}
-                  {v.plannedHours != null && <> · {hours(v.plannedHours)}</>}
-                </h2>
-              )}
-              <Verdict v={v} open={open} />
-              <details>
-                <summary>Check a different aircraft</summary>
+        {(v) => (
+          <>
+            {!v.allowed ||
+            (v.aircraftRegistration && v.plannedHours != null) ? (
+              <>
+                {v.aircraftRegistration && (
+                  <h2>
+                    {v.aircraftRegistration}
+                    {v.plannedHours != null && <> · {hours(v.plannedHours)}</>}
+                  </h2>
+                )}
+                <Verdict v={v} open={open} />
+                <details>
+                  <summary>Check a different aircraft</summary>
+                  <Dispatch open={open} />
+                </details>
+              </>
+            ) : (
+              <>
+                <h2>Link a booking</h2>
+                {v.reasons.map((r, i) => (
+                  <p key={i}>{readable(r.message)}</p>
+                ))}
+                Add Jira labels such as <code>aw-aircraft-N734AW</code> and{" "}
+                <code>aw-hours-6.5</code>, then refresh.
+                <h3>Manual check</h3>
                 <Dispatch open={open} />
-              </details>
-            </>
-          ) : (
-            <>
-              <h2>Link a booking</h2>
-              {v.reasons.map((r, i) => (
-                <p key={i}>{readable(r.message)}</p>
-              ))}
-              Add Jira labels such as <code>aw-aircraft-N734AW</code> and{" "}
-              <code>aw-hours-6.5</code>, then refresh.
-              <h3>Manual check</h3>
-              <Dispatch open={open} />
-            </>
-          )
-        }
+              </>
+            )}
+            <button
+              onClick={() => {
+                set(refresh + 1);
+                open("");
+              }}
+            >
+              Refresh booking
+            </button>
+          </>
+        )}
       </Data>
-      <button
-        onClick={() => {
-          set(refresh + 1);
-          open("");
-        }}
-      >
-        Refresh booking
-      </button>
-
       {notice && (
         <p role="status" className="box ok">
           {notice}

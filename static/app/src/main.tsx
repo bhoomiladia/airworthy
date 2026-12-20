@@ -18,6 +18,7 @@ import {
   readable,
   statusNames,
   Data,
+  Loading,
   Task,
   Field,
   Badge,
@@ -83,6 +84,7 @@ function App() {
           </p>
         )}
         <Data
+          loading={page === "ADs" || page === "Setup" ? <Loading /> : null}
           load={async () => {
             const result = await api("getCapabilities");
             if (result.ok) rememberCapabilities(result.data);
@@ -143,10 +145,19 @@ function App() {
         {["Log flight", "Check dispatch"].includes(page) && (
           <Data load={() => api("getAircraft", { id })}>
             {(a) => (
-              <section>
-                <h1>
-                  {page} · {a.registration}
-                </h1>
+              <section
+                className={
+                  page === "Check dispatch" ? "dispatch-entry" : undefined
+                }
+              >
+                <div className="bar">
+                  <h1>
+                    {page} · {a.registration}
+                  </h1>
+                  <button onClick={() => go("Aircraft", id)}>
+                    Return to aircraft
+                  </button>
+                </div>
                 {page === "Log flight" ? (
                   <Task
                     label={page}
@@ -174,9 +185,6 @@ function App() {
                     open={(i) => go("Component", i)}
                   />
                 )}
-                <button onClick={() => go("Aircraft", id)}>
-                  Return to aircraft
-                </button>
               </section>
             )}
           </Data>
@@ -273,6 +281,8 @@ function Fleet({ fleet, go }: { fleet: AircraftSummary[]; go: Go }) {
           </p>
           <Seed go={go} />
         </section>
+      ) : !complete && !errors.length ? (
+        <Loading />
       ) : (
         <>
           <div className="stats">
@@ -316,15 +326,13 @@ function Fleet({ fleet, go }: { fleet: AircraftSummary[]; go: Go }) {
                 Retry
               </button>
             </div>
-          ) : complete ? (
+          ) : (
             <div className="bar overview">
               <span>
                 Nearest forecast ·{" "}
                 {nearest ? <>about {date(nearest)}</> : "No dated forecast"}
               </span>
             </div>
-          ) : (
-            <p role="status">Checking forecasts and ADs…</p>
           )}
           {filter && (
             <button onClick={() => choose(undefined)}>Show all aircraft</button>
@@ -353,15 +361,17 @@ function Fleet({ fleet, go }: { fleet: AircraftSummary[]; go: Go }) {
                   {a.worstObligation ? (
                     <>
                       <h3>{remaining(a.worstObligation)}</h3>
-                      <button
-                        className="text"
-                        onClick={() =>
-                          go("Component", a.worstObligation!.componentId)
-                        }
-                      >
-                        <Driver o={a.worstObligation} />
-                      </button>
-                      <TaskLink id={a.worstObligation.id} />
+                      <div className="driver">
+                        <button
+                          className="text"
+                          onClick={() =>
+                            go("Component", a.worstObligation!.componentId)
+                          }
+                        >
+                          <Driver o={a.worstObligation} />
+                        </button>
+                        <TaskLink id={a.worstObligation.id} />
+                      </div>
                       {recordsGap(a.worstObligation) && (
                         <p className="gap-reason">
                           {readable(a.worstObligation.reason)}
@@ -1033,7 +1043,10 @@ function Install({
     );
   return (
     <section>
-      <h1>Install component</h1>
+      <div className="bar">
+        <h1>Install component</h1>
+        <button onClick={cancel}>Cancel</button>
+      </div>
       <Data load={() => api("getFleet")}>
         {(fleet) => (
           <label>
@@ -1122,7 +1135,6 @@ function Install({
           )}
         </Data>
       )}
-      <button onClick={cancel}>Cancel</button>
     </section>
   );
 }

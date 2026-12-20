@@ -71,6 +71,7 @@ nav button[aria-current] {
   border-color: currentColor;
 }
 main {
+  display: flow-root;
   min-height: 60vh;
   padding-bottom: 28px;
 }
@@ -406,9 +407,21 @@ header strong {
   color: var(--quiet);
   margin: 5px 0 10px;
 }
-.aircraft .text {
-  display: block;
+.driver {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 10px;
 }
+/* Reserve space while the queue and dispatch verdict load. */
+main:has(.dispatch-entry) {
+  min-height: min(830px, calc(100vh - 5rem));
+}
+.loading + .imports,
+main:has(.loading) + footer {
+  visibility: hidden;
+}
+
 .overview {
   margin: 18px 0;
 }
@@ -517,6 +530,7 @@ mark.unknown {
   text-decoration-style: dotted;
 }
 .issue {
+  padding-block: 0;
   margin: 0 8px 0 0;
   white-space: nowrap;
   text-decoration: underline;

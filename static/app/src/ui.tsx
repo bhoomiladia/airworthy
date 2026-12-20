@@ -120,7 +120,9 @@ export function Data<T>({
   load,
   children,
   poll,
+  loading = <Loading />,
 }: {
+  loading?: ReactNode;
   load: () => Promise<Result<T>>;
   children: (data: T) => ReactNode;
   poll?: (data: T) => boolean;
@@ -147,7 +149,7 @@ export function Data<T>({
     };
   }, [attempt]);
   return !result ? (
-    <Loading />
+    <>{loading}</>
   ) : result.ok ? (
     <>{children(result.data)}</>
   ) : (
@@ -287,7 +289,6 @@ export function Verdict({
               )}
             </p>
           )}
-          <TaskLink id={r.obligationId} />
           {r.componentId && (
             <button onClick={() => open(r.componentId!, r.obligationId)}>
               {r.severity === "block"
@@ -295,7 +296,8 @@ export function Verdict({
                 : "View component"}{" "}
               →
             </button>
-          )}
+          )}{" "}
+          <TaskLink id={r.obligationId} />
         </div>
       ))}
     </section>
