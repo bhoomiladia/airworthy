@@ -25,11 +25,14 @@ Built on Atlassian Forge for Jira Cloud (Codegeist 2026, Apps for Specialized In
 
 Follow these steps literally on a fresh Jira Cloud site. You need to be a site admin.
 
+### Before you start
+On a new site that includes **Service Collection**, every Jira page may redirect to **"Welcome to Service Collection"** until a first service space exists. If that happens, create any throwaway service space (e.g. `Onboarding`) when prompted. Jira then opens normally.
+
 ### 1. Install
 Open the installation link, choose your site, select **Jira**, and approve the requested permissions (see [Privacy and permissions](#privacy-and-permissions)).
 
 ### 2. Create a company-managed space
-**Spaces → + (Create space) →** choose a template whose card shows **Jira** (not Jira Service Management), e.g. under **Software development**, then pick **Company-managed →** name `Airworthy Demo`, key **`AWD`** → Create. The template picker may open on Service management by default; switch category first.
+Open `https://<your-site>.atlassian.net/jira/projects` → **Create** → **Software development** → **Kanban** (the card labelled **Jira**, not Jira Service Management) → **Company-managed** → name `Airworthy Demo`, key **`AWD`** → Create. The template picker may open on Service management; switch to Software development first.
 
 ### 3. Add the dispatch step and the validator to the workflow
 1. In AWD: **Space settings** (bottom of the left sidebar; "Project settings" on some sites) **→ Workflows**.
