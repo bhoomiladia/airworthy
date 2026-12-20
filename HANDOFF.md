@@ -1,6 +1,6 @@
 # HANDOFF.md — backend → frontend
 
-> Living document. **Current milestone: M2 complete (Forge SQL data layer, core resolvers, demo seed/reset, dev console). Next: M3 (import + LLM extraction + review).** Last updated 2026-12-20.
+> Living document. **Current milestone: M2 complete (Forge SQL data layer, core resolvers, demo seed/reset, dev console); M3 in progress (first commit: records-gap refinement, §3).** Last updated 2026-12-20.
 > The frontend agent can start now against live data: Apps → Airworthy → **1. Seed demo**. Sections marked _(pending)_ are filled in at M3–M4.
 
 ## 1. Status
@@ -13,10 +13,10 @@
 | Deploy + install on dev site | ✅ | `one-atlas-e4o9r.atlassian.net`. App: Apps → Airworthy. |
 | AD fixtures | ✅ 13 | 12 + the demo AD (FR 2010-3113). **Target rules are drafts until a team member sets `verifiedBy`.** |
 | DSL | ✅ frozen | `DSL_VERSION = '1.0.0'`. |
-| Engine (`packages/engine`) | ✅ | 115 tests in the repo (engine, Federal Register filter, labels, demo data). Engine coverage: 99.1% statements, 94.9% branches, 100% functions and lines. |
+| Engine (`packages/engine`) | ✅ | 122 tests in the repo (engine, Federal Register filter, labels, demo data). Engine coverage: 98.9% statements, 94.8% branches, 100% functions and lines. |
 | Forge SQL schema + repository | ✅ | `src/db/`. 10 tables, migrations run on first call. Demo rows carry `is_demo = 1`. |
 | Demo seed / reset | ✅ | `seedDemo` / `resetDemo` (moved from M4 to M2). Idempotent; never touches non-demo rows. |
-| `mocks/*.json` | ✅ | 22 resolvers, 33 scenarios, captured from the live seeded site on 2026-12-20 (dev console → **Capture mocks**; `scripts/split-mocks.ts`). Not hand-written. |
+| `mocks/*.json` | ✅ | 22 resolvers, 33 scenarios, captured from the live seeded site on 2026-12-20 (dev console → **Capture mocks**; `scripts/split-mocks.ts`). Not hand-written. **Stale since M3's first commit** for records-gap reason strings (N561AW prop) and `createComponent` (the 100 h prop is now `ok`, not grounded); recaptured at the end of M3. |
 
 **Resolver status** (every resolver returns `Result<T>`, never throws):
 
@@ -91,7 +91,13 @@ From BACKEND.md, after checking developer.atlassian.com (2026-12-20):
 - **Before further flight:** overdue from the AD's effective date until complied. Dispatch blocks even 0 planned hours.
 - **Unknown = "Needs review".** Status `unknown` (applicability unconfirmed, conditional action, rule awaiting review, event deadline). Show it as **Needs review**. In `checkDispatch` each one adds a warn reason `"<part>: Needs review — <reason>"`, `needsReviewCount` counts them, and `allowed` stays `true`.
 - **Event thresholds always give `unknown`** ("at the next overhaul", "at every oil change"), whether the event stands alone, sits next to a number, or is the repeat. `dueHours`, `dueDate`, `remainingHours`, `remainingDays` and `forecastDate` are all `null`; `eventNote` holds the event, and the reason quotes the AD: `AD …: [last done D; ]the AD says "…". Airworthy cannot date "…" — confirm manually.` The engine never computes a date from an event.
-- **Records gap:** a part with confirmed applicability, a **recurring** AD and **no compliance record**, whose history in Airworthy starts **after** the AD's effective date, is `overdue` → status grounded → **dispatch blocks** (`"…: AD … records gap: no compliance record"`). The reason says to record the last compliance from the logbook. Nuance: if the part's history starts **on or before** the effective date, Airworthy knows its hours on that date, so the AD's initial compliance time runs normally instead (otherwise every new recurring AD would ground the fleet on day one). `previewInstall` lists these parts in `recordsGaps`.
+- **Records gap** (rule refined in M3's first commit). Applies to a part with confirmed applicability, a **recurring** AD, **no compliance record**, and a history in Airworthy that starts **after** the AD's effective date, so its hours on that date are not recorded.
+  - Those hours lie between (current hours − hours flown since the effective date) and current hours. Flights before the part's baseline are unknown, so in practice the range is [0, current hours].
+  - The engine evaluates the first-inspection deadline across that whole range and takes the **earliest** (conservative, never optimistic).
+  - **Not reached yet** → evaluated normally against that deadline. Reason example: `AD 2010-04-05 (n): first inspection due at 1,500 h (part has 100 h; earliest possible deadline, because its hours on 2010-03-10 are not recorded); 1400.0 h remaining.`
+  - **Reached, or can't be bounded** (event deadline, or before further flight) → `overdue`, status grounded, **dispatch blocks**. Reason example: `AD 2010-04-05 (n): records gap: enter last inspection to clear. No compliance record, and the earliest possible first inspection was due at 1,500 h (part has 2,518.7 h).` Dispatch message: `"… is overdue (records gap: enter last inspection to clear)."` `previewInstall` lists these parts in `recordsGaps`.
+  - If the part's history starts on or before the effective date, its hours on that date are known and the initial compliance time runs normally.
+  - Demo: N561AW's prop (2,480 h) stays grounded, the spare keeps 6.0 h, and a newly created 100 h prop is `ok` (due at 1,500 h).
 - **Due-soon margin warning:** `checkDispatch` adds a warn reason when the hours left after the planned flight are ≤ `dueSoonHours` (default 10): `"… X h left after this flight"`. Same for a date within `dueSoonDays`.
 - **Utilization:** mean daily hours over the last 30 days. Only an aircraft with **no flight logs at all** falls back to 0.5 h/day (`utilizationIsFallback: true`). One that has logs but didn't fly recently has 0 h/day, so hour-based `forecastDate` is null.
 - **Dates:** the engine takes `asOf` as an ISO date string (not a `Date`) and does all calendar math on day numbers, so there are no time-zone effects.

@@ -9,6 +9,13 @@ export function h(n: number): string {
   return `${round1(n).toFixed(1)} h`;
 }
 
+/** "1,500 h", "2,518.7 h": for reason strings that quote a deadline. */
+export function hoursText(n: number): string {
+  const r = round1(n);
+  const [int, dec] = (Number.isInteger(r) ? String(r) : r.toFixed(1)).split('.');
+  return `${int!.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}${dec ? `.${dec}` : ''} h`;
+}
+
 export function componentLabel(c: { kind: ComponentKind; serial: string }): string {
   return `${c.kind.charAt(0).toUpperCase()}${c.kind.slice(1)} ${c.serial}`;
 }

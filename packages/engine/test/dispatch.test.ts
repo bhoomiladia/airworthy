@@ -79,7 +79,7 @@ describe('checkDispatch', () => {
     const f = simulateInstall(propellerScenario(), 'spare-gap', 'n218', ASOF);
     const v = checkDispatch(f, 'n218', 0.5, ASOF, ASOF, settings);
     expect(v.allowed).toBe(false);
-    expect(v.reasons[0]).toMatchObject({ severity: 'block', message: 'Propeller CH9402: AD 2099-03-01 (i) is overdue (records gap: no compliance record).', ruleId: 'prop-ad' });
+    expect(v.reasons[0]).toMatchObject({ severity: 'block', message: 'Propeller CH9402: AD 2099-03-01 (i) is overdue (records gap: enter last inspection to clear).', ruleId: 'prop-ad' });
   });
 
   it('never blocks on an event deadline: it needs review', () => {

@@ -13,7 +13,7 @@ import { matchDetail } from './applicability';
 import { addDays, addMonths, diffDays, maxDate, minDate } from './dates';
 import type { Action, Logic, Rule } from './dsl';
 import { forecastDateForHours, utilization } from './forecast';
-import { componentLabel, days, h, paragraph, round1 } from './format';
+import { componentLabel, days, h, hoursText, paragraph, round1 } from './format';
 import { componentHoursAt, installationAt } from './hours';
 import type { EngineCompliance, EngineComponent, EngineRule, EngineSettings, FleetState } from './model';
 import { findComponent } from './model';
@@ -25,7 +25,7 @@ export type Due = {
   date: string | null;
   /** Due immediately ("before further flight", or a records gap): overdue until complied. */
   immediate: boolean;
-  /** Recurring AD, no compliance record, and the part's hours at the effective date are unknown. */
+  /** Recurring AD, no compliance record, and even the earliest possible first deadline has passed (or can't be bounded). */
   recordsGap: boolean;
   /** Undatable event that may make it due ("next oil change"). */
   event: string | null;
@@ -108,6 +108,21 @@ export function repeatDue(action: Action, last: EngineCompliance): Due {
     event: r.event ?? null,
     review: null,
   };
+}
+
+/**
+ * Earliest possible initial due when the part's hours on the effective date are not recorded.
+ * They lie in [current hours − hours flown since the effective date, current hours]. Flights before the part's
+ * baseline are unknown, so hours flown since then are bounded only by its total hours, and the lower bound is 0.
+ * The deadline is evaluated across the range (both ends; every threshold is non-decreasing in those hours) and
+ * the earliest is kept: conservative, never optimistic.
+ */
+export function earliestInitialDue(rule: Rule, action: Action, hoursNow: number, flownSinceEffectiveUpperBound: number, settings: EngineSettings): Due {
+  const lo = Math.max(0, hoursNow - flownSinceEffectiveUpperBound);
+  const a = initialDue(rule, action, lo, settings);
+  const b = initialDue(rule, action, hoursNow, settings);
+  const hours = a.hours === null ? b.hours : b.hours === null ? a.hours : Math.min(a.hours, b.hours);
+  return { ...a, hours, date: minDate([a.date, b.date].filter((d): d is string => d !== null)), immediate: a.immediate || b.immediate };
 }
 
 type Evaluation = { status: ObligationStatus; remainingHours: number | null; remainingDays: number | null };
@@ -251,25 +266,36 @@ export function evaluateAction(
     };
   }
 
-  // Records gap: a recurring AD with no compliance record, where the part's history starts after the AD took
-  // effect, so its hours at the effective date are unknown. Overdue (blocks dispatch) until compliance is recorded.
+  // No compliance record for a recurring AD, and the part's history starts after the AD took effect, so its hours
+  // on the effective date are not recorded. Use the earliest possible first deadline. Not reached yet → evaluate
+  // normally against it. Reached, or impossible to bound → records gap: overdue, blocks dispatch until the last
+  // inspection is entered.
   const eff = rule.effectiveDate.value;
+  let earliestBasis: string | null = null;
   if (!last && recurring && component.baselineDate > eff) {
-    const due: Due = { logic: 'first', hours: null, date: null, immediate: true, recordsGap: true, event: null, review: null };
-    return {
-      obligation: {
-        ...base,
-        status: 'overdue',
-        reason: `${ad}: records gap — no compliance record for this recurring AD, and this part's hours on the effective date (${eff}) are unknown. Treated as overdue until the last compliance is recorded.`,
-      },
-      due,
+    const early = earliestInitialDue(rule, action, hoursNow, hoursNow, settings);
+    const has = `part has ${hoursText(hoursNow)}`;
+    const deadline = [early.hours !== null ? hoursText(early.hours) : null, early.date].filter((x) => x !== null).join(early.logic === 'first' ? ' or ' : ' and ');
+    const gap = (detail: string): EvaluatedObligation => ({
+      obligation: { ...base, status: 'overdue', reason: `${ad}: records gap: enter last inspection to clear. No compliance record, and ${detail}.` },
+      due: { logic: 'first', hours: null, date: null, immediate: true, recordsGap: true, event: null, review: null },
       hoursNow,
       applicable: true,
       hasCompliance: false,
-    };
+    });
+    if (early.event) return gap(`the first-inspection deadline depends on "${early.event}", so it can't be bounded (${has})`);
+    if (early.immediate) return gap(`the AD requires it before further flight from ${eff} (${has})`);
+    if (early.hours === null && early.date === null) return gap(`the first-inspection deadline can't be bounded (${has})`);
+    const ev = evaluateDue(early, hoursNow, asOf, settings);
+    if (ev.status === 'overdue') return gap(`the earliest possible first inspection was due at ${deadline} (${has})`);
+    earliestBasis = `first inspection due at ${deadline} (${has}; earliest possible deadline, because its hours on ${eff} are not recorded)`;
   }
 
-  const due = last ? repeatDue(action, last) : initialDue(rule, action, componentHoursAt(fleet, component.id, eff), settings);
+  const due = last
+    ? repeatDue(action, last)
+    : earliestBasis
+      ? earliestInitialDue(rule, action, hoursNow, hoursNow, settings)
+      : initialDue(rule, action, componentHoursAt(fleet, component.id, eff), settings);
 
   // Event deadlines ("at the next overhaul", "at every oil change"): the engine never dates an event.
   if (due.event) {
@@ -303,7 +329,7 @@ export function evaluateAction(
   let reason: string;
   if (due.immediate) reason = `${ad}: required before further flight.`;
   else {
-    reason = `${ad}: ${describeRemaining(e, due)}.`;
+    reason = `${ad}: ${earliestBasis ? `${earliestBasis}; ` : ''}${describeRemaining(e, due)}.`;
     if (obligation.forecastDate && e.status !== 'overdue' && at) {
       reason += ` Forecast ${obligation.forecastDate} at ${util.hoursPerDay.toFixed(1)} h/day${util.isFallback ? ' (assumed)' : ''}.`;
     }

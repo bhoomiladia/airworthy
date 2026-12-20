@@ -34,8 +34,15 @@ describe('demo seed story', () => {
     expect(evaluateAircraft(f, DEMO.aircraft.N218AW, TODAY, settings).status).toBe('ok');
     const n561 = evaluateAircraft(f, DEMO.aircraft.N561AW, TODAY, settings);
     expect(n561.status).toBe('grounded');
-    expect(n561.worstObligation!.reason).toMatch(/^AD 2010-04-05 \(n\): records gap/);
+    expect(n561.worstObligation!.reason).toMatch(/^AD 2010-04-05 \(n\): records gap: enter last inspection to clear\. .*first inspection was due at 1,500 h \(part has 2,5\d\d\.\d h\)\.$/);
     expect(n561.obligations.filter((o) => o.status === 'unknown').length).toBeGreaterThan(0); // engine: needs review
+  });
+
+  it('N561AW stays blocked by the records gap, even for a short flight', () => {
+    const v = checkDispatch(demoFleet(), DEMO.aircraft.N561AW, 0.5, TODAY, TODAY, settings);
+    expect(v.allowed).toBe(false);
+    expect(v.reasons[0]).toMatchObject({ severity: 'block', message: 'Propeller 803377: AD 2010-04-05 (n) is overdue (records gap: enter last inspection to clear).' });
+    expect(v.needsReviewCount).toBe(3);
   });
 
   it('the spare propeller has exactly 6.0 h left on AD 2010-04-05', () => {

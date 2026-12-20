@@ -48,7 +48,7 @@ export function checkDispatch(
       }
       const due = e.due;
       if (o.status === 'overdue') {
-        const detail = due.recordsGap ? 'records gap: no compliance record' : due.immediate ? 'required before further flight' : o.reason.replace(/^AD \S+ \S+: /, '').replace(/\.$/, '');
+        const detail = due.recordsGap ? 'records gap: enter last inspection to clear' : due.immediate ? 'required before further flight' : o.reason.replace(/^AD \S+ \S+: /, '').replace(/\.$/, '');
         reasons.push(reason(e, 'block', `${who} is overdue (${detail}).`, due.hours !== null ? due.hours - e.hoursNow - plannedHours : null));
         continue;
       }
