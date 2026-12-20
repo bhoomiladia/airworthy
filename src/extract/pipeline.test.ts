@@ -75,9 +75,24 @@ describe('extractRule', () => {
     const r = await extractRule(input('2010-3113'), fakeChat('```json\n' + JSON.stringify(target('2010-3113')) + '\n```'));
     expect(r.rule).not.toBeNull();
   });
-  it('output that is not JSON → needs review with an error, no rule', async () => {
+  it('output that is not JSON, twice → needs review with an error, no rule', async () => {
     const r = await extractRule(input('2010-3113'), fakeChat('I cannot help with that.'));
-    expect(r).toMatchObject({ status: 'needs_review', rule: null, error: 'The model did not return a JSON object.' });
+    expect(r).toMatchObject({ status: 'needs_review', rule: null });
+    expect(r.error).toContain('even after one repair attempt');
+  });
+  it('a JSON syntax error is repaired with one more call that quotes the error', async () => {
+    const good = JSON.stringify(target('2010-3113'));
+    const calls: ChatRequest[] = [];
+    const chat: ChatFn = async (req) => {
+      calls.push(req);
+      const text = calls.length === 1 ? good.slice(0, 200) + '"oops' + good.slice(200) : good;
+      return { choices: [{ finish_reason: 'stop', message: { content: text } }], usage: { input_tokens: 100, output_tokens: 10 } };
+    };
+    const r = await extractRule(input('2010-3113'), chat);
+    expect(r.rule).not.toBeNull();
+    expect(calls).toHaveLength(2);
+    expect(calls[1]!.messages.at(-1)!.content).toMatch(/^That was not valid JSON \(.+\)\. Return the corrected JSON object only\.$/);
+    expect(r.usage).toEqual({ inputTokens: 200, outputTokens: 20 });
   });
   it('JSON that does not match the schema → needs review with the issues', async () => {
     const t = target('2010-3113');

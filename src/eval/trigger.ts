@@ -9,6 +9,7 @@
  *  - { action: 'results', ids: string[] } → { [id]: EvalResult | null }
  *  - { action: 'importFr', frDocumentNumber } → the real importAd path (for a fresh AD on the review screen).
  *  - { action: 'getRule', id } → RuleDetail, to inspect that import.
+ *  - { action: 'rejectRule', id } → reject it (a re-import then queues a fresh extraction).
  */
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { getSetting, putSetting } from '../db/repo';
@@ -61,6 +62,9 @@ export async function evalTrigger(req: Req): Promise<Res> {
   }
   if (body.action === 'getRule' && body.id) {
     return reply(200, await toResult(() => ruleHandlers.getRule({ id: body.id! }, { accountId: null })));
+  }
+  if (body.action === 'rejectRule' && body.id) {
+    return reply(200, await toResult(() => ruleHandlers.rejectRule({ id: body.id! }, { accountId: null })));
   }
   return reply(400, { error: 'unknown action' });
 }

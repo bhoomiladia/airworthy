@@ -43,25 +43,44 @@ export async function extractRule(input: ExtractionInput, chat: ChatFn, now: () 
   const started = now();
   const done = (r: Omit<ExtractionResult, 'ms' | 'usage'>, usage: ExtractionResult['usage'] = { inputTokens: null, outputTokens: null }): ExtractionResult => ({ ...r, usage, ms: now() - started });
 
-  let text: string;
-  let usage: ExtractionResult['usage'];
-  try {
-    const res = await chat({ model: LLM_MODEL, messages: buildMessages(input.adText, input), max_completion_tokens: 8000 });
-    text = responseText(res);
-    usage = { inputTokens: res.usage?.input_tokens ?? null, outputTokens: res.usage?.output_tokens ?? null };
-    if (res.choices?.[0]?.finish_reason === 'length') {
-      return done({ status: 'needs_review', ruleJson: null, rule: null, verification: [], error: 'The model ran out of output space before finishing. Enter the rule by hand or retry.' }, usage);
-    }
-  } catch (e) {
+  const messages = buildMessages(input.adText, input);
+  const ask = async (msgs: typeof messages) => {
+    const res = await chat({ model: LLM_MODEL, messages: msgs, max_completion_tokens: 8000 });
+    return { text: responseText(res), finish: res.choices?.[0]?.finish_reason, usage: res.usage };
+  };
+  let usage: ExtractionResult['usage'] = { inputTokens: null, outputTokens: null };
+  const addUsage = (u?: { input_tokens?: number; output_tokens?: number }) => {
+    usage = { inputTokens: (usage.inputTokens ?? 0) + (u?.input_tokens ?? 0), outputTokens: (usage.outputTokens ?? 0) + (u?.output_tokens ?? 0) };
+  };
+  const llmError = (e: unknown) => {
     if (isRetryable(e)) throw new RetryableLlmError(e instanceof Error ? e.message : String(e));
-    return done({ status: 'failed', ruleJson: null, rule: null, verification: [], error: `The LLM call failed: ${e instanceof Error ? e.message : String(e)}`.slice(0, 500) });
+    return done({ status: 'failed', ruleJson: null, rule: null, verification: [], error: `The LLM call failed: ${e instanceof Error ? e.message : String(e)}`.slice(0, 500) }, usage);
+  };
+
+  let answer;
+  try {
+    answer = await ask(messages);
+    addUsage(answer.usage);
+  } catch (e) {
+    return llmError(e);
+  }
+  if (answer.finish === 'length') {
+    return done({ status: 'needs_review', ruleJson: null, rule: null, verification: [], error: 'The model ran out of output space before finishing. Enter the rule by hand or retry.' }, usage);
   }
 
   let json: unknown;
   try {
-    json = markAsLlm(parseJsonObject(text));
-  } catch (e) {
-    return done({ status: 'needs_review', ruleJson: null, rule: null, verification: [], error: e instanceof Error ? e.message : String(e) }, usage);
+    json = markAsLlm(parseJsonObject(answer.text));
+  } catch (first) {
+    // One repair turn for a JSON syntax error (seen live: an unescaped character in a long answer).
+    try {
+      const repair = await ask([...messages, { role: 'assistant', content: answer.text }, { role: 'user', content: `That was not valid JSON (${first instanceof Error ? first.message : String(first)}). Return the corrected JSON object only.` }]);
+      addUsage(repair.usage);
+      json = markAsLlm(parseJsonObject(repair.text));
+    } catch (e) {
+      if (isRetryable(e)) return llmError(e);
+      return done({ status: 'needs_review', ruleJson: null, rule: null, verification: [], error: `The model did not return valid JSON, even after one repair attempt: ${e instanceof Error ? e.message : String(e)}`.slice(0, 500) }, usage);
+    }
   }
   const parsed = parseRule(json);
   if (!parsed.ok) {
