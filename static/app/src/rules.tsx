@@ -84,7 +84,7 @@ export function Ads({ c, go }: { c: Capabilities; go: Go }) {
               ))}
             </div>
           ) : (
-            <p>Paste a directive above to start your first review.</p>
+            <p>Paste a directive below to start your first review.</p>
           )
         }
       </Data>

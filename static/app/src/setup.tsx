@@ -307,6 +307,17 @@ export function Setup({
                             ))}
                           </select>
                         </label>
+                        {!ps.length && !s.complianceProjectKey ? (
+                          <p>
+                            No projects are available. Create a Jira space or
+                            ask for access, then reopen Setup.
+                          </p>
+                        ) : !s.complianceProjectKey && !project ? (
+                          <p>
+                            Choose where Jira should create compliance tasks,
+                            then select Save settings.
+                          </p>
+                        ) : null}
                         {ps.find(
                           (p) => p.key === (project ?? s.complianceProjectKey),
                         )?.companyManaged === false && (
