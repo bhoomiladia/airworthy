@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { checkDispatch as engineCheck } from '../../packages/engine/src';
 import type { DispatchVerdict } from '../../shared/contract';
 import { parseBookingLabels } from '../jira/labels';
+import { today } from '../service/clock';
 import { AppError } from '../service/errors';
 import { aircraftRec, loadCtx, type Ctx } from '../service/context';
 import { hours, id, isoDate, parse } from '../service/validate';
@@ -15,9 +16,13 @@ function verdictFor(ctx: Ctx, aircraftId: string, plannedHours: number, flightDa
 
 /** Dispatch verdict for a Jira issue, from its labels. Exported for the workflow validator (M4). */
 export async function dispatchForLabels(labels: string[]): Promise<DispatchVerdict & { aircraftRegistration: string | null; plannedHours: number | null }> {
-  const { registration, plannedHours } = parseBookingLabels(labels);
+  const { registration, plannedHours, conflict } = parseBookingLabels(labels);
+  const note = (message: string, severity: 'warn' | 'block' = 'warn'): DispatchVerdict['reasons'][number] => ({ severity, message, obligationId: null, componentId: null, ruleId: null, marginHoursAfterFlight: null });
+  if (conflict) {
+    // Never check a guessed aircraft or duration: the booking is blocked until one label of each kind is kept.
+    return { allowed: false, reasons: [note(conflict, 'block')], needsReviewCount: 0, maxDispatchHours: null, blockedAtAnyHours: true, checkedAt: today(), aircraftRegistration: null, plannedHours: null };
+  }
   const ctx = await loadCtx();
-  const note = (message: string): DispatchVerdict['reasons'][number] => ({ severity: 'warn', message, obligationId: null, componentId: null, ruleId: null, marginHoursAfterFlight: null });
   if (!registration) {
     return { allowed: true, reasons: [note('No aw-aircraft-<REG> label on this issue, so Airworthy did not check it.')], needsReviewCount: 0, maxDispatchHours: null, blockedAtAnyHours: false, checkedAt: ctx.asOf, aircraftRegistration: null, plannedHours };
   }

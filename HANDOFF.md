@@ -249,6 +249,7 @@ For the README and the Setup screen copy. The validator is a Forge **preview** m
 5. **Try it:** with the demo seeded and the swap done, transition a booking labelled `aw-aircraft-N734AW` `aw-hours-7` → blocked with the reason; `aw-hours-5` → allowed.
 
 Behaviour:
+- Several **different** `aw-aircraft-` labels → **blocked**: "Airworthy: Booking has several aircraft labels (N734AW, N561AW): keep one." Several different `aw-hours-` labels → blocked the same way ("…several planned-hours labels (5 h, 7 h)…"), even without an aircraft label. Airworthy never picks one. (Before this fix it silently used the first label: AWD-7 was checked against N561AW.) The same value twice in different case (`aw-aircraft-n734aw`) or form (`aw-hours-7.0`) is fine.
 - No `aw-aircraft-` label, or an aircraft that is not in Airworthy → **allowed** (unrelated issues in the same workflow never break).
 - Labelled and not airworthy → **blocked**, with the first one or two reasons ("+N more in Airworthy").
 - Labelled but Airworthy cannot check (cannot read the issue, database unavailable) → **blocked** with "could not check … Try again". An admin put the validator on this workflow on purpose, so an unchecked flight does not go through silently. If the app cannot read issues in the project, every labelled booking is blocked with that message.
@@ -276,6 +277,7 @@ Behaviour:
 3. **Setup:** show `getCapabilities().lastDailyRun` ("Last daily check: <at>, <imported.length> new ADs, <tasks.created.length> tasks"; list `errors`).
 4. **Booking issue panel:** no change. The validator uses the same labels.
 5. **Done (your request):** `getCapabilities().complianceTaskKeys` returns every existing task key, keyed by obligation id.
+6. **Issue panel, conflicting labels:** `dispatchForIssue` now returns `allowed: false`, `blockedAtAnyHours: true`, `aircraftRegistration: null`, `plannedHours: null` and one `block` reason ("Booking has several aircraft labels (N734AW, N561AW): keep one."). The panel currently sends this to its "Link a booking" branch, which prints the reason as plain text. Please show it as **blocked** (red) when `allowed` is false, even with no registration.
 
 
 ## Frontend status

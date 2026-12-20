@@ -3,6 +3,8 @@
  * Contract (developer.atlassian.com, jira-workflow-validator, checked 2026-12-20): the function receives
  * `{ issue: { id, key }, modifiedFields?, user, transition, context }` and returns `{ result, errorMessage? }`.
  *
+ *  - Several different `aw-aircraft-` (or `aw-hours-`) labels → fail: "Booking has several aircraft labels (N734AW,
+ *    N561AW): keep one." Airworthy never picks one.
  *  - No `aw-aircraft-<REG>` label, or an aircraft Airworthy doesn't know → pass: unrelated workflows never break.
  *  - Labelled and the dispatch check blocks → fail with the first one or two reasons.
  *  - Labelled but the check itself cannot run (labels unreadable, database error) → fail with "could not check".
@@ -35,7 +37,8 @@ export async function validateTransition(event: ValidatorEvent, deps: ValidatorD
   } catch (e) {
     return { result: false, errorMessage: `Airworthy could not read the labels of ${key} (${short(e)}). Try again, or ask a Jira admin.` };
   }
-  const { registration } = parseBookingLabels(labels);
+  const { registration, conflict } = parseBookingLabels(labels);
+  if (conflict) return { result: false, errorMessage: `Airworthy: ${conflict}` };
   if (!registration) return { result: true };
   let v;
   try {

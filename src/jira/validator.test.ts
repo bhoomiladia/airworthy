@@ -60,6 +60,24 @@ describe('workflow validator', () => {
     expect(r.errorMessage).toMatch(/records gap/);
   });
 
+  it('several aircraft labels → blocked before any check (the AWD-7 case), from stored or transition-screen labels', async () => {
+    const d = deps(['aw-aircraft-N734AW', 'aw-hours-5', 'aw-aircraft-N561AW']);
+    const noCheck = { ...d, verdict: async () => { throw new Error('must not be called'); } };
+    expect(await validateTransition({ issue: { key: 'AWD-7' } }, noCheck)).toEqual({ result: false, errorMessage: 'Airworthy: Booking has several aircraft labels (N734AW, N561AW): keep one.' });
+    expect(await validateTransition({ issue: { key: 'AWD-7' }, modifiedFields: { labels: ['aw-aircraft-N561AW', 'aw-aircraft-N734AW'] } }, noCheck)).toEqual({ result: false, errorMessage: 'Airworthy: Booking has several aircraft labels (N561AW, N734AW): keep one.' });
+  });
+
+  it('several hours labels → blocked, even without an aircraft label', async () => {
+    const d = deps();
+    const noCheck = { ...d, verdict: async () => { throw new Error('must not be called'); } };
+    expect(await validateTransition({ issue: { key: 'AWD-8' }, modifiedFields: { labels: ['aw-aircraft-N734AW', 'aw-hours-5', 'aw-hours-7'] } }, noCheck)).toEqual({ result: false, errorMessage: 'Airworthy: Booking has several planned-hours labels (5 h, 7 h): keep one.' });
+    expect((await validateTransition({ issue: { key: 'AWD-8' }, modifiedFields: { labels: ['aw-hours-5', 'aw-hours-7'] } }, noCheck)).result).toBe(false);
+  });
+
+  it('one label written twice in different case still checks normally', async () => {
+    expect(await validateTransition({ issue: { key: 'AWD-9' } }, deps(['aw-aircraft-N734AW', 'aw-aircraft-n734aw', 'aw-hours-5']))).toEqual({ result: true });
+  });
+
   it('a labelled booking it cannot check is blocked with "could not check", never passed silently', async () => {
     expect((await validateTransition({ issue: { key: 'FLT-3' } }, deps(['aw-aircraft-N734AW'], { failVerdict: true }))).errorMessage).toMatch(/^Airworthy could not check N734AW \(database unavailable\)/);
     expect((await validateTransition({ issue: { key: 'FLT-3' } }, deps([], { failRead: true }))).errorMessage).toMatch(/could not read the labels of FLT-3 \(Jira returned HTTP 503\)/);
