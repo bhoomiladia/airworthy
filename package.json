@@ -16,7 +16,8 @@
     "build:ui": "npm run build -w static/app && npm run build -w static/panel",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "forge": "forge"
+    "forge": "forge",
+    "fixtures:check": "tsx scripts/fixtures-check.ts"
   },
   "dependencies": {
     "@forge/api": "^8.6.1",
@@ -33,6 +34,7 @@
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
     "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   }

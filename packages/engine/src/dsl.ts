@@ -15,6 +15,13 @@
  */
 import { z } from 'zod';
 
+/**
+ * FROZEN at the end of M1 (2026-12-20). Do not change the shape of these types.
+ * Anything the DSL cannot represent goes into `conditionsNote` / `condition` and human review.
+ * A change after the freeze needs a version bump and an entry under "Contract deviations" in HANDOFF.md.
+ */
+export const DSL_VERSION = '1.0.0';
+
 export const groundedSchema = <T extends z.ZodTypeAny>(value: T) =>
   z.object({
     value,
