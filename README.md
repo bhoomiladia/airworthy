@@ -6,7 +6,7 @@ A Jira workflow validator refuses to dispatch a booking when the aircraft has an
 
 Built on Atlassian Forge for Jira Cloud (Codegeist 2026, Apps for Specialized Industries).
 
-**Release:** tag `v1.0-submission`. Production runs app version **3.0.0**, deployed from commit `61bd876` (the tag adds only these docs). Jira scopes: `read:jira-work`, `write:jira-work`. Privacy policy: [PRIVACY.md](PRIVACY.md).
+**Release:** tag `v1.0-submission`. Production runs app version **3.0.0**, deployed from commit `96722b8` (the tag adds only these docs). Jira scopes: `read:jira-work`, `write:jira-work`. Privacy policy: [PRIVACY.md](PRIVACY.md).
 
 ## Features
 

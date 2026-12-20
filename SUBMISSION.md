@@ -2,7 +2,7 @@
 
 **Category:** Apps for Specialized Industries
 
-**Release:** tag `v1.0-submission`; production app version 3.0.0, deployed from commit `61bd876`.
+**Release:** tag `v1.0-submission`; production app version 3.0.0, deployed from commit `96722b8`.
 
 ## Installation link
 

@@ -7,7 +7,8 @@
 Privacy policy: [PRIVACY.md](PRIVACY.md).
 
 **Deployed**
-- **Production (final release):** app version **3.0.0**, deployed 2026-12-20 from commit **`61bd876`** with both UI bundles rebuilt from that clean tree. That includes all frontend work through `236147a` (final UI `ee8cf9b`). Tag **`v1.0-submission`** is the docs commit on top; it changes no code. Scopes: `read:jira-work`, `write:jira-work` (`read:jira-user` was removed; removing a scope made this a major version). Egress: `www.federalregister.gov` only. Production has no environment variables. The earlier `backend-handoff` tag (`01e6898`, v2.0.0) is kept for history.
+- **Production (final release):** app version **3.0.0**, deployed 2026-12-20 from commit **`96722b8`** with both UI bundles rebuilt from that clean tree. That includes all frontend work through `236147a` (final UI `ee8cf9b`). Tag **`v1.0-submission`** is the docs commit on top; it changes no code. Scopes: `read:jira-work`, `write:jira-work` (`read:jira-user` was removed; removing a scope made this a major version). Egress: `www.federalregister.gov` only. Production has no environment variables. The earlier `backend-handoff` tag (`01e6898`, v2.0.0) is kept for history.
+- **Commit IDs:** the history was rewritten after the release to drop co-author trailers (same trees and dates). Code commit `96722b8` was `61bd876` before the rewrite; the tag `v1.0-submission` message still names the old ID.
 - **Development** was not redeployed for the release: it still declares `read:jira-user`. Otherwise its code matches production.
 - **Development data** (one-atlas-e4o9r): demo seeded, compliance project **AWD** with tasks AWD-1…AWD-4.
 - **Production install:** installed on one-atlas-e4o9r.atlassian.net on 2026-12-20 at v2.0.0, upgraded to 3.0.0 after the release deploy (up to date). The production Fleet opened with empty data. The existing AWD validator checks documented below were on development.
@@ -32,7 +33,7 @@ Privacy policy: [PRIVACY.md](PRIVACY.md).
 ## 0a. Fresh-site test of the production release (2026-12-21)
 
 - **Site:** https://airworthy-judge-test.atlassian.net, a new free developer site (Jira, Confluence, Service Collection), separate from one-atlas-e4o9r.
-- **Build:** production app version 3.0.0 (code `61bd876`, tag `v1.0-submission`), installed from the distribution link.
+- **Build:** production app version 3.0.0 (code `96722b8`, tag `v1.0-submission`), installed from the distribution link.
 - **Distribution:** Sharing with anyone. Company: XCoded. Support: bhoomiladia99@gmail.com. Privacy policy: https://github.com/bhoomiladia/airworthy/blob/main/PRIVACY.md. Stores personal data: Yes. Product: Jira.
 - **Installation link:** in [SUBMISSION.md](SUBMISSION.md#installation-link).
 - **Consent screen:** `read:jira-work`, `write:jira-work`, egress to `www.federalregister.gov`. Atlassian's generic wording says the app "shares personal data" with that host. README, PRIVACY.md and SUBMISSION.md now say exactly what is sent (checked in `src/fedreg/client.ts` and `forgeFetch.ts`: a manufacturer name or a document number, a fixed User-Agent, read-only GET, no body).
@@ -53,7 +54,7 @@ Privacy policy: [PRIVACY.md](PRIVACY.md).
 - **Preview module (workflow validator) from the distributed app:** works. It appeared in the new workflow editor's rule list. Production logs: `validator AWD-6: block`, `AWD-7: pass`, `AWD-8: block`, no errors.
 - **Code issues found:** none. No code change or redeploy was needed for the walkthrough.
 - **Screenshot:** `screenshots/devpost/04-jira-refused.png` (the refusal toast, 660 × 304; local, gitignored).
-- **README fixes:** `39399b2`, `94e58e5`, `9a7ca4e`. Production code is unchanged at `61bd876`, so `v1.0-submission` remains the deployed code. The logo release, if done, will be `v1.0.1-submission`.
+- **README fixes:** `39399b2`, `94e58e5`, `9a7ca4e`. Production code is unchanged at `96722b8`, so `v1.0-submission` remains the deployed code. The logo release, if done, will be `v1.0.1-submission`.
 
 ## 1. Status
 
