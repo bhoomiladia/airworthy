@@ -69,6 +69,23 @@ describe('groundingReport catches wrong values', () => {
   });
 });
 
+describe('applicability safety checks (found by EVAL)', () => {
+  it('"all models" needs the quote to say all', () => {
+    expect(valueProblem('applicability[0].models', ['*'], 'This AD applies to Lycoming Engines (Lycoming) Model engines')).toBe('Value says all models, but the quote does not say "all" and there is no conditions note.');
+    expect(valueProblem('applicability[0].models', ['*'], 'This AD applies to all Lycoming model engines')).toBeNull();
+    expect(valueProblem('applicability[0].models', ['*'], 'Lycoming model engines', '', { hasConditionsNote: true })).toBeNull(); // engine answers 'unknown'
+  });
+  it('prefix wildcards need "series" or "all"', () => {
+    expect(valueProblem('applicability[0].models', ['O-235*', 'O-540*', 'IO-540*'], 'This AD applies to Lycoming Engines Model O-235', 'O-235 O-540 IO-540')).toBe('Wildcard models O-540*, IO-540* not supported by the quote; list the exact models, or quote the "series" wording.');
+    expect(valueProblem('applicability[0].models', ['GTSIO-520*', 'IO-470*'], '(Continental) GTSIO-520, IO-470, and O-470 model reciprocating engines')).toBeNull();
+    expect(valueProblem('applicability[0].models', ['1A103/TCM*'], 'McCauley Propeller Systems 1A103/TCM series propellers')).toBeNull();
+  });
+  it('a serial filter that matches nothing fails (the AD would silently not apply)', () => {
+    expect(valueProblem('applicability[0].serials', { ranges: [], list: [], allSerials: false, suffixIn: [''] }, 'with hubs having a non-suffix serial number (SN)')).toContain('matches no serial number');
+    expect(valueProblem('applicability[0].serials', { ranges: [], list: [], allSerials: true, suffixIn: [''] }, 'with hubs having a non-suffix serial number (SN)')).toBeNull();
+  });
+});
+
 describe('helpers', () => {
   it('expands abbreviated model lists and tables', () => {
     const m = modelsIn('IO-470-D, -E, and -G; O-470-A.\nO-540........  -J1A5D, -J2B5D, -\n          J3C5D.\n');
@@ -78,8 +95,8 @@ describe('helpers', () => {
   it('reads numbers with commas, decimals and words', () => {
     expect(numbersIn('within 1,500 hours or twelve months, or 12.5 h')).toEqual([1500, 12.5, 12]);
   });
-  it('models: patterns and "all models" go to a human; others must appear', () => {
-    expect(valueProblem('applicability[0].models', ['()HC-()2Y(K,R)-()', '*'], 'anything')).toBeNull();
+  it('models: Hartzell patterns go to a human; others must appear', () => {
+    expect(valueProblem('applicability[0].models', ['()HC-()2Y(K,R)-()'], 'anything')).toBeNull();
     expect(valueProblem('applicability[0].models', ['O-235-L2C'], 'Lycoming O-235-L2C engines')).toBeNull();
     expect(valueProblem('applicability[0].models', ['O-320-A1A'], 'Lycoming O-235-L2C engines')).toBe('Model O-320-A1A not in the AD text.');
     expect(valueProblem('applicability[0].models', ['O-320-A1A'], 'engines listed in Table 1', 'Table 1: O-320-A1A, O-320-B2B')).toBeNull();

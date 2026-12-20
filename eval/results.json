@@ -1,0 +1,2696 @@
+{
+ "collectedAt": "2026-12-20T15:18:27.854Z",
+ "model": "claude-sonnet-5-5",
+ "results": {
+  "2010-3113": {
+   "status": "needs_review",
+   "rule": {
+    "adNumber": {
+     "value": "2010-04-05",
+     "quote": "AD 2010-04-05",
+     "source": "llm"
+    },
+    "effectiveDate": {
+     "value": "2010-03-10",
+     "quote": "10, 2010",
+     "source": "llm"
+    },
+    "applicability": [
+     {
+      "componentKind": "propeller",
+      "make": {
+       "value": "MCCAULEY",
+       "quote": "McCauley Propeller Systems 1A103/TCM",
+       "source": "llm"
+      },
+      "models": {
+       "value": [
+        "1A103/TCM*"
+       ],
+       "quote": "1A103/TCM",
+       "source": "llm"
+      },
+      "serials": {
+       "value": {
+        "ranges": [],
+        "list": [],
+        "allSerials": true
+       },
+       "quote": "all serial numbers",
+       "source": "llm"
+      }
+     }
+    ],
+    "actions": [
+     {
+      "id": "f1",
+      "description": {
+       "value": "Visual and dye-penetrant inspection of the propeller hub for cracks, bolt hole and steel reinforcement plate/gasket inspection, rework or removal per McCauley ASB221E (paragraphs (h) through (m)), for propellers not previously inspected.",
+       "quote": "do the actions specified in paragraphs (h) through (m) of this AD.",
+       "source": "llm"
+      },
+      "initial": {
+       "value": {
+        "thresholds": [
+         {
+          "kind": "hoursAfterEffective",
+          "hours": 50
+         }
+        ],
+        "logic": "first"
+       },
+       "quote": "within the next 50 operating hours time-in-service (TIS)",
+       "source": "llm"
+      },
+      "condition": {
+       "value": "Propellers not previously inspected using McCauley Service Bulletin (Alert) No. 221C or ASB221D, with more than 1,500 operating hours TSN or unknown operating hours TSN on the effective date.",
+       "quote": "For propellers with more than 1,500 operating hours time- since-new (TSN) or unknown operating hours TSN on the effective date of this AD",
+       "source": "llm"
+      }
+     },
+     {
+      "id": "f2",
+      "description": {
+       "value": "Visual and dye-penetrant inspection of the propeller hub for cracks, bolt hole and steel reinforcement plate/gasket inspection, rework or removal per McCauley ASB221E (paragraphs (h) through (m)), for propellers not previously inspected.",
+       "quote": "do the actions specified in paragraphs (h) through (m) of this AD.",
+       "source": "llm"
+      },
+      "initial": {
+       "value": {
+        "thresholds": [
+         {
+          "kind": "componentTotalHours",
+          "hours": 1500
+         },
+         {
+          "kind": "hoursAfterEffective",
+          "hours": 50
+         }
+        ],
+        "logic": "later"
+       },
+       "quote": "upon reaching 1,500 operating hours TSN or within the next 50 operating hours TIS, whichever is later",
+       "source": "llm"
+      },
+      "condition": {
+       "value": "Propellers not previously inspected using McCauley Service Bulletin (Alert) No. 221C or ASB221D, with 1,500 or fewer operating hours TSN on the effective date.",
+       "quote": "For propellers with 1,500 or fewer operating hours TSN on the effective date of this AD",
+       "source": "llm"
+      }
+     },
+     {
+      "id": "g1",
+      "description": {
+       "value": "Visual and dye-penetrant inspection of the propeller hub for cracks, bolt hole and steel reinforcement plate/gasket inspection, rework or removal per McCauley ASB221E (paragraphs (h) through (m)), for previously inspected propellers.",
+       "quote": "do the actions specified in paragraphs (h) through (m) of this AD.",
+       "source": "llm"
+      },
+      "initial": {
+       "value": {
+        "thresholds": [
+         {
+          "kind": "hoursAfterEffective",
+          "hours": 50
+         }
+        ],
+        "logic": "first"
+       },
+       "quote": "within the next 50 operating hours TIS",
+       "source": "llm"
+      },
+      "condition": {
+       "value": "Previously inspected propellers with more than 1,500 operating hours TSN on the effective date and 750 or more operating hours time-since-last-inspection (TSLI).",
+       "quote": "For propellers with more than 1,500 operating hours TSN on the effective date of this AD, and with 750 or more operating hours time-since-last-inspection (TSLI)",
+       "source": "llm"
+      }
+     },
+     {
+      "id": "g2",
+      "description": {
+       "value": "Visual and dye-penetrant inspection of the propeller hub for cracks, bolt hole and steel reinforcement plate/gasket inspection, rework or removal per McCauley ASB221E (paragraphs (h) through (m)), for previously inspected propellers.",
+       "quote": "do the actions specified in paragraphs (h) through (m) of this AD.",
+       "source": "llm"
+      },
+      "initial": {
+       "value": {
+        "thresholds": [
+         {
+          "kind": "event",
+          "event": "before reaching 750 operating hours TSLI"
+         },
+         {
+          "kind": "hoursAfterEffective",
+          "hours": 50
+         }
+        ],
+        "logic": "later"
+       },
+       "quote": "before reaching 750 operating hours TSLI or within the next 50 operating hours TIS, whichever occurs later",
+       "source": "llm"
+      },
+      "condition": {
+       "value": "Previously inspected propellers with more than 1,500 operating hours TSN on the effective date and fewer than 750 operating hours TSLI.",
+       "quote": "and with fewer than 750 operating hours TSLI",
+       "source": "llm"
+      }
+     },
+     {
+      "id": "n",
+      "description": {
+       "value": "Repeat the inspection, rework and removal actions of paragraphs (h) through (m) on all propellers.",
+       "quote": "perform the actions in paragraphs (h) through (m) of this AD.",
+       "source": "llm"
+      },
+      "initial": {
+       "value": {
+        "thresholds": [
+         {
+          "kind": "event",
+          "event": "Thereafter, after the initial actions required by paragraph (f) or (g)"
+         }
+        ],
+        "logic": "first"
+       },
+       "quote": "Thereafter, for all propellers",
+       "source": "llm"
+      },
+      "repeat": {
+       "value": {
+        "hours": 750,
+        "logic": "first"
+       },
+       "quote": "within every additional 750 operating hours TIS",
+       "source": "llm"
+      }
+     }
+    ]
+   },
+   "verification": [
+    {
+     "path": "adNumber",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "effectiveDate",
+     "state": "failed",
+     "reason": "The date 2010-03-10 does not appear in the quote."
+    },
+    {
+     "path": "applicability[0].make",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].models",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].serials",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].description",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].initial",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].condition",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[1].description",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[1].initial",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[1].condition",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[2].description",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[2].initial",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[2].condition",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[3].description",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[3].initial",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[3].condition",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[4].description",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[4].initial",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[4].repeat",
+     "state": "verified",
+     "reason": null
+    }
+   ],
+   "error": null,
+   "usage": {
+    "inputTokens": 9109,
+    "outputTokens": 4520
+   },
+   "ms": 26458,
+   "attempts": 1
+  },
+  "2013-17664": {
+   "status": "needs_review",
+   "rule": {
+    "adNumber": {
+     "value": "2013-15-04",
+     "quote": "AD 2013-15-04",
+     "source": "llm"
+    },
+    "effectiveDate": {
+     "value": "2013-08-30",
+     "quote": "This AD is effective August 30, 2013.",
+     "source": "llm"
+    },
+    "applicability": [
+     {
+      "componentKind": "propeller",
+      "make": {
+       "value": "HARTZELL",
+       "quote": "This AD applies to Hartzell Propeller, Inc. propeller models",
+       "source": "llm"
+      },
+      "models": {
+       "value": [
+        "HC-(1,D)2(X,V,MV)20-7",
+        "HC-(1,D)2(X,V,MV)20-8",
+        "HC-(1,D)3(X,V,MV)20-8"
+       ],
+       "quote": "HC-\n(1,D)2(X,V,MV)20-7, HC-(1,D)2(X,V,MV)20-8, and HC-(1,D)3(X,V,MV)20-8",
+       "source": "llm"
+      },
+      "conditionsNote": {
+       "value": "Only propellers with a propeller hydraulic bladder diaphragm, P/N B-119-2, without tab, installed.",
+       "quote": "with a propeller hydraulic bladder diaphragm, part number (P/N) B-\n119-2, without tab, installed.",
+       "source": "llm"
+      }
+     }
+    ],
+    "actions": [
+     {
+      "id": "f1",
+      "description": {
+       "value": "Remove from service the propeller hydraulic bladder diaphragm, P/N B-119-2, without tab.",
+       "quote": "remove \nfrom service the propeller hydraulic bladder diaphragm, P/N B-119-2, \nwithout tab.",
+       "source": "llm"
+      },
+      "initial": {
+       "value": {
+        "thresholds": [
+         {
+          "kind": "monthsAfterEffective",
+          "months": 12
+         }
+        ],
+        "logic": "first"
+       },
+       "quote": "Within 12 months after the effective date of this AD",
+       "source": "llm"
+      }
+     }
+    ]
+   },
+   "verification": [
+    {
+     "path": "adNumber",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "effectiveDate",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].make",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].models",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].conditionsNote",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].description",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].initial",
+     "state": "verified",
+     "reason": null
+    }
+   ],
+   "error": null,
+   "usage": {
+    "inputTokens": 7945,
+    "outputTokens": 603
+   },
+   "ms": 3480,
+   "attempts": 1
+  },
+  "2020-21440": {
+   "status": "needs_review",
+   "rule": {
+    "adNumber": {
+     "value": "2020-19-06",
+     "quote": "2020-19-06 McCauley Propeller Systems: Amendment 39-21248",
+     "source": "llm"
+    },
+    "effectiveDate": {
+     "value": "2020-11-03",
+     "quote": "This AD is effective November 3, 2020.",
+     "source": "llm"
+    },
+    "applicability": [
+     {
+      "componentKind": "appliance",
+      "make": {
+       "value": "MCCAULEY",
+       "quote": "This AD applies to the McCauley Propeller Systems (McCauley) governors",
+       "source": "llm"
+      },
+      "models": {
+       "value": [
+        "*"
+       ],
+       "quote": "Models listed in table 2 of McCauley Alert Service Bulletin No. ASB273C, dated January 30, 2019 (McCauley ASB273C)",
+       "source": "llm"
+      },
+      "conditionsNote": {
+       "value": "Applies only to governors installed on airplanes certificated in any category, and only models listed in table 2 of McCauley ASB273C that meet either (1) a serial number from 170061 through 180501, excluding serial numbers listed in table 1 of ASB273C, or (2) any serial number with an installation date after January 31, 2017, or an installation date that cannot be determined.",
+       "quote": "governors specified in paragraph (c)(1) or (2) of this AD and installed on airplanes, certificated in any category.",
+       "source": "llm"
+      }
+     }
+    ],
+    "actions": [
+     {
+      "id": "f",
+      "description": {
+       "value": "Replace the governor with a governor eligible for installation (one that does not have an idler gear bearing marked \"BA 59\").",
+       "quote": "replace the governor with a governor eligible for installation.",
+       "source": "llm"
+      },
+      "initial": {
+       "value": {
+        "thresholds": [
+         {
+          "kind": "hoursAfterEffective",
+          "hours": 50
+         },
+         {
+          "kind": "monthsAfterEffective",
+          "months": 24
+         }
+        ],
+        "logic": "first"
+       },
+       "quote": "within 50 hours time-in-service after the effective date of this AD or within 24 months after the effective date of this AD, whichever occurs first",
+       "source": "llm"
+      }
+     }
+    ]
+   },
+   "verification": [
+    {
+     "path": "adNumber",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "effectiveDate",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].make",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].models",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].conditionsNote",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].description",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].initial",
+     "state": "verified",
+     "reason": null
+    }
+   ],
+   "error": null,
+   "usage": {
+    "inputTokens": 8157,
+    "outputTokens": 654
+   },
+   "ms": 3661,
+   "attempts": 1
+  },
+  "2023-02152": {
+   "status": "needs_review",
+   "rule": {
+    "adNumber": {
+     "value": "2023-02-12",
+     "quote": "AD 2023-02-12",
+     "source": "llm"
+    },
+    "effectiveDate": {
+     "value": "2023-02-17",
+     "quote": "This airworthiness directive (AD) is effective February 17, \n2023.",
+     "source": "llm"
+    },
+    "applicability": [
+     {
+      "componentKind": "engine",
+      "make": {
+       "value": "CONTINENTAL",
+       "quote": "This AD applies to Continental Aerospace Technologies, Inc. \n(Continental)",
+       "source": "llm"
+      },
+      "models": {
+       "value": [
+        "GTSIO-520",
+        "IO-470",
+        "IO-520",
+        "IO-550",
+        "IOF-550",
+        "LIO-470",
+        "LIO-520",
+        "LTSIO-520",
+        "O-470",
+        "TSIO-470",
+        "TSIO-520",
+        "TSIO-550",
+        "TSIOF-550",
+        "TSIOL-550"
+       ],
+       "quote": "GTSIO-520, IO-470, IO-520, IO-550, IOF-550, LIO-470, \nLIO-520, LTSIO-520, O-470, TSIO-470, TSIO-520, TSIO-550, TSIOF-550, \nand TSIOL-550 model reciprocating engines",
+       "source": "llm"
+      },
+      "conditionsNote": {
+       "value": "Only engines listed in the Application Table, page 1, of SAP MSB22-01 A, with an installed: (1) SAP cylinder assembly with P/N and serial number listed in Table 1 of SAP MSB22-01 A, installed on or after January 20, 2022; or (2) cylinder assembly repaired and installed on or after January 20, 2022, with a SAP intake valve P/N SA539988, lot number 19077 O; or (3) SAP intake valve P/N SA539988, lot number 19077 O.",
+       "quote": "listed in the Application Table, page 1, of Superior Air Parts, Inc. (SAP) Mandatory Service \nBulletin MSB22-01 A, dated December 16, 2022 (SAP MSB22-01 A) with \nan installed:",
+       "source": "llm"
+      }
+     }
+    ],
+    "actions": [
+     {
+      "id": "g1",
+      "description": {
+       "value": "Remove the affected SAP cylinder assembly and replace any affected intake valve with an eligible intake valve.",
+       "quote": "remove the affected \ncylinder assembly and replace any affected intake valve with an \nintake valve that is eligible for installation.",
+       "source": "llm"
+      },
+      "initial": {
+       "value": {
+        "thresholds": [
+         {
+          "kind": "daysAfterEffective",
+          "days": 30
+         }
+        ],
+        "logic": "first"
+       },
+       "quote": "within 30 \ndays from the effective date of this AD",
+       "source": "llm"
+      },
+      "condition": {
+       "value": "Applies to engines with an affected SAP cylinder assembly installed, as identified in paragraph (c)(1).",
+       "quote": "For engines with an affected SAP cylinder assembly \ninstalled, as identified in paragraph (c)(1) of this AD",
+       "source": "llm"
+      }
+     },
+     {
+      "id": "g2",
+      "description": {
+       "value": "Inspect the affected repaired cylinder assembly for any intake valve marked with lot number 19077 O; if found, replace it with an eligible intake valve before further flight.",
+       "quote": "inspect the affected \ncylinder assembly for installation of any intake valve marked with \nlot number 19077 O.",
+       "source": "llm"
+      },
+      "initial": {
+       "value": {
+        "thresholds": [
+         {
+          "kind": "daysAfterEffective",
+          "days": 30
+         }
+        ],
+        "logic": "first"
+       },
+       "quote": "within 30 days from the effective date of this AD, inspect the affected",
+       "source": "llm"
+      },
+      "condition": {
+       "value": "Applies to engines with an affected repaired cylinder assembly installed, as identified in paragraph (c)(2). If an intake valve with lot number 19077 O is found, replace it before further flight.",
+       "quote": "For engines with an affected repaired cylinder assembly installed, as identified in paragraph (c)(2) of this AD",
+       "source": "llm"
+      }
+     },
+     {
+      "id": "g3",
+      "description": {
+       "value": "Remove the affected SAP intake valve and replace with an eligible intake valve.",
+       "quote": "remove the affected intake valve and \nreplace with an intake valve that is eligible for installation.",
+       "source": "llm"
+      },
+      "initial": {
+       "value": {
+        "thresholds": [
+         {
+          "kind": "daysAfterEffective",
+          "days": 30
+         }
+        ],
+        "logic": "first"
+       },
+       "quote": "within 30 days from the effective date of this AD, remove the affected intake valve",
+       "source": "llm"
+      },
+      "condition": {
+       "value": "Applies to engines with an affected SAP intake valve installed, as identified in paragraph (c)(3).",
+       "quote": "For engines with an affected SAP intake valve installed, as \nidentified in paragraph (c)(3) of this AD",
+       "source": "llm"
+      }
+     }
+    ]
+   },
+   "verification": [
+    {
+     "path": "adNumber",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "effectiveDate",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].make",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].models",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].conditionsNote",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].description",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].initial",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].condition",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[1].description",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[1].initial",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[1].condition",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[2].description",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[2].initial",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[2].condition",
+     "state": "verified",
+     "reason": null
+    }
+   ],
+   "error": null,
+   "usage": {
+    "inputTokens": 8559,
+    "outputTokens": 1543
+   },
+   "ms": 7808,
+   "attempts": 1
+  },
+  "2023-03796": {
+   "status": "needs_review",
+   "rule": {
+    "adNumber": {
+     "value": "2023-04-08",
+     "quote": "AD 2023-04-08",
+     "source": "llm"
+    },
+    "effectiveDate": {
+     "value": "2023-02-23",
+     "quote": "is effective February 23,",
+     "source": "llm"
+    },
+    "applicability": [
+     {
+      "componentKind": "engine",
+      "make": {
+       "value": "CONTINENTAL",
+       "quote": "Continental Aerospace Technologies, Inc. (Continental)",
+       "source": "llm"
+      },
+      "models": {
+       "value": [
+        "GTSIO-520-C",
+        "GTSIO-520-D",
+        "GTSIO-520-H",
+        "GTSIO-520-K",
+        "GTSIO-520-L",
+        "GTSIO-520-M",
+        "GTSIO-520-N",
+        "GTSIO-520-S",
+        "IO-360-A",
+        "IO-360-AB",
+        "IO-360-AF",
+        "IO-360-C",
+        "IO-360-CB",
+        "IO-360-D",
+        "IO-360-DB",
+        "IO-360-E",
+        "IO-360-ES",
+        "IO-360-G",
+        "IO-360-GB",
+        "IO-360-H",
+        "IO-360-HB",
+        "IO-360-J",
+        "IO-360-JB",
+        "IO-360-K",
+        "IO-360-KB",
+        "IO-470-D",
+        "IO-470-E",
+        "IO-470-G",
+        "IO-470-H",
+        "IO-470-J",
+        "IO-470-K",
+        "IO-470-L",
+        "IO-470-M",
+        "IO-470-N",
+        "IO-470-P",
+        "IO-470-R",
+        "IO-470-S",
+        "IO-470-T",
+        "IO-470-U",
+        "IO-470-V",
+        "IO-470-VO",
+        "IO-520-A",
+        "IO-520-B",
+        "IO-520-BA",
+        "IO-520-BB",
+        "IO-520-C",
+        "IO-520-CB",
+        "IO-520-D",
+        "IO-520-E",
+        "IO-520-F",
+        "IO-520-J",
+        "IO-520-K",
+        "IO-520-L",
+        "IO-520-M",
+        "IO-520-MB",
+        "IO-550-A",
+        "IO-550-B",
+        "IO-550-C",
+        "IO-550-D",
+        "IO-550-E",
+        "IO-550-F",
+        "IO-550-G",
+        "IO-550-L",
+        "IO-550-N",
+        "IO-550-P",
+        "IO-550-R",
+        "LTSIO-360-E",
+        "LTSIO-360-EB",
+        "LTSIO-360-KB",
+        "LTSIO-360-RB",
+        "LTSIO-520-AE",
+        "O-470-A",
+        "O-470-B",
+        "O-470-E",
+        "O-470-G",
+        "O-470-H",
+        "O-470-J",
+        "O-470-K",
+        "O-470-L",
+        "O-470-M",
+        "O-470-N",
+        "O-470-R",
+        "O-470-S",
+        "O-470-T",
+        "O-470-U",
+        "TSIO-360-A",
+        "TSIO-360-AB",
+        "TSIO-360-B",
+        "TSIO-360-BB",
+        "TSIO-360-C",
+        "TSIO-360-CB",
+        "TSIO-360-D",
+        "TSIO-360-DB",
+        "TSIO-360-E",
+        "TSIO-360-EB",
+        "TSIO-360-G",
+        "TSIO-360-GB",
+        "TSIO-360-H",
+        "TSIO-360-HB",
+        "TSIO-360-JB",
+        "TSIO-360-KB",
+        "TSIO-360-LB",
+        "TSIO-360-MB",
+        "TSIO-360-RB",
+        "TSIO-360-SB",
+        "TSIO-520-A",
+        "TSIO-520-AE",
+        "TSIO-520-AF",
+        "TSIO-520-B",
+        "TSIO-520-BB",
+        "TSIO-520-BE",
+        "TSIO-520-C",
+        "TSIO-520-CE",
+        "TSIO-520-D",
+        "TSIO-520-DB",
+        "TSIO-520-E",
+        "TSIO-520-EB",
+        "TSIO-520-G",
+        "TSIO-520-H",
+        "TSIO-520-J",
+        "TSIO-520-JB",
+        "TSIO-520-K",
+        "TSIO-520-KB",
+        "TSIO-520-L",
+        "TSIO-520-LB",
+        "TSIO-520-M",
+        "TSIO-520-NB",
+        "TSIO-520-P",
+        "TSIO-520-R",
+        "TSIO-520-T",
+        "TSIO-520-UB",
+        "TSIO-520-VB",
+        "TSIO-520-WB",
+        "TSIO-550-A",
+        "TSIO-550-B",
+        "TSIO-550-C",
+        "TSIO-550-E",
+        "TSIO-550-G",
+        "TSIO-550-K",
+        "TSIO-550-N",
+        "TSIOF-550-K",
+        "TSIOL-550-A",
+        "TSIOL-550-B",
+        "TSIOL-550-C"
+       ],
+       "quote": "Continental Aerospace Technologies, Inc. (Continental) GTSIO-",
+       "source": "llm"
+      }
+     }
+    ],
+    "actions": [
+     {
+      "id": "g",
+      "description": {
+       "value": "Before further flight, do the actions in paragraph III, Action Required, of Continental Mandatory Service Bulletin MSB23-01A for engines with an affected crankshaft assembly.",
+       "quote": "do the actions identified in, and in accordance with",
+       "source": "llm"
+      },
+      "initial": {
+       "value": {
+        "thresholds": [
+         {
+          "kind": "beforeFurtherFlight"
+         }
+        ],
+        "logic": "first"
+       },
+       "quote": "flight, do the actions identified in, and in accordance with",
+       "source": "llm"
+      },
+      "condition": {
+       "value": "Applies only to engines with an installed crankshaft assembly identified in paragraph (g)(1) (crankshaft serial number listed in Appendix 1 of MSB23-01A) or (g)(2) (assembly repaired or installed on or after June 1, 2021, with part number and serial number listed in Appendix 2 of MSB23-01A).",
+       "quote": "For affected engines with an installed crankshaft assembly",
+       "source": "llm"
+      }
+     }
+    ]
+   },
+   "verification": [
+    {
+     "path": "adNumber",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "effectiveDate",
+     "state": "failed",
+     "reason": "The date 2023-02-23 does not appear in the quote."
+    },
+    {
+     "path": "applicability[0].make",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].models",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].description",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].initial",
+     "state": "failed",
+     "reason": "Value says \"before further flight\", but the quote does not."
+    },
+    {
+     "path": "actions[0].condition",
+     "state": "verified",
+     "reason": null
+    }
+   ],
+   "error": null,
+   "usage": {
+    "inputTokens": 8992,
+    "outputTokens": 4032
+   },
+   "ms": 23357,
+   "attempts": 1
+  },
+  "2023-05339": {
+   "status": "needs_review",
+   "rule": {
+    "adNumber": {
+     "value": "2023-05-16",
+     "quote": "AD 2023-05-16",
+     "source": "llm"
+    },
+    "effectiveDate": {
+     "value": "2023-03-15",
+     "quote": "This airworthiness directive (AD) is effective March 15, 2023.",
+     "source": "llm"
+    },
+    "applicability": [
+     {
+      "componentKind": "engine",
+      "make": {
+       "value": "CONTINENTAL",
+       "quote": "This AD applies to Continental Aerospace Technologies, Inc.",
+       "source": "llm"
+      },
+      "models": {
+       "value": [
+        "GTSIO-520-C",
+        "GTSIO-520-D",
+        "GTSIO-520-H",
+        "GTSIO-520-K",
+        "GTSIO-520-L",
+        "GTSIO-520-M",
+        "GTSIO-520-N",
+        "GTSIO-520-S",
+        "IO-360-A",
+        "IO-360-AB",
+        "IO-360-AF",
+        "IO-360-C",
+        "IO-360-CB",
+        "IO-360-D",
+        "IO-360-DB",
+        "IO-360-E",
+        "IO-360-ES",
+        "IO-360-G",
+        "IO-360-GB",
+        "IO-360-H",
+        "IO-360-HB",
+        "IO-360-J",
+        "IO-360-JB",
+        "IO-360-K",
+        "IO-360-KB",
+        "IO-470-A",
+        "IO-470-C",
+        "IO-470-D",
+        "IO-470-E",
+        "IO-470-F",
+        "IO-470-G",
+        "IO-470-H",
+        "IO-470-J",
+        "IO-470-K",
+        "IO-470-L",
+        "IO-470-LO",
+        "IO-470-M",
+        "IO-470-N",
+        "IO-470-P",
+        "IO-470-R",
+        "IO-470-S",
+        "IO-470-T",
+        "IO-470-U",
+        "IO-470-V",
+        "IO-470-VO",
+        "IO-520-A",
+        "IO-520-B",
+        "IO-520-BA",
+        "IO-520-BB",
+        "IO-520-C",
+        "IO-520-CB",
+        "IO-520-D",
+        "IO-520-E",
+        "IO-520-F",
+        "IO-520-J",
+        "IO-520-K",
+        "IO-520-L",
+        "IO-520-M",
+        "IO-520-MB",
+        "IO-550-A",
+        "IO-550-B",
+        "IO-550-C",
+        "IO-550-D",
+        "IO-550-E",
+        "IO-550-F",
+        "IO-550-G",
+        "IO-550-L",
+        "IO-550-N",
+        "IO-550-P",
+        "IO-550-R",
+        "LTSIO-360-E",
+        "LTSIO-360-EB",
+        "LTSIO-360-KB",
+        "LTSIO-360-RB",
+        "LTSIO-520-AE",
+        "O-470-A",
+        "O-470-B",
+        "O-470-E",
+        "O-470-G",
+        "O-470-H",
+        "O-470-J",
+        "O-470-K",
+        "O-470-L",
+        "O-470-M",
+        "O-470-N",
+        "O-470-R",
+        "O-470-S",
+        "O-470-T",
+        "O-470-U",
+        "TSIO-360-A",
+        "TSIO-360-AB",
+        "TSIO-360-B",
+        "TSIO-360-BB",
+        "TSIO-360-C",
+        "TSIO-360-CB",
+        "TSIO-360-D",
+        "TSIO-360-DB",
+        "TSIO-360-E",
+        "TSIO-360-EB",
+        "TSIO-360-F",
+        "TSIO-360-FB",
+        "TSIO-360-G",
+        "TSIO-360-GB",
+        "TSIO-360-H",
+        "TSIO-360-HB",
+        "TSIO-360-JB",
+        "TSIO-360-KB",
+        "TSIO-360-LB",
+        "TSIO-360-MB",
+        "TSIO-360-RB",
+        "TSIO-360-SB",
+        "TSIO-520-A",
+        "TSIO-520-AE",
+        "TSIO-520-AF",
+        "TSIO-520-B",
+        "TSIO-520-BB",
+        "TSIO-520-BE",
+        "TSIO-520-C",
+        "TSIO-520-CE",
+        "TSIO-520-D",
+        "TSIO-520-DB",
+        "TSIO-520-E",
+        "TSIO-520-EB",
+        "TSIO-520-G",
+        "TSIO-520-H",
+        "TSIO-520-J",
+        "TSIO-520-JB",
+        "TSIO-520-K",
+        "TSIO-520-KB",
+        "TSIO-520-L",
+        "TSIO-520-LB",
+        "TSIO-520-M",
+        "TSIO-520-NB",
+        "TSIO-520-P",
+        "TSIO-520-R",
+        "TSIO-520-T",
+        "TSIO-520-UB",
+        "TSIO-520-VB",
+        "TSIO-520-WB",
+        "TSIO-550-A",
+        "TSIO-550-B",
+        "TSIO-550-C",
+        "TSIO-550-E",
+        "TSIO-550-G",
+        "TSIO-550-K",
+        "TSIO-550-N",
+        "TSIOF-550-K",
+        "TSIOL-550-A",
+        "TSIOL-550-B",
+        "TSIOL-550-C"
+       ],
+       "quote": "(Continental) GTSIO-520-C, -D, -H, -K, -L, -M, -N, and -S; IO-360-A,",
+       "source": "llm"
+      }
+     }
+    ],
+    "actions": [
+     {
+      "id": "g",
+      "description": {
+       "value": "Before further flight, do the actions in paragraph III, Action Required, of Continental Mandatory Service Bulletin MSB23-01, Revision A, dated February 16, 2023, on engines with an affected crankshaft assembly.",
+       "quote": "(g)(1) or (2) of this AD, before further flight, do the actions",
+       "source": "llm"
+      },
+      "initial": {
+       "value": {
+        "thresholds": [
+         {
+          "kind": "beforeFurtherFlight"
+         }
+        ],
+        "logic": "first"
+       },
+       "quote": "before further flight",
+       "source": "llm"
+      },
+      "condition": {
+       "value": "Applies only to affected engines with an installed crankshaft assembly identified in paragraph (g)(1) or (2): a crankshaft serial number listed in Appendix 1 of MSB23-01A, or a crankshaft assembly repaired or installed on or after June 1, 2021 having a part number and serial number listed in Appendix 2 of MSB23-01A.",
+       "quote": "For affected engines with an installed crankshaft assembly identified in paragraphs",
+       "source": "llm"
+      }
+     }
+    ]
+   },
+   "verification": [
+    {
+     "path": "adNumber",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "effectiveDate",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].make",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].models",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].description",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].initial",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].condition",
+     "state": "verified",
+     "reason": null
+    }
+   ],
+   "error": null,
+   "usage": {
+    "inputTokens": 9078,
+    "outputTokens": 3441
+   },
+   "ms": 19378,
+   "attempts": 1
+  },
+  "2023-20445": {
+   "status": "needs_review",
+   "rule": {
+    "adNumber": {
+     "value": "2023-17-04",
+     "quote": "AD 2023-17-04",
+     "source": "llm"
+    },
+    "effectiveDate": {
+     "value": "2023-10-26",
+     "quote": "This airworthiness directive (AD) is effective October 26, 2023.",
+     "source": "llm"
+    },
+    "applicability": [
+     {
+      "componentKind": "engine",
+      "make": {
+       "value": "CONTINENTAL",
+       "quote": "This AD applies to Continental Aerospace Technologies, Inc. \n(Continental) model engines",
+       "source": "llm"
+      },
+      "models": {
+       "value": [
+        "*"
+       ],
+       "quote": "This AD applies to Continental Aerospace Technologies, Inc. \n(Continental) model engines",
+       "source": "llm"
+      },
+      "conditionsNote": {
+       "value": "Only engines equipped with an F&M Enterprises, Inc. (F&M) or Stratus Tool Technologies, LLC (Stratus) oil filter adapter installed per Supplemental Type Certificate SE8409SW, SE09356SC, or SE10348SC.",
+       "quote": "equipped with an F&M Enterprises, Inc. \n(F&M) or a Stratus Tool Technologies, LLC (Stratus) oil filter \nadapter installed per Supplemental Type Certificate SE8409SW, \nSE09356SC, or SE10348SC.",
+       "source": "llm"
+      }
+     }
+    ],
+    "actions": [
+     {
+      "id": "g",
+      "description": {
+       "value": "Remove any F&M or Stratus oil filter adapter fiber gasket from service and replace it with a copper gasket (P/N AN900-28 or AN900-29) or a stainless steel PTFE gasket (P/N ST07), per Stratus Mandatory Service Bulletin SB-001 Rev C.",
+       "quote": "remove any F&M or Stratus oil \nfilter adapter fiber gasket from service and replace it with an oil \nfilter adapter copper gasket",
+       "source": "llm"
+      },
+      "initial": {
+       "value": {
+        "thresholds": [
+         {
+          "kind": "event",
+          "event": "before accumulating 50 flight hours after the effective date of this AD"
+         },
+         {
+          "kind": "event",
+          "event": "next scheduled oil change after the effective date of this AD"
+         }
+        ],
+        "logic": "first"
+       },
+       "quote": "Before accumulating 50 flight hours after the effective date of \nthis AD or at the next scheduled oil change after the effective date \nof this AD, whichever occurs first",
+       "source": "llm"
+      }
+     }
+    ]
+   },
+   "verification": [
+    {
+     "path": "adNumber",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "effectiveDate",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].make",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].models",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].conditionsNote",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].description",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].initial",
+     "state": "verified",
+     "reason": null
+    }
+   ],
+   "error": null,
+   "usage": {
+    "inputTokens": 8372,
+    "outputTokens": 793
+   },
+   "ms": 4221,
+   "attempts": 1
+  },
+  "2024-25365": {
+   "status": "needs_review",
+   "rule": {
+    "adNumber": {
+     "value": "2024-21-02",
+     "quote": "2024-21-02 Lycoming Engines: Amendment 39-22869",
+     "source": "llm"
+    },
+    "effectiveDate": {
+     "value": "2024-12-05",
+     "quote": "This airworthiness directive (AD) is effective December 5, 2024.",
+     "source": "llm"
+    },
+    "applicability": [
+     {
+      "componentKind": "engine",
+      "make": {
+       "value": "LYCOMING",
+       "quote": "Lycoming Engines (Lycoming) model engines",
+       "source": "llm"
+      },
+      "models": {
+       "value": [
+        "*"
+       ],
+       "quote": "Lycoming Engines (Lycoming) model engines",
+       "source": "llm"
+      },
+      "conditionsNote": {
+       "value": "Applies only to engines that have an affected part and part number installed and are assembled within the ship date range specified in Table 1 to paragraph (c) of the AD (connecting rod bushing and connecting rod assembly P/Ns with ship date ranges). The models are not listed in the applicability paragraph itself; Note 1 lists known installations.",
+       "quote": "that have an affected part and part number (P/N) installed and are",
+       "source": "llm"
+      }
+     }
+    ],
+    "actions": [
+     {
+      "id": "g1",
+      "description": {
+       "value": "Visual inspection of the engine oil filter, oil pressure screen, and oil suction screen for bronze metal particulates; may be performed by the owner/operator (pilot) and must be recorded.",
+       "quote": "inspection of the engine oil filter, oil pressure screen, and oil",
+       "source": "llm"
+      },
+      "initial": {
+       "value": {
+        "thresholds": [
+         {
+          "kind": "event",
+          "event": "next oil change"
+         },
+         {
+          "kind": "monthsAfterEffective",
+          "months": 4
+         }
+        ],
+        "logic": "first"
+       },
+       "quote": "At the next oil change or within 4 months after the",
+       "source": "llm"
+      },
+      "repeat": {
+       "value": {
+        "event": "every oil change until the bushing replacement required by paragraph (g)(3) or (4) is done",
+        "logic": "first"
+       },
+       "quote": "every oil change until the bushing replacement required by either",
+       "source": "llm"
+      },
+      "terminatingActionNote": {
+       "value": "Bushing replacement required by paragraph (g)(3) or (4) terminates the repetitive inspections.",
+       "quote": "paragraph (g)(3) or (4) of this AD is done, perform a visual",
+       "source": "llm"
+      }
+     },
+     {
+      "id": "g2",
+      "description": {
+       "value": "Inspect all affected connecting rod bushings for damage, proper fit, movement, and wear per Lycoming MSB 630A.",
+       "quote": "inspect all affected connecting rod bushings for damage (e.g.",
+       "source": "llm"
+      },
+      "initial": {
+       "value": {
+        "thresholds": [
+         {
+          "kind": "beforeFurtherFlight"
+         }
+        ],
+        "logic": "first"
+       },
+       "quote": "before further flight,",
+       "source": "llm"
+      },
+      "condition": {
+       "value": "Applies only if bronze metal particulates are found during an inspection under (g)(1) and the source is identified as the connecting rod bushings.",
+       "quote": "any bronze metal particulates are found and the source is",
+       "source": "llm"
+      }
+     },
+     {
+      "id": "g3",
+      "description": {
+       "value": "Replace the connecting rod bushings with parts eligible for installation; this terminates the repetitive inspection in (g)(1).",
+       "quote": "before further flight, replace the connecting rod",
+       "source": "llm"
+      },
+      "initial": {
+       "value": {
+        "thresholds": [
+         {
+          "kind": "beforeFurtherFlight"
+         }
+        ],
+        "logic": "first"
+       },
+       "quote": "before further flight, replace the connecting rod",
+       "source": "llm"
+      },
+      "condition": {
+       "value": "Applies only if the connecting rod bushings fail any inspection required by paragraph (g)(2).",
+       "quote": "If the connecting rod bushings fail any inspection required",
+       "source": "llm"
+      }
+     },
+     {
+      "id": "g4",
+      "description": {
+       "value": "Replace the connecting rod bushings with parts eligible for installation at next engine overhaul; this terminates the repetitive inspection in (g)(1).",
+       "quote": "At the next engine overhaul, replace the connecting rod",
+       "source": "llm"
+      },
+      "initial": {
+       "value": {
+        "thresholds": [
+         {
+          "kind": "event",
+          "event": "next engine overhaul"
+         }
+        ],
+        "logic": "first"
+       },
+       "quote": "At the next engine overhaul, replace the connecting rod",
+       "source": "llm"
+      }
+     }
+    ]
+   },
+   "verification": [
+    {
+     "path": "adNumber",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "effectiveDate",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].make",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].models",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].conditionsNote",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].description",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].initial",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].repeat",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].terminatingActionNote",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[1].description",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[1].initial",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[1].condition",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[2].description",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[2].initial",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[2].condition",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[3].description",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[3].initial",
+     "state": "verified",
+     "reason": null
+    }
+   ],
+   "error": null,
+   "usage": {
+    "inputTokens": 8815,
+    "outputTokens": 3605
+   },
+   "ms": 20783,
+   "attempts": 1
+  },
+  "2026-04281": {
+   "status": "needs_review",
+   "rule": {
+    "adNumber": {
+     "value": "2026-04-11",
+     "quote": "AD 2026-04-11",
+     "source": "llm"
+    },
+    "effectiveDate": {
+     "value": "2026-04-08",
+     "quote": "This airworthiness directive (AD) is effective April 8, 2026.",
+     "source": "llm"
+    },
+    "applicability": [
+     {
+      "componentKind": "engine",
+      "make": {
+       "value": "LYCOMING",
+       "quote": "This AD applies to Lycoming Engines (Lycoming) model engines",
+       "source": "llm"
+      },
+      "models": {
+       "value": [
+        "*"
+       ],
+       "quote": "This AD applies to Lycoming Engines (Lycoming) model engines",
+       "source": "llm"
+      },
+      "conditionsNote": {
+       "value": "Only engines with an affected connecting rod bushing or assembly P/N, assembled within the ship date range in Table 1 to paragraph (c).",
+       "quote": "that have an affected part and part number (P/N) installed and are assembled within the ship date range, as specified in Table 1 to paragraph (c) of this AD.",
+       "source": "llm"
+      }
+     }
+    ],
+    "actions": [
+     {
+      "id": "g1",
+      "description": {
+       "value": "Visual inspection of the oil filter, oil pressure screen and oil suction screen for bronze metal particulates.",
+       "quote": "perform a visual inspection of the engine oil filter, oil pressure screen, and oil suction screen (depending on the engine configuration) for bronze metal particulates.",
+       "source": "llm"
+      },
+      "initial": {
+       "value": {
+        "thresholds": [
+         {
+          "kind": "event",
+          "event": "next oil change"
+         },
+         {
+          "kind": "monthsAfterEffective",
+          "months": 4
+         }
+        ],
+        "logic": "first"
+       },
+       "quote": "At the next oil change or within 4 months after the effective date of this AD, whichever occurs first",
+       "source": "llm"
+      },
+      "repeat": {
+       "value": {
+        "event": "every oil change",
+        "logic": "first"
+       },
+       "quote": "thereafter at every oil change until the bushing replacement required by either paragraph (g)(3) or (4) of this AD is done",
+       "source": "llm"
+      },
+      "terminatingActionNote": {
+       "value": "Replacing the connecting rod bushings per (g)(3) or (g)(4) terminates the repetitive inspection.",
+       "quote": "This terminates the repetitive inspection required by paragraph (g)(1) of this AD.",
+       "source": "llm"
+      }
+     },
+     {
+      "id": "g2",
+      "description": {
+       "value": "If bronze metal particulates are found and the source is identified as the connecting rod bushings, inspect all affected connecting rod bushings for damage, proper fit, movement, and wear per Lycoming MSB 630B.",
+       "quote": "inspect all affected connecting rod bushings for damage (e.g. deterioration, missing metal), proper fit, movement, and wear",
+       "source": "llm"
+      },
+      "initial": {
+       "value": {
+        "thresholds": [
+         {
+          "kind": "beforeFurtherFlight"
+         }
+        ],
+        "logic": "first"
+       },
+       "quote": "before further flight, inspect all affected connecting rod bushings",
+       "source": "llm"
+      },
+      "condition": {
+       "value": "Applies only if, during any inspection required by paragraph (g)(1), bronze metal particulates are found and the source is identified as the connecting rod bushings.",
+       "quote": "any bronze metal particulates are found and the source is identified as the connecting rod bushings",
+       "source": "llm"
+      }
+     },
+     {
+      "id": "g3",
+      "description": {
+       "value": "Replace the connecting rod bushings with parts eligible for installation.",
+       "quote": "replace the connecting rod bushings with parts eligible for installation.",
+       "source": "llm"
+      },
+      "initial": {
+       "value": {
+        "thresholds": [
+         {
+          "kind": "beforeFurtherFlight"
+         }
+        ],
+        "logic": "first"
+       },
+       "quote": "before further flight, replace the connecting rod bushings with parts eligible for installation.",
+       "source": "llm"
+      },
+      "terminatingActionNote": {
+       "value": "Replacement terminates the repetitive inspection required by paragraph (g)(1).",
+       "quote": "This terminates the repetitive inspection required by paragraph (g)(1) of this AD.",
+       "source": "llm"
+      },
+      "condition": {
+       "value": "Applies only if the connecting rod bushings fail any inspection required by paragraph (g)(2).",
+       "quote": "If the connecting rod bushings fail any inspection required by paragraph (g)(2) of this AD",
+       "source": "llm"
+      }
+     },
+     {
+      "id": "g4",
+      "description": {
+       "value": "Replace the connecting rod bushings with parts eligible for installation.",
+       "quote": "replace the connecting rod bushings with parts eligible for installation.",
+       "source": "llm"
+      },
+      "initial": {
+       "value": {
+        "thresholds": [
+         {
+          "kind": "event",
+          "event": "next engine overhaul"
+         }
+        ],
+        "logic": "first"
+       },
+       "quote": "At the next engine overhaul",
+       "source": "llm"
+      },
+      "terminatingActionNote": {
+       "value": "Replacement terminates the repetitive inspection required by paragraph (g)(1).",
+       "quote": "This terminates the repetitive inspection required by paragraph (g)(1) of this AD.",
+       "source": "llm"
+      }
+     }
+    ]
+   },
+   "verification": [
+    {
+     "path": "adNumber",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "effectiveDate",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].make",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].models",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].conditionsNote",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].description",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].initial",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].repeat",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].terminatingActionNote",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[1].description",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[1].initial",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[1].condition",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[2].description",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[2].initial",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[2].terminatingActionNote",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[2].condition",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[3].description",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[3].initial",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[3].terminatingActionNote",
+     "state": "verified",
+     "reason": null
+    }
+   ],
+   "error": null,
+   "usage": {
+    "inputTokens": 9927,
+    "outputTokens": 1605
+   },
+   "ms": 7754,
+   "attempts": 1
+  },
+  "2026-17584": {
+   "status": "needs_review",
+   "rule": {
+    "adNumber": {
+     "value": "2026-17-10",
+     "quote": "AD 2026-17-10",
+     "source": "llm"
+    },
+    "effectiveDate": {
+     "value": "2026-09-14",
+     "quote": "This airworthiness directive (AD) is effective September 14, 2026.",
+     "source": "llm"
+    },
+    "applicability": [
+     {
+      "componentKind": "engine",
+      "make": {
+       "value": "LYCOMING",
+       "quote": "This AD applies to Lycoming Engines Model O-235",
+       "source": "llm"
+      },
+      "models": {
+       "value": [
+        "O-235*",
+        "O-540*",
+        "IO-540*"
+       ],
+       "quote": "This AD applies to Lycoming Engines Model O-235",
+       "source": "llm"
+      },
+      "conditionsNote": {
+       "value": "The model list is given as abbreviated dash suffixes under O-235, O-540 and IO-540, so the prefix entries above are broader than the listed variants and need human review. Only engines with a serial number listed in Table 2 or Table 3 of Lycoming MSB 667A, and an installed piston pin P/N LW-13445 with an FAA Form 8130-3 production date between January 7, 2021 and December 15, 2025, are affected. If the production date cannot be determined or the Form 8130-3 is not available, the AD applies.",
+       "quote": "engines with a serial number listed in Table 2 or Table 3 of Lycoming Mandatory Service Bulletin No. (MSB) 667A, dated March 12, 2026 (Lycoming MSB 667A), and an installed piston pin having part number (P/N) LW-13445 with an FAA Form 8130-3 from the original equipment manufacturer for production dated between January 7, 2021 to December 15, 2025. If the production date on the FAA Form 8130-3 cannot be determined, or if the FAA Form 8130-3 is not available, this AD is applicable.",
+       "source": "llm"
+      }
+     }
+    ],
+    "actions": [
+     {
+      "id": "h1i",
+      "description": {
+       "value": "Oil change and visual inspection of the engine oil filter, oil pressure screen, and oil suction screen for metal particulates.",
+       "quote": "perform an oil change and visual inspection of the engine oil filter, oil pressure screen, and oil suction screen for metal particulates",
+       "source": "llm"
+      },
+      "initial": {
+       "value": {
+        "thresholds": [
+         {
+          "kind": "beforeFurtherFlight"
+         }
+        ],
+        "logic": "first"
+       },
+       "quote": "before further flight",
+       "source": "llm"
+      },
+      "condition": {
+       "value": "Applies to engines listed in Table 3 of Lycoming MSB 667A with greater than 150 total hours TIS since installation of the affected piston pins.",
+       "quote": "For engines listed in Table 3 of Lycoming MSB 667A with greater than 150 total hours time-in-service (TIS) since installation of the affected piston pins",
+       "source": "llm"
+      }
+     },
+     {
+      "id": "h1ii",
+      "description": {
+       "value": "Oil change and visual inspection of the engine oil filter, oil pressure screen, and oil suction screen for metal particulates.",
+       "quote": "perform an oil change and visual inspection of the engine oil filter, oil pressure screen, and oil suction screen for metal particulates",
+       "source": "llm"
+      },
+      "initial": {
+       "value": {
+        "thresholds": [
+         {
+          "kind": "hoursAfterEffective",
+          "hours": 5
+         }
+        ],
+        "logic": "first"
+       },
+       "quote": "within 5 hours TIS after the effective date of this AD",
+       "source": "llm"
+      },
+      "condition": {
+       "value": "Applies to all other affected engines, and only if an oil change has not been performed within the last 10 hours TIS.",
+       "quote": "if an oil change has not been performed within the last 10 hours TIS",
+       "source": "llm"
+      }
+     },
+     {
+      "id": "h2i",
+      "description": {
+       "value": "Replace any affected piston pin with a part eligible for installation per the Required Action of Lycoming MSB 667A.",
+       "quote": "replace any affected piston pin with a part eligible for installation",
+       "source": "llm"
+      },
+      "initial": {
+       "value": {
+        "thresholds": [
+         {
+          "kind": "beforeFurtherFlight"
+         }
+        ],
+        "logic": "first"
+       },
+       "quote": "before further flight",
+       "source": "llm"
+      },
+      "condition": {
+       "value": "Applies to engines where metal particulates were found during the oil change and inspection required by paragraph (h)(1)(i) or (ii).",
+       "quote": "For engines where metal particulates were found during the oil change and inspection required by paragraph (h)(1)(i) or (ii) of this AD",
+       "source": "llm"
+      }
+     },
+     {
+      "id": "h2ii",
+      "description": {
+       "value": "Replace any affected piston pin with a part eligible for installation per the Required Action of Lycoming MSB 667A.",
+       "quote": "replace any affected piston pin with a part eligible for installation",
+       "source": "llm"
+      },
+      "initial": {
+       "value": {
+        "thresholds": [
+         {
+          "kind": "event",
+          "event": "next maintenance event requiring the removal of a cylinder assembly with an affected piston pin"
+         },
+         {
+          "kind": "event",
+          "event": "next engine overhaul not to exceed the time between overhaul specified in Lycoming Service Instruction No. 1009BE, dated April 24, 2020"
+         }
+        ],
+        "logic": "first"
+       },
+       "quote": "at the next maintenance event requiring the removal of a cylinder assembly with an affected piston pin, or at the next engine overhaul not to exceed the time between overhaul specified in Lycoming Service Instruction No. 1009BE, dated April 24, 2020, whichever occurs first after the effective date of this AD",
+       "source": "llm"
+      },
+      "condition": {
+       "value": "Applies to engines where metal particulates were not found during the paragraph (h)(1)(i) or (ii) oil change and inspection, and with a serial number listed in Table 2 of Lycoming MSB 667A.",
+       "quote": "For engines where metal particulates were not found during the oil change and inspection required by paragraph (h)(1)(i) or (ii) of this AD and with a serial number listed in Table 2 of Lycoming MSB 667A",
+       "source": "llm"
+      }
+     },
+     {
+      "id": "h2iii",
+      "description": {
+       "value": "Replace any affected piston pin with a part eligible for installation per the Required Action of Lycoming MSB 667A.",
+       "quote": "replace any affected piston pin with a part eligible for installation",
+       "source": "llm"
+      },
+      "initial": {
+       "value": {
+        "thresholds": [
+         {
+          "kind": "hoursAfterEffective",
+          "hours": 25
+         },
+         {
+          "kind": "event",
+          "event": "reaching 150 total hours TIS since installation of the affected piston pins"
+         }
+        ],
+        "logic": "first"
+       },
+       "quote": "within 25 hours TIS after the effective date of this AD but before or upon reaching 150 total hours TIS since installation of the affected piston pins",
+       "source": "llm"
+      },
+      "condition": {
+       "value": "Applies to engines where metal particulates were not found during the paragraph (h)(1)(i) or (ii) oil change and inspection, with a serial number listed in Table 3 of Lycoming MSB 667A, that have 150 hours total TIS or less since installation of the affected pins.",
+       "quote": "For engines where metal particulates were not found during the oil change and inspection required by paragraph (h)(1)(i) or (ii) of this AD and with a serial number listed in Table 3 of Lycoming MSB 667A that have 150 hours total TIS or less since installation of the affected pins",
+       "source": "llm"
+      }
+     }
+    ]
+   },
+   "verification": [
+    {
+     "path": "adNumber",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "effectiveDate",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].make",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].models",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].conditionsNote",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].description",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].initial",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].condition",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[1].description",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[1].initial",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[1].condition",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[2].description",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[2].initial",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[2].condition",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[3].description",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[3].initial",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[3].condition",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[4].description",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[4].initial",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[4].condition",
+     "state": "verified",
+     "reason": null
+    }
+   ],
+   "error": null,
+   "usage": {
+    "inputTokens": 10050,
+    "outputTokens": 4865
+   },
+   "ms": 28321,
+   "attempts": 1
+  },
+  "2026-22785": {
+   "status": "needs_review",
+   "rule": {
+    "adNumber": {
+     "value": "2026-22-13",
+     "quote": "AD 2026-22-13",
+     "source": "llm"
+    },
+    "effectiveDate": {
+     "value": "2026-11-24",
+     "quote": "This airworthiness directive (AD) is effective November 24, 2026.",
+     "source": "llm"
+    },
+    "applicability": [
+     {
+      "componentKind": "engine",
+      "make": {
+       "value": "LYCOMING",
+       "quote": "Lycoming Engines (Lycoming)",
+       "source": "llm"
+      },
+      "models": {
+       "value": [
+        "*"
+       ],
+       "quote": "This AD applies to Lycoming Engines (Lycoming) Model engines",
+       "source": "llm"
+      },
+      "conditionsNote": {
+       "value": "Applies only to engines identified in Table 1 to paragraph (c) (by engine series and model) that have an installed piston pin P/N LW-13445 manufactured between January 7, 2021 and December 15, 2025. If the date of manufacture cannot be determined, the AD is applicable. If the current piston pins were installed prior to January 7, 2021, the AD is not applicable. Human review needed: the specific models are listed only in Table 1.",
+       "quote": "identified in table 1 to paragraph (c) of this AD with an installed piston pin having part number (P/N) LW-13445 that was manufactured between January 7, 2021 to December 15, 2025.",
+       "source": "llm"
+      }
+     }
+    ],
+    "actions": [
+     {
+      "id": "h1",
+      "description": {
+       "value": "Oil change and visual inspection of the engine oil filter, oil pressure screen, and oil suction screen for metal particulates.",
+       "quote": "perform an oil change and visual inspection of the engine oil filter, oil pressure screen, and oil suction screen for metal particulates",
+       "source": "llm"
+      },
+      "initial": {
+       "value": {
+        "thresholds": [
+         {
+          "kind": "hoursAfterEffective",
+          "hours": 5
+         }
+        ],
+        "logic": "first"
+       },
+       "quote": "within 5 hours TIS after the effective date of this AD",
+       "source": "llm"
+      },
+      "condition": {
+       "value": "Group 1 and Group 2 engines, except Group 2 engines with greater than or equal to 150 hours TIS as of the effective date of this AD.",
+       "quote": "For Group 1 and Group 2 engines, except for Group 2 engines",
+       "source": "llm"
+      }
+     },
+     {
+      "id": "h2",
+      "description": {
+       "value": "Replace any affected piston pin with a part eligible for installation in accordance with Lycoming MSB 667A.",
+       "quote": "replace any affected piston pin with a part eligible for installation in accordance with the Required Action of Lycoming MSB 667A, dated March 12, 2026 (Lycoming MSB 667A), as applicable to engine model.",
+       "source": "llm"
+      },
+      "initial": {
+       "value": {
+        "thresholds": [
+         {
+          "kind": "beforeFurtherFlight"
+         }
+        ],
+        "logic": "first"
+       },
+       "quote": "before further flight",
+       "source": "llm"
+      },
+      "condition": {
+       "value": "Applies only if any metal particulates are found during the oil change and inspection required by paragraph (h)(1).",
+       "quote": "If any metal particulates are found during the oil change and inspection required by paragraph (h)(1) of this AD",
+       "source": "llm"
+      }
+     },
+     {
+      "id": "h3",
+      "description": {
+       "value": "Replace any affected piston pin with a part eligible for installation in accordance with Lycoming MSB 667A.",
+       "quote": "replace any affected piston pin with a part eligible for installation in accordance with the Required Action of Lycoming MSB 667A, as applicable to engine model.",
+       "source": "llm"
+      },
+      "initial": {
+       "value": {
+        "thresholds": [
+         {
+          "kind": "event",
+          "event": "next maintenance event requiring the removal of a cylinder assembly with an affected piston pin"
+         },
+         {
+          "kind": "event",
+          "event": "next engine overhaul not to exceed the time between overhaul specified in Lycoming Service Instruction No. 1009BF, dated July 20, 2026"
+         }
+        ],
+        "logic": "first"
+       },
+       "quote": "at the next maintenance event requiring the removal of a cylinder assembly with an affected piston pin, or at the next engine overhaul not to exceed the time between overhaul specified in Lycoming Service Instruction No. 1009BF, dated July 20, 2026, whichever occurs first after the effective date of this AD",
+       "source": "llm"
+      },
+      "condition": {
+       "value": "Group 1 engines with an installed piston pin manufactured between January 7, 2021 and March 22, 2023, where metal particulates were not found during the oil change and inspection required by paragraph (h)(1).",
+       "quote": "For Group 1 engines with an installed piston pin with a manufacture date between January 07, 2021, to March 22, 2023, where metal particulates were not found during the oil change and inspection required by paragraph (h)(1) of this AD",
+       "source": "llm"
+      }
+     },
+     {
+      "id": "h4",
+      "description": {
+       "value": "Replace any affected piston pin with a part eligible for installation in accordance with Lycoming MSB 667A.",
+       "quote": "replace any affected piston pin with a part eligible for installation in accordance with the Required Action of Lycoming MSB 667A, as applicable to engine model.",
+       "source": "llm"
+      },
+      "initial": {
+       "value": {
+        "thresholds": [
+         {
+          "kind": "beforeFurtherFlight"
+         }
+        ],
+        "logic": "first"
+       },
+       "quote": "before further flight",
+       "source": "llm"
+      },
+      "condition": {
+       "value": "Group 2 engines with greater than or equal to 150 hours TIS as of the effective date of this AD.",
+       "quote": "For Group 2 engines with greater than or equal to 150 hours TIS as of the effective date of this AD",
+       "source": "llm"
+      }
+     },
+     {
+      "id": "h5",
+      "description": {
+       "value": "Replace any affected piston pin with a part eligible for installation in accordance with Lycoming MSB 667A.",
+       "quote": "replace any affected piston pin with a part eligible for installation in accordance with the Required Action of Lycoming MSB 667A, as applicable to engine model.",
+       "source": "llm"
+      },
+      "initial": {
+       "value": {
+        "thresholds": [
+         {
+          "kind": "hoursAfterEffective",
+          "hours": 25
+         },
+         {
+          "kind": "event",
+          "event": "before or upon reaching 150 total hours TIS since installation of the affected piston pins"
+         }
+        ],
+        "logic": "first"
+       },
+       "quote": "within 25 hours TIS after the effective date of this AD but before or upon reaching 150 total hours TIS since installation of the affected piston pins, whichever comes first",
+       "source": "llm"
+      },
+      "condition": {
+       "value": "Group 2 engines with less than 150 hours TIS as of the effective date of this AD.",
+       "quote": "For Group 2 engines with less than 150 hours TIS as of the effective date of this AD",
+       "source": "llm"
+      }
+     }
+    ]
+   },
+   "verification": [
+    {
+     "path": "adNumber",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "effectiveDate",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].make",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].models",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].conditionsNote",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].description",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].initial",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].condition",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[1].description",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[1].initial",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[1].condition",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[2].description",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[2].initial",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[2].condition",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[3].description",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[3].initial",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[3].condition",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[4].description",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[4].initial",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[4].condition",
+     "state": "verified",
+     "reason": null
+    }
+   ],
+   "error": null,
+   "usage": {
+    "inputTokens": 10217,
+    "outputTokens": 3963
+   },
+   "ms": 21539,
+   "attempts": 1
+  },
+  "E8-14312": {
+   "status": "needs_review",
+   "rule": {
+    "adNumber": {
+     "value": "2008-13-28",
+     "quote": "2008-13-28 Hartzell Propeller Inc.: Amendment 39-15591",
+     "source": "llm"
+    },
+    "effectiveDate": {
+     "value": "2008-07-17",
+     "quote": "This airworthiness directive (AD) becomes effective July 17, 2008.",
+     "source": "llm"
+    },
+    "applicability": [
+     {
+      "componentKind": "propeller",
+      "make": {
+       "value": "HARTZELL",
+       "quote": "This AD applies to Hartzell Propeller Inc.",
+       "source": "llm"
+      },
+      "models": {
+       "value": [
+        "( )HC-( )(2,3)Y(K,R)-2"
+       ],
+       "quote": "( )HC-( )(2,3)Y(K,R)-2 two- and three-bladed",
+       "source": "llm"
+      },
+      "serials": {
+       "value": {
+        "ranges": [],
+        "list": [],
+        "allSerials": false,
+        "suffixIn": [
+         ""
+        ]
+       },
+       "quote": "with hubs having a non-suffix serial \nnumber (SN)",
+       "source": "llm"
+      },
+      "conditionsNote": {
+       "value": "Left-hand rotating, aluminum hub, 'compact' series propellers with lubrication holes located on the shoulder of the hub blade socket. Installed on Lycoming LIO-360 series and LO-360 series engines, on Piper Seneca PA-34-200, Piper Seminole PA-44-180, and Hawker Beechcraft Model 76 Duchess airplanes. Parentheses in the model number indicate optional letters; the AD applies whether or not they are present.",
+       "quote": "left-hand \nrotating ( )HC-( )(2,3)Y(K,R)-2 two- and three-bladed, aluminum hub, \n``compact'' series propellers, with hubs having a non-suffix serial \nnumber (SN), and lubrication holes located on the shoulder of the \nhub blade socket.",
+       "source": "llm"
+      }
+     }
+    ],
+    "actions": [
+     {
+      "id": "g",
+      "description": {
+       "value": "Initial eddy current inspection (ECI) of the area around the lubrication holes of the hub blade sockets; remove hub from service before further flight if cracks are found, otherwise mark the propeller.",
+       "quote": "perform an \ninitial ECI of the area around the lubrication holes of the hub \nblade sockets.",
+       "source": "llm"
+      },
+      "initial": {
+       "value": {
+        "thresholds": [
+         {
+          "kind": "hoursAfterEffective",
+          "hours": 50
+         },
+         {
+          "kind": "monthsAfterEffective",
+          "months": 12
+         }
+        ],
+        "logic": "first"
+       },
+       "quote": "Within 50 hours time-in-service (TIS) or 12 months after the \neffective date of this AD, whichever occurs first",
+       "source": "llm"
+      },
+      "repeat": {
+       "value": {
+        "hours": 50,
+        "months": 12,
+        "logic": "first"
+       },
+       "quote": "At repetitive intervals not to exceed 50 hours TIS or 12 \nmonths from the previous ECI, whichever occurs first",
+       "source": "llm"
+      },
+      "terminatingActionNote": {
+       "value": "Optional: replace the non-suffix SN propeller hub with a hub identified by an 'A' or 'B' suffix letter in the hub SN.",
+       "quote": "As optional terminating action to the repetitive ECIs \nrequired by this AD, replace the non-suffix SN propeller hub with a \npropeller hub identified by an ``A'' or ``B'' suffix letter in the \npropeller hub SN.",
+       "source": "llm"
+      }
+     }
+    ]
+   },
+   "verification": [
+    {
+     "path": "adNumber",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "effectiveDate",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].make",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].models",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].serials",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].conditionsNote",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].description",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].initial",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].repeat",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].terminatingActionNote",
+     "state": "verified",
+     "reason": null
+    }
+   ],
+   "error": null,
+   "usage": {
+    "inputTokens": 8862,
+    "outputTokens": 1124
+   },
+   "ms": 5898,
+   "attempts": 1
+  },
+  "E9-25290": {
+   "status": "needs_review",
+   "rule": {
+    "adNumber": {
+     "value": "2009-22-03",
+     "quote": "2009-22-03 Hartzell Propeller Inc.: Amendment 39-16054",
+     "source": "llm"
+    },
+    "effectiveDate": {
+     "value": "2009-11-12",
+     "quote": "This airworthiness directive (AD) becomes effective November \n12, 2009.",
+     "source": "llm"
+    },
+    "applicability": [
+     {
+      "componentKind": "propeller",
+      "make": {
+       "value": "HARTZELL",
+       "quote": "This AD applies to Hartzell Propeller Inc. ()HC-()2Y(K,R)-() \nseries propellers",
+       "source": "llm"
+      },
+      "models": {
+       "value": [
+        "()HC-()2Y(K,R)-()"
+       ],
+       "quote": "()HC-()2Y(K,R)-() \nseries propellers",
+       "source": "llm"
+      },
+      "serials": {
+       "value": {
+        "ranges": [],
+        "list": [],
+        "allSerials": false,
+        "suffixIn": [
+         "",
+         "E"
+        ]
+       },
+       "quote": "non-suffix serial number (SN) propeller hubs and propeller hubs \nsuffix SN letter ``E''",
+       "source": "llm"
+      },
+      "conditionsNote": {
+       "value": "Applies to propellers installed on Lycoming O-, IO-, LO-, LIO-, TO-, LTO-, AIO-, AEIO-, and TIO-360 series reciprocating engines (see table of engine/aircraft installations). Propellers on aerobatic aircraft, agricultural aircraft, Piper PA-32() series with Lycoming 540 series engines rated 300 hp or higher, and Britten Norman BN-2() series with Lycoming 540 series engines are not affected by this AD (covered by AD 2001-23-08). Hubs P/N D-6522-1 retired under AD 2003-01-03 must not be returned to service unless an additional airworthiness determination is made and recorded.",
+       "quote": "installed on Lycoming O-, IO-, LO-, LIO-, \nTO-, LTO-, AIO-, AEIO-, and TIO-360 series reciprocating engines.",
+       "source": "llm"
+      }
+     }
+    ],
+    "actions": [
+     {
+      "id": "i",
+      "description": {
+       "value": "Initial eddy current inspection of the front cylinder half of the propeller hub for cracks; remove hub from service before further flight if cracks are found (paragraphs (j) through (l)).",
+       "quote": "perform an initial ECI of the front cylinder half of the propeller hub for cracks.",
+       "source": "llm"
+      },
+      "initial": {
+       "value": {
+        "thresholds": [
+         {
+          "kind": "hoursAfterEffective",
+          "hours": 50
+         }
+        ],
+        "logic": "first"
+       },
+       "quote": "Within 50 operating hours time-in-service (TIS) after the effective date of this AD",
+       "source": "llm"
+      },
+      "repeat": {
+       "value": {
+        "hours": 100,
+        "logic": "first"
+       },
+       "quote": "Within every 100 operating hours TIS after the last \npropeller hub ECI",
+       "source": "llm"
+      },
+      "terminatingActionNote": {
+       "value": "Optional: replace the non-suffix SN propeller hub with a hub having an \"A\" or \"B\" suffix letter in the hub SN (except a suffix \"A\" hub previously installed on an aircraft affected by Hartzell SB HC-SB-61-227).",
+       "quote": "Replace the non-suffix SN propeller hub with a propeller hub \n    identified by an ``A'' or ``B'' suffix letter in the propeller hub \n    SN; except:",
+       "source": "llm"
+      }
+     }
+    ]
+   },
+   "verification": [
+    {
+     "path": "adNumber",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "effectiveDate",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].make",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].models",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].serials",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "applicability[0].conditionsNote",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].description",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].initial",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].repeat",
+     "state": "verified",
+     "reason": null
+    },
+    {
+     "path": "actions[0].terminatingActionNote",
+     "state": "verified",
+     "reason": null
+    }
+   ],
+   "error": null,
+   "usage": {
+    "inputTokens": 11736,
+    "outputTokens": 1139
+   },
+   "ms": 6511,
+   "attempts": 1
+  }
+ }
+}

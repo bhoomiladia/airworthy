@@ -87,7 +87,7 @@ type T = { kind: string; hours?: number; months?: number; days?: number; date?: 
  * elsewhere in the AD (`adText`): long model lists live in tables, and the quote then says "listed in Table 1".
  * A model that appears nowhere in the AD is still a failure.
  */
-export function valueProblem(path: string, value: unknown, quote: string, adText = ''): string | null {
+export function valueProblem(path: string, value: unknown, quote: string, adText = '', ctx: { hasConditionsNote?: boolean } = {}): string | null {
   const field = path.replace(/^.*\./, '');
   const nums = numbersIn(quote);
   const missingNumber = (x: number, unit: string) => (nums.includes(x) ? null : `${x} ${unit} does not appear in the quote.`);
@@ -99,6 +99,16 @@ export function valueProblem(path: string, value: unknown, quote: string, adText
     return words.some((w) => normalizeText(quote).includes(w.toLowerCase())) ? null : `Make "${String(value)}" does not appear in the quote.`;
   }
   if (field === 'models') {
+    // Wildcards broaden applicability, so they need support: the quote says "all"/"series", or the entry has a
+    // conditionsNote (the engine then answers 'unknown' and a person confirms), or the quote names the model family.
+    const models = value as string[];
+    const nq = normalizeText(quote);
+    const saysAll = /\b(all|series)\b/.test(nq);
+    if (!saysAll && !ctx.hasConditionsNote) {
+      if (models.includes('*')) return 'Value says all models, but the quote does not say "all" and there is no conditions note.';
+      const unsupported = models.filter((m) => m.length > 1 && m.endsWith('*')).filter((m) => !new RegExp(`(^|[^A-Z0-9-])${m.slice(0, -1).replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}($|[^A-Z0-9-])`, 'i').test(quote));
+      if (unsupported.length) return `Wildcard model${unsupported.length > 1 ? 's' : ''} ${unsupported.join(', ')} not supported by the quote; list the exact models, or quote the "series" wording.`;
+    }
     const missing = (value as string[])
       .map((m) => m.replace(/\*$/, ''))
       .filter((m) => m !== '' && !m.includes('(')) // "all models" and Hartzell "( )" patterns are checked by a human
@@ -110,6 +120,9 @@ export function valueProblem(path: string, value: unknown, quote: string, adText
     const nq = normalizeText(quote);
     // "All serials" must be said ("all/any serial number"), or be a suffix-only filter that the quote describes.
     if (v.allSerials && !/\b(all|any) (serial|s\/n)/.test(nq) && !(v.suffixIn && /suffix/.test(nq))) return 'Value says all serial numbers, but the quote does not.';
+    if (field === 'serials' && !v.allSerials && !(v.ranges ?? []).length && !(v.list ?? []).length) {
+      return 'This serial filter matches no serial number. If the AD covers every serial (optionally only some suffixes), set allSerials to true.';
+    }
     const missing = serialsMissing(v, quote);
     return missing.length ? `Serial${missing.length > 1 ? 's' : ''} ${missing.join(', ')} not in the quote.` : null;
   }
@@ -144,7 +157,8 @@ export function groundingReport(rule: Rule, adText: string): FieldVerification[]
     if (source === 'human') return { path, state: 'human', quote, quoteSpan: span, reason: null };
     if (!quote) return { path, state: 'failed', quote, quoteSpan: null, reason: 'No quote from the AD text.' };
     if (!span) return { path, state: 'failed', quote, quoteSpan: null, reason: 'Quote not found in the AD text.' };
-    const problem = valueProblem(path, value, quote, adText);
+    const app = /^applicability\[(\d+)\]\.models$/.exec(path);
+    const problem = valueProblem(path, value, quote, adText, { hasConditionsNote: app ? Boolean(rule.applicability[Number(app[1])]?.conditionsNote) : false });
     return problem ? { path, state: 'failed', quote, quoteSpan: span, reason: problem } : { path, state: 'verified', quote, quoteSpan: span, reason: null };
   });
 }
