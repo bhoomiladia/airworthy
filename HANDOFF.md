@@ -32,7 +32,7 @@
 | `checkDispatch` | ✅ | By `aircraftId` or `registration`. `flightDate` defaults to today (UTC). |
 | `dispatchForIssue` | ✅ | Reads the issue's labels `asUser` (`aw-aircraft-N734AW`, `aw-hours-2.5`). Missing labels → `allowed: true` with a warning reason. |
 | `listRules`, `getRule`, `searchFedReg` | ✅ | `searchFedReg` sets `alreadyImported`. |
-| `importAd`, `updateRule`, `approveRule`, `rejectRule` | ❌ M3 | Return `{ ok: false, code: 'UNAVAILABLE' }`. Demo rules arrive already `approved` via `seedDemo`. |
+| `importAd`, `updateRule`, `approveRule`, `rejectRule` | ✅ deployed, ⚠️ live run pending | M3. `importAd` takes `{ frDocumentNumber }` (fetched from the Federal Register, cached by number) or `{ pastedText, title?, effectiveDate? }`, stores the AD and queues extraction; it returns at once. `updateRule` marks changed leaves `human`. `approveRule` refuses failed fields unless `overrideFailed: true`. `rejectRule` works from any state except queued/extracting. Unit-tested with a fake LLM (201 tests); first live extraction still to run. |
 | Validator, daily trigger, Jira tasks | ❌ M4 | Validator is a no-op that allows. |
 
 ## 2. How to run
@@ -136,10 +136,15 @@ await call('checkDispatch', { aircraftId: 'demo-ac-n561aw', plannedHours: 1 });
 
 Errors: `{ ok: false, code: 'NOT_FOUND' | 'VALIDATION' | 'CONFLICT' | 'UNAVAILABLE' | 'INTERNAL', error: '<human message>' }`.
 
-## 5. Polling and async notes _(pending — M3)_
+## 5. Polling and async notes
+- `importAd` returns `{ adId, ruleId }` immediately with the rule `queued`. The `extract-queue` consumer moves it to `extracting`, then to `needs_review`, `approved` (only when `autoApproveVerified` is on and every field verified with no conditions) or `failed`. Poll `getRule({ id: ruleId })` every 2 s; stop on any status other than `queued`/`extracting`.
+- Expected time: one LLM call on the AD's regulatory text (2–13k characters) plus two worked examples. Live timings will be added after the first extraction on the dev site.
+- **LLM quota:** Forge caps apps that are not paid Marketplace apps at **$1.00 of LLM usage per hour** per site. On a quota or rate-limit error the rule goes back to `queued`, with `error` saying when the next try is ("LLM usage limit reached; retrying in 15 minutes (attempt 2 of 8)"). Show that message instead of a spinner.
+- `failed` (the LLM call itself failed) and `needs_review` with `rule: null` (output not JSON or not matching the schema; `error` says why): the person enters the rule by hand with `updateRule`. Every leaf they enter is `human`.
+- Re-importing an AD that is already imported returns its existing rule. If that rule was rejected, a new extraction is queued.
 
 ## 6. Capability flags
-`getCapabilities` → `{ llmAvailable, fedRegReachable, validatorInstalled, demoSeeded, complianceProjectKey }`. Hide "Import from Federal Register" when `fedRegReachable` is false; show paste-text import instead (M3). Every core feature works with `llmAvailable: false`: rules can be entered by hand. `demoSeeded` → show "Reset demo" in settings.
+`getCapabilities` → `{ llmAvailable, fedRegReachable, validatorInstalled, demoSeeded, complianceProjectKey }`. Hide "Import from Federal Register" when `fedRegReachable` is false; show paste-text import instead. Every core feature works with `llmAvailable: false`: rules can be entered by hand. `demoSeeded` → show "Reset demo" in settings.
 
 ## 7. Demo walkthrough data
 
