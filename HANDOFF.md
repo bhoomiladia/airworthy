@@ -17,10 +17,10 @@ Privacy policy: [PRIVACY.md](PRIVACY.md).
 **Verified**
 - **Real Jira** (dev site, AWD workflow with the validator): AWD-8 (N734AW, 7 h) was blocked with the expected reason, AWD-9 (N734AW, 5 h) dispatched, and an N561AW booking was blocked by the records gap.
 - **Live on the dev site:** compliance tasks (created once, idempotent on a second run), the daily trigger, Federal Register import plus LLM extraction (AD 2013-21-02: 10/10 verified; AD 2009-10-09: 12 verified, 3 failed), and acknowledged coverage warnings on the demo AD.
-- **Tests:** 261 tests in 28 files. Engine coverage 98.97 % statements, 95.46 % branches, 100 % functions and lines. Includes empty-site tests.
+- **Tests:** 262 passing in 28 files (1 placeholder skipped), including the fixture tests for the verified demo AD. Engine coverage 98.97 % statements, 95.46 % branches, 100 % functions and lines. Includes empty-site tests.
 
 **Known limitations** (none block the demo)
-- **EVAL is against draft targets.** All 13 fixture targets have `verifiedBy: null`; fixture-based engine tests run only for verified targets, so they are skipped. Prompt improvements found by the eval are not applied (§8).
+- **EVAL targets: 1 of 13 targets verified (the demo AD); the rest are drafts.** 2010-3113 was verified by the team on 2026-12-21; its fixture tests (DSL parse, every quote grounded) now run and pass. The other 12 targets have `verifiedBy: null`, so their fixture tests are skipped. Prompt improvements found by the eval are not applied (§8).
 - **Workflow validator:** Forge preview module, added only in the **new workflow editor**. A labelled booking that Airworthy cannot check is blocked ("could not check" / "could not read the labels"). No `aw-hours-` label → checked for 0 h, so only overdue items and records gaps block. Forge cannot report whether an admin attached the validator.
 - **Compliance tasks:** one issue per (part, rule, action), ever. The aircraft label is not updated when the part moves, and the task is not closed when compliance is recorded. Claims survive `resetDemo`. The app must be able to create issues in the chosen project.
 - **Daily trigger:** at most 5 imports a run (Forge LLM's $1/hour quota for non-paid apps). It imports only ADs whose title names a fleet make; the first run looks back 14 days.
@@ -65,7 +65,7 @@ Privacy policy: [PRIVACY.md](PRIVACY.md).
 | Federal Register API reachable | ✅ | Verified from Forge on the dev site: 200 in ~220 ms. |
 | Forge LLM call | ✅ | `claude-sonnet-5-5` on the dev site: ~1 s for a short prompt. |
 | Deploy + install on dev site | ✅ | `one-atlas-e4o9r.atlassian.net`. App: Apps → Airworthy. |
-| AD fixtures | ✅ 13 | 12 + the demo AD (FR 2010-3113). **Target rules are drafts until a team member sets `verifiedBy`.** |
+| AD fixtures | ✅ 13 | 12 + the demo AD (FR 2010-3113). **1 of 13 verified (2010-3113); the rest are drafts until a team member sets `verifiedBy`.** |
 | DSL | ✅ frozen | `DSL_VERSION = '1.0.0'`. |
 | Engine (`packages/engine`) | ✅ | 128 tests in the repo (engine, Federal Register filter, labels, demo data). Engine coverage: 99.0% statements, 95.5% branches, 100% functions and lines. |
 | Forge SQL schema + repository | ✅ | `src/db/`. 10 tables, migrations run on first call. Demo rows carry `is_demo = 1`. |
@@ -226,7 +226,7 @@ Errors: `{ ok: false, code: 'NOT_FOUND' | 'VALIDATION' | 'CONFLICT' | 'UNAVAILAB
 
 ## 7. Demo walkthrough data
 
-**Demo AD: AD 2010-04-05 (FR 2010-3113)**, McCauley 1A103/TCM series propellers (fitted to Cessna 152). **Team: verify this target first** (`packages/engine/test/fixtures/targets/2010-3113.json` against `raw/2010-3113.txt`). Why this AD:
+**Demo AD: AD 2010-04-05 (FR 2010-3113)**, McCauley 1A103/TCM series propellers (fitted to Cessna 152). **Verified by the team on 2026-12-21** (`packages/engine/test/fixtures/targets/2010-3113.json` against `raw/2010-3113.txt`). Why this AD:
 - applicability is model-only and **all serial numbers**, with no part-number or service-bulletin dependency, so the engine confirms it (`match: yes`) and the obligation is never `unknown`;
 - repeat inspection **every 750 hours TIS** (paragraph (n)); initial = later of 1,500 h TSN or 50 h after the effective date;
 - open simplification to confirm: the (g) branch (props previously inspected under ASB 221C/221D) is not modelled; record that inspection as a compliance record.
@@ -269,7 +269,7 @@ Reset any time with **Reset demo** (deletes only `is_demo` rows), then **Seed de
 - **Fresh AD for the video: done.** AD 2009-10-09 (12 verified, 3 failed) and AD 2013-21-02 (all verified), see §7.
 - **Forge LLM response shape:** `choices[0].message.content` came back as an **array** of `{ type: 'text', text }` parts, not a string. The LLM client must accept both.
 - **Custom UI build gotchas (fixed):** each UI needs its own `tsconfig.json` with `"jsx": "react-jsx"`. Without it, the root tsconfig gives the classic JSX runtime and the page fails with "React is not defined". Vite builds a single bundle with no `crossorigin` attribute (see `static/*/vite.config.ts`). Frontend agent: keep both.
-- Target rules in `test/fixtures/targets/` need team verification. **Fixture tests run only for targets with `verifiedBy` set**; today all 13 are skipped. To verify one, check it against `raw/<doc>.txt`, set `"verifiedBy": "<name>"`, and optionally add `"cases": [{ "component": {kind, make, model, serial}, "expected": "yes"|"no"|"unknown" }]`.
+- Target rules in `test/fixtures/targets/` need team verification. **Fixture tests run only for targets with `verifiedBy` set**; today 2010-3113 runs and the other 12 are skipped. To verify one, check it against `raw/<doc>.txt`, set `"verifiedBy": "<name>"`, and optionally add `"cases": [{ "component": {kind, make, model, serial}, "expected": "yes"|"no"|"unknown" }]`.
 - If a component is created on the same day as its first install with flights logged that day, those flights count once in `totalHours` (the baseline). The resolver should create the install event with the same hours.
 - **Federal Register search filtering** (`src/fedreg/filter.ts`, per team request). `conditions[term]` is noisy (on the dev site, 2 of the 3 Hartzell results weren't ADs). The client drops:
   - titles that don't start with "Airworthiness Directives" (`not_ad`),

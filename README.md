@@ -115,14 +115,14 @@ The only outside request is a read-only search of the public Federal Register: a
 
 ## Tests and evaluation
 
-- **261 tests** (28 files, `npm test`). Engine coverage (`packages/engine/src`): **98.97 % statements, 95.46 % branches, 100 % functions, 100 % lines**.
+- **262 passing tests** (28 files, `npm test`; 1 placeholder skipped). Engine coverage (`packages/engine/src`): **98.97 % statements, 95.46 % branches, 100 % functions, 100 % lines**.
 - **Extraction eval** ([EVAL.md](EVAL.md)): 13 real FAA ADs run through the live Forge LLM pipeline.
   - 13/13 outputs were valid rules.
   - 160/165 fields (97 %) passed the quote verifier.
   - 129/162 scored fields (80 %) match the target rules.
   - 4/13 rules had at least one failed field and went to a human.
   - Mean extraction time: 13.8 s.
-  - **These accuracy figures are against draft target rules** that the team has not yet verified against the AD text. A "difference" can be an extraction error or a target error.
+  - **Targets: 1 of 13 targets verified (the demo AD); the rest are drafts.** For a draft target, a "difference" can be an extraction error or a target error.
 - **Real Jira check** (dev site): the 7 h booking was blocked with the expected reason, the 5 h booking dispatched, and an N561AW booking was blocked by its records gap.
 
 ## Disclaimer

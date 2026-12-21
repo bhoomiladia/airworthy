@@ -51,13 +51,13 @@ Small charter operators, flight schools and maintenance shops already running bo
 
 | By code | By a human |
 |---|---|
-| Every deadline, hour count, forecast and dispatch verdict (the engine; 261 tests in the repo, engine coverage 98.97 % statements / 95.46 % branches / 100 % functions and lines) | Approving each AD rule before it affects the fleet |
+| Every deadline, hour count, forecast and dispatch verdict (the engine; 262 passing tests in the repo, engine coverage 98.97 % statements / 95.46 % branches / 100 % functions and lines) | Approving each AD rule before it affects the fleet |
 | Each rule field's quote exists in the AD and matches its value (quote verifier) | Fixing or overriding fields the verifier fails |
 | Values in the AD that no field uses are flagged (coverage check) | Deciding whether a flagged value is an omission or acknowledging it with a note |
 | Rule shape (strict schema), and serial filters that would match nothing | Applicability the engine can't check (conditions notes, "may apply" matches) |
 | No duplicate Jira tasks; the validator never guesses between conflicting labels | Recording completed inspections as compliance records |
 
-**Extraction eval** (13 real FAA ADs, live Forge LLM): 13/13 valid rules; 160/165 fields (97 %) passed the quote verifier; 129/162 scored fields (80 %) match the target rules, which are **drafts not yet verified against the AD text**; 4/13 rules had a failed field and went to a human; 13.8 s mean extraction time. This is why every extracted rule goes to human review by default.
+**Extraction eval** (13 real FAA ADs, live Forge LLM): 13/13 valid rules; 160/165 fields (97 %) passed the quote verifier; 129/162 scored fields (80 %) match the target rules (**1 of 13 targets verified (the demo AD); the rest are drafts**); 4/13 rules had a failed field and went to a human; 13.8 s mean extraction time. This is why every extracted rule goes to human review by default.
 
 **Real Jira check:** on a test site, a 7 h booking for N734AW was blocked with the expected reason, a 5 h booking dispatched, and a booking for N561AW was blocked by its records gap.
 
@@ -70,7 +70,7 @@ Small charter operators, flight schools and maintenance shops already running bo
 
 ## What's next
 
-- Verify the fixture target rules with a certificated mechanic, and re-run the eval against verified targets.
+- Verify the remaining 12 fixture target rules with a certificated mechanic, and re-run the eval against verified targets.
 - Prompt improvements found in the eval (whole-sentence quotes for dates, suffix-only serial filters, exact model lists).
 - Coverage for dates, single serials and serial tables.
 - Updating a task's aircraft label when its part moves, and closing tasks when compliance is recorded.
