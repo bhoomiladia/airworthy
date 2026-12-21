@@ -1,0 +1,69 @@
+# Airworthy — Forge manifest.
+# Deviations from BACKEND.md §5 draft (verified against developer.atlassian.com, 2026-12-20) are listed in HANDOFF.md.
+modules:
+  jira:globalPage:
+    - key: airworthy-global
+      resource: main
+      resolver:
+        function: resolver
+      title: Airworthy
+      icon: resource:main;icon.svg
+  jira:issuePanel:
+    - key: airworthy-dispatch-panel
+      resource: panel
+      resolver:
+        function: resolver
+      title: Airworthy dispatch check
+      icon: resource:panel;icon.svg
+  jira:workflowValidator:
+    - key: airworthy-dispatch-validator
+      name: Airworthy — aircraft must be airworthy
+      description: Blocks the transition if the linked aircraft has overdue or
+        expiring AD obligations.
+      function: validator
+      projectTypes:
+        - company-managed
+        - team-managed
+  scheduledTrigger:
+    - key: airworthy-daily
+      function: daily
+      interval: day
+  consumer:
+    - key: extract-consumer
+      queue: extract-queue
+      function: extractConsumer
+  sql:
+    - key: main
+      engine: mysql
+  llm:
+    - key: airworthy-llm
+      model:
+        - claude
+  function:
+    - key: resolver
+      handler: index.resolver
+    - key: validator
+      handler: index.validator
+    - key: daily
+      handler: index.daily
+      timeoutSeconds: 900
+    - key: extractConsumer
+      handler: index.extractConsumer
+      timeoutSeconds: 600
+resources:
+  - key: main
+    path: static/app/dist
+  - key: panel
+    path: static/panel/dist
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+  external:
+    fetch:
+      backend:
+        - address: www.federalregister.gov
+app:
+  runtime:
+    name: nodejs22.x
+  id: ari:cloud:ecosystem::app/200c4c35-0374-4fe8-b96b-f6c44d693afb
