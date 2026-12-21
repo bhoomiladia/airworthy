@@ -2,7 +2,7 @@
   "frDocumentNumber": "2010-3113",
   "notes": "DEMO AD. Applicability confirmable by model alone (all serial numbers). Initial: later of 1,500 h TSN or 50 h after the effective date, which covers (f)(1) and (f)(2). Repeat every 750 h (n). Simplification for the team to confirm: the (g) branch for props previously inspected under ASB 221C/221D is not modelled separately. Record that inspection as a compliance record instead. Supersedes AD 2003-12-05.",
   "author": "draft by backend agent from the AD text",
-  "verifiedBy": null,
+  "verifiedBy": "Bhoomi Ladia, checked field by field against raw/2010-3113.txt on 2026-12-21 (with Claude)",
   "rule": {
     "adNumber": {
       "value": "2010-04-05",
