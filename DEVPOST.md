@@ -37,7 +37,7 @@ A Forge app on Jira: a Custom UI global page, an issue panel, a workflow validat
 
 ## Accomplishments that we're proud of
 - Jira itself refuses to dispatch an aircraft that would exceed an AD limit — tested end to end on a clean site installed from the distribution link.
-- 262 passing automated tests; engine coverage ~99% of statements.
+- 267 passing automated tests; engine coverage ~99% of statements.
 - Extraction eval on 13 real FAA ADs with the live Forge LLM: 13/13 valid rules, 97% of fields grounded by the quote verifier, 80% of scored fields match our target rules. 1 of 13 targets verified (the demo AD); the rest are drafts.
 - Every extracted rule is traceable to the exact sentence of the AD it came from.
 

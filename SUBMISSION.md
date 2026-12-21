@@ -2,7 +2,7 @@
 
 **Category:** Apps for Specialized Industries
 
-**Release:** tag `v1.0.1-submission`; production app version 3.1.0, deployed from commit `45907e4`. Logo: `assets/logo/` (SVG master, 128 and 256 px PNGs).
+**Release:** tag `v1.0.2-submission`; production app version 3.2.0, deployed from commit `8433094` (hours-label fix: `aw-hours-7h` is read as 7 h; an unreadable `aw-hours-` label blocks). Logo: `assets/logo/` (SVG master, 128 and 256 px PNGs).
 
 ## Installation link
 
@@ -51,7 +51,7 @@ Small charter operators, flight schools and maintenance shops already running bo
 
 | By code | By a human |
 |---|---|
-| Every deadline, hour count, forecast and dispatch verdict (the engine; 262 passing tests in the repo, engine coverage 98.97 % statements / 95.46 % branches / 100 % functions and lines) | Approving each AD rule before it affects the fleet |
+| Every deadline, hour count, forecast and dispatch verdict (the engine; 267 passing tests in the repo, engine coverage 98.97 % statements / 95.46 % branches / 100 % functions and lines) | Approving each AD rule before it affects the fleet |
 | Each rule field's quote exists in the AD and matches its value (quote verifier) | Fixing or overriding fields the verifier fails |
 | Values in the AD that no field uses are flagged (coverage check) | Deciding whether a flagged value is an omission or acknowledging it with a note |
 | Rule shape (strict schema), and serial filters that would match nothing | Applicability the engine can't check (conditions notes, "may apply" matches) |

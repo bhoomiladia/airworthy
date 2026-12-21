@@ -8,7 +8,7 @@ A Jira workflow validator refuses to dispatch a booking when the aircraft has an
 
 Built on Atlassian Forge for Jira Cloud (Codegeist 2026, Apps for Specialized Industries).
 
-**Release:** tag `v1.0.1-submission`. Production runs app version **3.1.0**, deployed from commit `45907e4` (the new logo; the tag adds only these docs). The fresh-site test passed on 3.0.0 (`v1.0-submission`); 3.1.0 changes only the logo. Jira scopes: `read:jira-work`, `write:jira-work`. Privacy policy: [PRIVACY.md](PRIVACY.md).
+**Release:** tag `v1.0.2-submission`. Production runs app version **3.2.0**, deployed from commit `8433094` (the tag adds only these docs). 3.2.0 fixes hours labels: `aw-hours-7h` is read as 7 h, and an unreadable `aw-hours-` label blocks. The fresh-site test passed on 3.0.0 (`v1.0-submission`); 3.1.0 added the logo. Jira scopes: `read:jira-work`, `write:jira-work`. Privacy policy: [PRIVACY.md](PRIVACY.md).
 
 ## Features
 
@@ -62,6 +62,7 @@ To start the demo over: **Setup → Demo fleet → Reset demo → Confirm reset*
 ### Troubleshooting
 - **The Airworthy validator is not in the rule list:** you are in the old workflow editor. Switch to the new editor (step 3.2).
 - **The 7 h booking dispatches:** the swap (step 5.1) was not done. N734AW's original propeller has plenty of time left. Check that N734AW now carries propeller 776120.
+- **"couldn't read planned hours from label 'aw-hours-…': use e.g. aw-hours-7"**: write the hours as a number, optionally with a trailing `h` (`aw-hours-7`, `aw-hours-6.5`, `aw-hours-7h`). Any other `aw-hours-` label blocks the booking rather than being ignored.
 - **"Booking has several aircraft labels (…): keep one."** (or "several planned-hours labels"): the issue has two different `aw-aircraft-` or `aw-hours-` labels. Airworthy never guesses which one you meant. Remove one and transition again.
 - **"Airworthy could not read the labels of AWD-n":** the app cannot browse issues in that space. Check that the app has access to AWD.
 - **No tasks created, "No compliance project is set":** pick and save a project in Setup first.
@@ -84,7 +85,7 @@ Federal Register API ──► AD text ──► Forge LLM ──► typed rule 
 - **Extraction** (`src/extract`): the AD's regulatory sections go to Forge LLM with the rule schema and two worked examples. Malformed output gets one repair attempt. Extraction runs on a Forge queue, because resolvers have short timeouts.
 - **Verifier** (`src/extract/verify.ts`): each quote must occur in the AD (normalized whitespace, quotes, dashes, case), and the field's value must be consistent with it.
 - **Coverage check** (`src/extract/coverage.ts`): the reverse direction. Values in the AD's applicability and compliance paragraphs that no field uses become review warnings.
-- **Validator** (`src/jira/validator.ts`): reads `aw-aircraft-<REG>` / `aw-hours-<N>` labels (from the transition screen, or the stored issue) and runs the same dispatch check.
+- **Validator** (`src/jira/validator.ts`): reads `aw-aircraft-<REG>` / `aw-hours-<N>` labels (`<N>` may end in `h`; an unreadable hours label blocks) (from the transition screen, or the stored issue) and runs the same dispatch check.
 - **Data** (`src/db`): Forge SQL. Demo rows are flagged, so a reset removes only demo data.
 
 ## Forge modules used
@@ -115,7 +116,7 @@ The only outside request is a read-only search of the public Federal Register: a
 
 ## Tests and evaluation
 
-- **262 passing tests** (28 files, `npm test`; 1 placeholder skipped). Engine coverage (`packages/engine/src`): **98.97 % statements, 95.46 % branches, 100 % functions, 100 % lines**.
+- **267 passing tests** (28 files, `npm test`; 1 placeholder skipped). Engine coverage (`packages/engine/src`): **98.97 % statements, 95.46 % branches, 100 % functions, 100 % lines**.
 - **Extraction eval** ([EVAL.md](EVAL.md)): 13 real FAA ADs run through the live Forge LLM pipeline.
   - 13/13 outputs were valid rules.
   - 160/165 fields (97 %) passed the quote verifier.
