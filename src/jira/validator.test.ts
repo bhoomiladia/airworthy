@@ -31,6 +31,24 @@ describe('workflow validator', () => {
     expect(r.errorMessage).toMatch(/^Airworthy: N734AW is not airworthy for a 7 h flight\. Propeller 776120: AD 2010-04-05 \(n\) interval would be exceeded by 1\.0 h on this flight\./);
   });
 
+  it('reads aw-hours-7h as 7 h: blocked (the fresh-site AWD-5 case)', async () => {
+    const r = await validateTransition({ issue: { key: 'AWD-5' } }, deps(['aw-aircraft-N734AW', 'aw-hours-7h']));
+    expect(r.result).toBe(false);
+    expect(r.errorMessage).toMatch(/^Airworthy: N734AW is not airworthy for a 7 h flight\. Propeller 776120: AD 2010-04-05 \(n\) interval would be exceeded by 1\.0 h/);
+    expect(await validateTransition({ issue: { key: 'AWD-5' } }, deps(['aw-aircraft-N734AW', 'aw-hours-5h']))).toEqual({ result: true });
+  });
+
+  it('an unreadable aw-hours- label blocks before any check, never runs as 0 h', async () => {
+    const d = deps(['aw-aircraft-N734AW', 'aw-hours-7hrs']);
+    const noCheck = { ...d, verdict: async () => { throw new Error('must not be called'); } };
+    expect(await validateTransition({ issue: { key: 'AWD-5' } }, noCheck)).toEqual({
+      result: false, errorMessage: "Airworthy: couldn't read planned hours from label 'aw-hours-7hrs': use e.g. aw-hours-7",
+    });
+    expect((await validateTransition({ issue: { key: 'AWD-5' }, modifiedFields: { labels: ['aw-aircraft-N734AW', 'aw-hours-seven'] } }, noCheck)).errorMessage).toBe(
+      "Airworthy: couldn't read planned hours from label 'aw-hours-seven': use e.g. aw-hours-7",
+    );
+  });
+
   it('passes the same aircraft for 5 h', async () => {
     expect(await validateTransition({ issue: { key: 'FLT-1' } }, deps(['aw-aircraft-N734AW', 'aw-hours-5']))).toEqual({ result: true });
   });

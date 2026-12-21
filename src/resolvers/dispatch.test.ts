@@ -18,4 +18,12 @@ describe('issue panel (dispatchForLabels): conflicting labels', () => {
     expect(v.allowed).toBe(false);
     expect(v.reasons[0]!.message).toBe('Booking has several planned-hours labels (5 h, 7 h): keep one.');
   });
+
+  it('unreadable hours label → blocked with the same message as the validator', async () => {
+    const { dispatchForLabels } = await import('./dispatch');
+    const v = await dispatchForLabels(['aw-aircraft-N734AW', 'aw-hours-7hrs']);
+    expect(v).toMatchObject({ allowed: false, blockedAtAnyHours: true, aircraftRegistration: null, plannedHours: null });
+    expect(v.reasons).toHaveLength(1);
+    expect(v.reasons[0]).toMatchObject({ severity: 'block', message: "couldn't read planned hours from label 'aw-hours-7hrs': use e.g. aw-hours-7" });
+  });
 });

@@ -7,8 +7,25 @@ describe('booking labels', () => {
     expect(parseBookingLabels(['aw-hours-7'])).toMatchObject({ registration: null, plannedHours: 7, conflict: null });
   });
 
-  it('ignores malformed labels', () => {
-    expect(parseBookingLabels(['aw-hours-abc', 'aw-hours-1.5.2', 'aw-aircraft-', 'aw-aircraft-N1AW'])).toMatchObject({ registration: 'N1AW', plannedHours: null, conflict: null });
+  it('accepts a trailing h on the hours (aw-hours-7h, aw-hours-6.5H)', () => {
+    expect(parseBookingLabels(['aw-aircraft-N734AW', 'aw-hours-7h'])).toMatchObject({ registration: 'N734AW', plannedHours: 7, conflict: null });
+    expect(parseBookingLabels(['AW-HOURS-6.5H'])).toMatchObject({ plannedHours: 6.5, conflict: null });
+    // Same value with and without the h is not a conflict.
+    expect(parseBookingLabels(['aw-hours-7h', 'aw-hours-7'])).toMatchObject({ plannedHours: 7, conflict: null });
+  });
+
+  it('an unreadable aw-hours- label is reported, never ignored', () => {
+    for (const bad of ['aw-hours-abc', 'aw-hours-1.5.2', 'aw-hours-', 'aw-hours-7hrs', 'aw-hours-7-h', 'aw-hours-.5', 'aw-hours-h']) {
+      expect(parseBookingLabels(['aw-aircraft-N734AW', bad]).conflict).toBe(`couldn't read planned hours from label '${bad}': use e.g. aw-hours-7`);
+    }
+    // Reported even next to a readable one, and listed before the other problems.
+    expect(parseBookingLabels(['aw-hours-5', 'aw-hours-seven', 'aw-aircraft-N1AW', 'aw-aircraft-N2AW']).conflict).toBe(
+      "couldn't read planned hours from label 'aw-hours-seven': use e.g. aw-hours-7 Booking has several aircraft labels (N1AW, N2AW): keep one.",
+    );
+  });
+
+  it('ignores malformed aircraft labels and unrelated labels', () => {
+    expect(parseBookingLabels(['aw-aircraft-', 'aw-aircraft-N1AW', 'aw-hoursx-7', 'hours-7'])).toMatchObject({ registration: 'N1AW', plannedHours: null, conflict: null });
     expect(parseBookingLabels([])).toEqual({ registration: null, plannedHours: null, registrations: [], hours: [], conflict: null });
   });
 

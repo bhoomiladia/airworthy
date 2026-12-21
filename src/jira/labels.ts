@@ -1,6 +1,8 @@
 /**
  * Booking label conventions: `aw-aircraft-<REG>` links an issue to an aircraft, `aw-hours-<N>` gives the
- * planned flight hours (decimals allowed: `aw-hours-6.5`). Matching is case-insensitive; malformed labels are ignored.
+ * planned flight hours (decimals and a trailing `h` allowed: `aw-hours-6.5`, `aw-hours-7h`). Matching is case-insensitive.
+ * Any other `aw-hours-` label is unreadable: it is reported in `conflict`, so the booking is blocked rather than
+ * checked as if no hours were planned.
  *
  * A booking must carry at most one aircraft and one hours value. If it has several different ones, `conflict` says so
  * and `registration` / `plannedHours` are null: Airworthy never guesses which aircraft or duration was meant, and the
@@ -14,21 +16,28 @@ export type BookingLabels = {
   /** Every distinct aircraft / hours value found, in label order. */
   registrations: string[];
   hours: number[];
-  /** "Booking has several aircraft labels (N734AW, N561AW): keep one." (and/or the hours equivalent), else null. */
+  /**
+   * Why the labels can't be used, else null: "Booking has several aircraft labels (N734AW, N561AW): keep one.", the hours
+   * equivalent, and/or "couldn't read planned hours from label 'aw-hours-x': use e.g. aw-hours-7".
+   */
   conflict: string | null;
 };
 
 export function parseBookingLabels(labels: string[]): BookingLabels {
   const registrations: string[] = [];
   const hours: number[] = [];
+  const unreadable: string[] = [];
   for (const raw of labels) {
     const l = raw.trim();
     const ac = /^aw-aircraft-([a-z0-9-]+)$/i.exec(l);
     if (ac && !registrations.includes(ac[1]!.toUpperCase())) registrations.push(ac[1]!.toUpperCase());
-    const hrs = /^aw-hours-(\d+(?:\.\d+)?)$/i.exec(l);
-    if (hrs && !hours.includes(Number(hrs[1]))) hours.push(Number(hrs[1]));
+    if (/^aw-hours-/i.test(l)) {
+      const hrs = /^aw-hours-(\d+(?:\.\d+)?)h?$/i.exec(l);
+      if (!hrs) unreadable.push(l);
+      else if (!hours.includes(Number(hrs[1]))) hours.push(Number(hrs[1]));
+    }
   }
-  const problems: string[] = [];
+  const problems: string[] = unreadable.map((l) => `couldn't read planned hours from label '${l}': use e.g. aw-hours-7`);
   if (registrations.length > 1) problems.push(`Booking has several aircraft labels (${registrations.join(', ')}): keep one.`);
   if (hours.length > 1) problems.push(`Booking has several planned-hours labels (${hours.map((h) => `${h} h`).join(', ')}): keep one.`);
   return {
