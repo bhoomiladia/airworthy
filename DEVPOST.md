@@ -5,11 +5,13 @@
 **Elevator pitch (≤200 chars):** FAA airworthiness directives tracked on the parts they apply to, so obligations move when parts move — and a Jira workflow that refuses to dispatch an aircraft that isn't airworthy.
 
 **Category:** Apps for Specialized Industries
-**Bonus prizes:** none (leave unticked unless a Marketplace listing ticket exists)
+**Bonus prize:** Best Marketplace published app
+**Marketplace review ticket:** https://ecosystem.atlassian.net/browse/ECOHELP-200962
 
 **Installation link:** see SUBMISSION.md → "Installation link" (Production · Jira)
 **Video:** <YouTube link>
 **Code:** https://github.com/bhoomiladia/airworthy
+**Forge app ID:** 200c4c35-0374-4fe8-b96b-f6c44d693afb
 
 **Built with:** atlassian-forge, jira, forge-sql, forge-llm, typescript, react, node.js, vitest, zod, federal-register-api
 

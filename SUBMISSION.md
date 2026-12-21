@@ -4,6 +4,20 @@
 
 **Release:** tag `v1.0.2-submission`; production app version 3.2.0, deployed from commit `8433094` (hours-label fix: `aw-hours-7h` is read as 7 h; an unreadable `aw-hours-` label blocks). Logo: `assets/logo/` (SVG master, 128 and 256 px PNGs).
 
+## Links
+
+| What | Link |
+|---|---|
+| Install (Production, Jira) | see "Installation link" below |
+| Source code | https://github.com/bhoomiladia/airworthy |
+| Demo video | <YouTube link> |
+| Marketplace review ticket | https://ecosystem.atlassian.net/browse/ECOHELP-200962 |
+| Marketplace app (public once approved) | https://marketplace.atlassian.com/apps/2375896443 |
+| Forge app ID | `200c4c35-0374-4fe8-b96b-f6c44d693afb` |
+| Privacy policy | [PRIVACY.md](PRIVACY.md) |
+| Judge setup guide | [README.md](README.md#judge-setup-guide) |
+| Issues and support | https://github.com/bhoomiladia/airworthy/issues |
+
 ## Installation link
 
 Production · Jira (distribution: sharing with anyone):
@@ -78,3 +92,10 @@ Small charter operators, flight schools and maintenance shops already running bo
 ## Disclaimer
 
 Airworthy is a hackathon project, not an FAA-approved maintenance tracking system. It does not replace the AD text, maintenance records, or a certificated mechanic's judgment. Demo aircraft and serials are fictional; the ADs are real.
+
+## Marketplace
+
+Submitted for Marketplace listing on 21 Dec 2026 (free Forge app, Jira Cloud), for the "Best Marketplace published app" bonus prize.
+
+- Review ticket: https://ecosystem.atlassian.net/browse/ECOHELP-200962
+- Listing (public once approved): https://marketplace.atlassian.com/apps/2375896443

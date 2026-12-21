@@ -10,6 +10,20 @@ Built on Atlassian Forge for Jira Cloud (Codegeist 2026, Apps for Specialized In
 
 **Release:** tag `v1.0.2-submission`. Production runs app version **3.2.0**, deployed from commit `8433094` (the tag adds only these docs). 3.2.0 fixes hours labels: `aw-hours-7h` is read as 7 h, and an unreadable `aw-hours-` label blocks. The fresh-site test passed on 3.0.0 (`v1.0-submission`); 3.1.0 added the logo. Jira scopes: `read:jira-work`, `write:jira-work`. Privacy policy: [PRIVACY.md](PRIVACY.md).
 
+## Links
+
+| What | Link |
+|---|---|
+| Install (Production, Jira) | [Installation link](https://developer.atlassian.com/console/install/200c4c35-0374-4fe8-b96b-f6c44d693afb?signature=AYABeB7%2FDCsQvJlHsyq60bpWMQwAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBar9IN%2BIoTpHEDQZ66KcZZAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDL2WMWWr7RyDeJ%2BkkAIBEIA73WduRQ7qczqypsXlU%2FXe1w%2BsWXx%2BcrVPKtaeshDB%2FIiM%2BcfQmpG7hjC%2FQZVmLKHL2xWapQTzeu%2F%2FiyUAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgFXJ1cWDi2LV02Koq5EkvsMAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMIy58d9lSUNrnC%2BVDAgEQgDun1ZbhegfKxLI2SQMUXIG5oU5swZd%2B9DwBHnuuS1jBRUS%2BY%2Ff17U%2BMPYOigTcSdDpFJB%2BD14KuviVLYgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEARRtOO4ElymIjkQs%2FoumbwYAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwKLqcEFTZvRGIAsIcCARCAO0UNBZ4x8PHMO44NJXHxtV1E045diSbgXYNU%2FyiHTAw8yOCP2TJFuHdbg8HBw7hJtR1hTya0pW%2FCG5yaAgAAAAAMAAAQAAAAAAAAAAAAAAAAALLwGGeqKa1enadL60Iy8fP%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJProg0a9XTiuuaXC40WvVXHoG9rPxocYqTxJ5MfHdUz%2FPV1i6eHW1NxM1ttP0sMaZNp3cdKT5l2Bncu4M29nlzDGs%3D&product=jira) |
+| Source code | https://github.com/bhoomiladia/airworthy |
+| Demo video | <YouTube link> |
+| Marketplace review ticket | https://ecosystem.atlassian.net/browse/ECOHELP-200962 |
+| Marketplace app (public once approved) | https://marketplace.atlassian.com/apps/2375896443 |
+| Forge app ID | `200c4c35-0374-4fe8-b96b-f6c44d693afb` |
+| Privacy policy | [PRIVACY.md](PRIVACY.md) |
+| Judge setup guide | [README.md](README.md#judge-setup-guide) |
+| Issues and support | https://github.com/bhoomiladia/airworthy/issues |
+
 ## Features
 
 - **Fleet and parts:** aircraft, serialized components, install/remove history, flight logs. Hours and status are computed per part.
